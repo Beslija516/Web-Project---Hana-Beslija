@@ -36,7 +36,7 @@ PHP with FlightPHP (REST API) and PDO, MySQL, JWT for auth, OpenAPI/Swagger for 
 
 Relationships: a theme has many photos; a user has many bookings, reviews and announcements; a pricing package can be chosen in many bookings.
 
-I kept bookings as their own entity instead of folding them into the calendar, because a request has a status (pending, accepted, rejected) and the calendar is just a view of the accepted ones. The ERD is in `docs/erd.png` (draft, will change in Milestone 2).
+I kept bookings as their own entity instead of folding them into the calendar, because a request has a status (pending, accepted, rejected) and the calendar is just a view of the accepted ones. The ERD is in docs folder, docs->ScreenShorts->ERD-EmirPhotography
 
 ## Roles
 
