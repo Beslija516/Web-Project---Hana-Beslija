@@ -73,6 +73,7 @@ php -S localhost:8000 -t frontend
 ```
 
 then open http://localhost:8000. Hash URLs mean no server config is needed.
+Or use live server extension on index.html.
 
 The full setup (import the .sql file, copy `backend/config/config.example.php` to `config.php` and fill in database, JWT secret and Mailtrap key, `composer install`) comes with the backend in Milestones 2 to 4.
 

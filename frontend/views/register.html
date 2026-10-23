@@ -1,0 +1,57 @@
+<!-- views/register.html : registration page (entity: Users).
+     New accounts always get the role "client" -->
+
+<section class="auth-wrap">
+  <div class="auth-collage" aria-hidden="true">
+    <img src="assets/img/sport-2-s.jpg" alt="">
+    <img src="assets/img/portreti-1-s.jpg" alt="">
+    <img src="assets/img/koncerti-5-s.jpg" alt="">
+    <img src="assets/img/dogadjaji-4-s.jpg" alt="">
+    <img src="assets/img/portreti-5-s.jpg" alt="">
+    <img src="assets/img/koncerti-3-s.jpg" alt="">
+  </div>
+
+  <div class="container position-relative">
+    <div class="row justify-content-center">
+      <div class="col-sm-10 col-md-8 col-lg-6 col-xl-5">
+        <form class="card-panel auth-card p-4 p-md-5" novalidate data-demo-form="Primjer prikaza: registracija se povezuje s backendom kasnije.">
+          <span class="kicker">Registracija</span>
+          <h1 class="display-title fs-2 mt-2 mb-4">Napravi račun</h1>
+
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label" for="r-first">Ime *</label>
+              <input class="form-control" id="r-first" name="first_name" type="text" required autocomplete="given-name">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="r-last">Prezime *</label>
+              <input class="form-control" id="r-last" name="last_name" type="text" required autocomplete="family-name">
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="r-email">Email *</label>
+              <input class="form-control" id="r-email" name="email" type="email" required autocomplete="email">
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="r-phone">Telefon</label>
+              <input class="form-control" id="r-phone" name="phone" type="tel" autocomplete="tel">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="r-pass">Lozinka *</label>
+              <input class="form-control" id="r-pass" name="password" type="password" required minlength="8" autocomplete="new-password">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="r-pass2">Ponovi lozinku *</label>
+              <input class="form-control" id="r-pass2" name="password_repeat" type="password" required minlength="8" autocomplete="new-password">
+            </div>
+          </div>
+          <p class="text-dim small mt-2 mb-0">Lozinka ima najmanje 8 znakova.</p>
+
+          <!-- dodat cu backend kasnije -->
+          <button class="btn btn-accent rounded-pill w-100 py-2 mt-4" type="submit">Registruj se</button>
+
+          <p class="text-soft text-center small mt-4 mb-0">Već imaš račun? <a href="#login">Prijavi se</a></p>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
