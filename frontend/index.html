@@ -42,16 +42,16 @@
           <li class="nav-item"><a class="nav-link" data-route="galleries" href="#galleries">Galerije</a></li>
           <li class="nav-item"><a class="nav-link" data-route="reviews" href="#reviews">Recenzije</a></li>
 <!-- ovo ce bit vidljivo samo emiru/meni kad se uvedu roles i login-->
-          <li class="nav-item" data-role="photographer admin">
+          <li class="nav-item d-none" data-role="photographer admin">
           <a class="nav-link" href="#dashboard" data-route="dashboard"><i class="bi bi-speedometer2 me-1"></i>Kontrolna ploča</a></li>
-          <li class="nav-item" data-role="admin">
+          <li class="nav-item d-none" data-role="admin">
           <a class="nav-link" href="#admin" data-route="admin"><i class="bi bi-shield-lock me-1"></i>Admin Panel</a></li>
         </ul>
 
         <div class="d-flex flex-wrap align-items-center gap-2">
           <li class="nav-item" data-auth="guest">
           <a class="nav-link" href="#login" data-route="login">Prijava</a></li>
-          <li class="nav-item" data-auth="user">
+          <li class="nav-item d-none" data-auth="user">
           <a class="nav-link" href="#profile" data-route="profile"><i class="bi bi-person-circle me-1"></i>Moj profil</a></li>
           <a class="btn btn-accent btn-sm rounded-pill" data-route="booking" href="#booking">Naruči se</a>
         </div>
@@ -76,6 +76,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="js/pages.js"></script>
+  <script src="js/auth.js"></script>
   <script src="js/router.js"></script>
 </body>
 </html>
