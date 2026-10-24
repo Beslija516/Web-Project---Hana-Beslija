@@ -4,7 +4,7 @@
 
 **AI tools used:** Claude (chat)
 
-**What i used it for:** planning the milestone and the entities, writing a first draft of the readme, helping me set up the folder structure and config template. i created the folders and files myself one by one so i understand them. He saved me a lot of time going back and forth from the requirements document and vs code. i gave him my own docs document with what i wanted the app to be able to do, sent him the project requirements and told him to draft me a readme file.
+**What i used it for:** planning the milestone and the entities, writing a first draft of the readme, helping me set up the folder structure and config template. i created the folders and files myself one by one so i understand them. He saved me a lot of time going back and forth from the requirements document and vs code. i gave him my own docs document with what i wanted the app to be able to do, sent him the project requirements and told him to draft me a readme file. Second-4th commit the AI was used for hands on work. I sent him detailed descriptions on how I would like everything to work together and what styles and looks the pages should have. I would then take his output, proof read it, remove/add parts, and copy to VS code. I've listed some prompts in the next bullet.
 
 **Main prompts:**
 
@@ -23,6 +23,10 @@ o emiru page: same nav bar and footer. photo of emir on one side, short biograph
 
 - please remove all the js from the html files and write it in one prompt so i can copy-paste it to pages.js
 
+- consultations on what to add on admin panel: "apart from crud operations, error logs, banning users, resolving password issues and deleting reviews. what else could we add"
+
+- i want emirs dashboard and my admin panel to look almost the same. same css same styling. his background should be redish, mine should be purpleish. first implement the things we can both do: add/delete photos. ban users. delete reviews. the stat of "how many users" should be shown to both as a number.
+
 **Where the AI was wrong or gave bad output:**
 
 1. The first readme was way too generic. it had a table of contents, a table in every section and a status banner, making it way longer and more detailed thn it needed to be. I asked for a shorter version, then wrote the intro myself and added real decisions (bookings as their own entity, mailtrap instead of google calendar).
@@ -30,6 +34,8 @@ o emiru page: same nav bar and footer. photo of emir on one side, short biograph
 2. The frontend code - a lot of issues arised with the complexity of code AI is capable of writing. I had 3-4 iterations of reading through the pages.js for example and fixing implementations done with who knows what. Even though it wasn't technically wrong, it was too high level for me to follow and there were more straight forward approaches i knew i was capable of doing.
 
 3. AI added javascript code directly into the html files. which usually isn't a problem (index.html is fine). here it would be a problem since HTML scripts written inside a view (about,booking...) don't run when router uses innerHTML. now all the js gets called after the view is in place.
+
+4. the AI populated admin panel with fake data which to me seemed unnessesary especially right now with no working database in the background. then made the "change profile role" a one click change which seems like a security risk to me. eg i leave my laptop open and anyone can make anyone else an admin.
 
 ps. a lot of router.js was made using knowledge from web development 1, then that hand written hardly working code was sent to ai for cleanup and most function implementations.
 

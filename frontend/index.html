@@ -41,10 +41,18 @@
           <li class="nav-item"><a class="nav-link" data-route="about" href="#about">O Emiru</a></li>
           <li class="nav-item"><a class="nav-link" data-route="galleries" href="#galleries">Galerije</a></li>
           <li class="nav-item"><a class="nav-link" data-route="reviews" href="#reviews">Recenzije</a></li>
+<!-- ovo ce bit vidljivo samo emiru/meni kad se uvedu roles i login-->
+          <li class="nav-item" data-role="photographer admin">
+          <a class="nav-link" href="#dashboard" data-route="dashboard"><i class="bi bi-speedometer2 me-1"></i>Kontrolna ploča</a></li>
+          <li class="nav-item" data-role="admin">
+          <a class="nav-link" href="#admin" data-route="admin"><i class="bi bi-shield-lock me-1"></i>Admin Panel</a></li>
         </ul>
 
         <div class="d-flex flex-wrap align-items-center gap-2">
-          <a class="btn btn-ghost btn-sm rounded-pill" data-route="login" href="#login">Prijava</a>
+          <li class="nav-item" data-auth="guest">
+          <a class="nav-link" href="#login" data-route="login">Prijava</a></li>
+          <li class="nav-item" data-auth="user">
+          <a class="nav-link" href="#profile" data-route="profile"><i class="bi bi-person-circle me-1"></i>Moj profil</a></li>
           <a class="btn btn-accent btn-sm rounded-pill" data-route="booking" href="#booking">Naruči se</a>
         </div>
       </div>

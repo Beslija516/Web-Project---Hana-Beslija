@@ -1,0 +1,198 @@
+<!-- views/dashboard.html : i ja i emir vidimo dashboard, a samo ja vidim admin panel.  -->
+
+<section class="container page-head pb-3 panel">
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-2">
+    <h1 class="display-title fs-1 mb-0">Kontrolna ploča</h1>
+    <span class="mono text-dim">Korisnika: <span id="stat-users">—</span></span>
+  </div>
+</section>
+
+<!-- tabovi: bootstrap ih sam prebacuje (data-bs-toggle), nije potreban nas javascript -->
+<section class="container pb-5 panel">
+  <ul class="nav nav-pills panel-tabs gap-2 mb-3" role="tablist">
+    <li class="nav-item" role="presentation"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tab-photos" type="button" role="tab">Fotografije</button></li>
+    <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-themes" type="button" role="tab">Teme</button></li>
+    <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-pricing" type="button" role="tab">Cjenovnik</button></li>
+    <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-news" type="button" role="tab">Najave</button></li>
+    <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-about" type="button" role="tab">O Emiru</button></li>
+    <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-users" type="button" role="tab">Korisnici</button></li>
+  </ul>
+
+  <div class="tab-content">
+
+    <!-- FOTOGRAFIJE (entity: Photos) -->
+    <div class="tab-pane fade show active" id="tab-photos" role="tabpanel">
+      <form class="card-panel p-3 mb-3">
+        <div class="row g-2 align-items-end">
+          <div class="col-md-4">
+            <label class="form-label" for="ph-file">Fotografija</label>
+            <input class="form-control" type="file" id="ph-file" accept="image/jpeg,image/png,image/webp">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label" for="ph-title">Naslov</label>
+            <input class="form-control" type="text" id="ph-title">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label" for="ph-theme">Tema</label>
+            <select class="form-select" id="ph-theme">
+              <option value="">Izaberi temu</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="ph-desc">Opis</label>
+            <input class="form-control" type="text" id="ph-desc">
+          </div>
+          <div class="col-md-3">
+            <div class="form-check mb-2">
+              <input class="form-check-input" type="checkbox" id="ph-featured">
+              <label class="form-check-label" for="ph-featured">Slideshow</label>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <button class="btn btn-accent rounded-pill w-100" type="button">Dodaj</button>
+          </div>
+        </div>
+      </form>
+
+      <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+        <button class="chip active" type="button">Sve</button>
+        <span class="text-dim small ms-auto"><i class="bi bi-star-fill"></i> = slideshow (max 4)</span>
+      </div>
+      <!-- slike dolaze iz baze (M4) -->
+      <div class="row g-2" id="dash-photos"></div>
+    </div>
+
+    <!-- TEME (entity: Themes) -->
+    <div class="tab-pane fade" id="tab-themes" role="tabpanel">
+      <form class="card-panel p-3 mb-3">
+        <div class="row g-2 align-items-end">
+          <div class="col-md-4">
+            <label class="form-label" for="th-name">Naziv</label>
+            <input class="form-control" type="text" id="th-name">
+          </div>
+          <div class="col-md-5">
+            <label class="form-label" for="th-desc">Opis</label>
+            <input class="form-control" type="text" id="th-desc">
+          </div>
+          <div class="col-4 col-md-1">
+            <label class="form-label" for="th-color">Boja</label>
+            <input class="form-control form-control-color w-100" type="color" id="th-color" value="#a78bfa">
+          </div>
+          <div class="col-8 col-md-2">
+            <button class="btn btn-accent rounded-pill w-100" type="button">Dodaj</button>
+          </div>
+        </div>
+      </form>
+      <div class="card-panel p-2 table-wrap">
+        <table class="table align-middle mb-0">
+          <thead><tr><th>Naziv</th><th>Opis</th><th>Boja</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- CJENOVNIK (entity: Pricing_List) -->
+    <div class="tab-pane fade" id="tab-pricing" role="tabpanel">
+      <form class="card-panel p-3 mb-3">
+        <div class="row g-2 align-items-end">
+          <div class="col-md-3">
+            <label class="form-label" for="pr-name">Usluga</label>
+            <input class="form-control" type="text" id="pr-name">
+          </div>
+          <div class="col-md-2">
+            <label class="form-label" for="pr-price">Cijena (KM)</label>
+            <input class="form-control" type="number" id="pr-price" min="0">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label" for="pr-desc">Opis</label>
+            <input class="form-control" type="text" id="pr-desc">
+          </div>
+          <div class="col-md-2">
+            <label class="form-label" for="pr-features">Uključeno</label>
+            <input class="form-control" type="text" id="pr-features">
+          </div>
+          <div class="col-md-2">
+            <button class="btn btn-accent rounded-pill w-100" type="button">Dodaj</button>
+          </div>
+        </div>
+      </form>
+      <div class="card-panel p-2 table-wrap">
+        <table class="table align-middle mb-0">
+          <thead><tr><th>Usluga</th><th>Cijena</th><th>Opis</th><th>Uključeno</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- NAJAVE (entity: Announcements) -->
+    <div class="tab-pane fade" id="tab-news" role="tabpanel">
+      <form class="card-panel p-3 mb-3">
+        <div class="row g-2 align-items-end">
+          <div class="col-md-3">
+            <label class="form-label" for="nw-title">Naslov</label>
+            <input class="form-control" type="text" id="nw-title">
+          </div>
+          <div class="col-md-5">
+            <label class="form-label" for="nw-text">Tekst</label>
+            <input class="form-control" type="text" id="nw-text">
+          </div>
+          <div class="col-md-2">
+            <div class="form-check mb-2">
+              <input class="form-check-input" type="checkbox" id="nw-active" checked>
+              <label class="form-check-label" for="nw-active">Na početnoj</label>
+            </div>
+          </div>
+          <div class="col-md-2">
+            <button class="btn btn-accent rounded-pill w-100" type="button">Objavi</button>
+          </div>
+        </div>
+      </form>
+      <div class="card-panel p-2 table-wrap">
+        <table class="table align-middle mb-0">
+          <thead><tr><th>Naslov</th><th>Tekst</th><th>Status</th><th>Datum</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- O EMIRU (entity: About) -->
+    <div class="tab-pane fade" id="tab-about" role="tabpanel">
+      <form class="card-panel p-3">
+        <div class="row g-2">
+          <div class="col-md-6">
+            <label class="form-label" for="ab-photo">Fotografija</label>
+            <input class="form-control" type="file" id="ab-photo" accept="image/jpeg,image/png,image/webp">
+          </div>
+          <div class="col-4 col-md-2">
+            <label class="form-label" for="ab-years">Godina</label>
+            <input class="form-control" type="number" id="ab-years" min="0">
+          </div>
+          <div class="col-4 col-md-2">
+            <label class="form-label" for="ab-events">Događaja</label>
+            <input class="form-control" type="number" id="ab-events" min="0">
+          </div>
+          <div class="col-4 col-md-2">
+            <label class="form-label" for="ab-clients">Klijenata</label>
+            <input class="form-control" type="number" id="ab-clients" min="0">
+          </div>
+          <div class="col-12">
+            <label class="form-label" for="ab-bio">Biografija</label>
+            <textarea class="form-control" id="ab-bio" rows="4"></textarea>
+          </div>
+        </div>
+        <button class="btn btn-accent rounded-pill px-4 mt-3" type="button">Sačuvaj</button>
+      </form>
+    </div>
+
+    <!-- KORISNICI (entity: Users) -->
+    <div class="tab-pane fade" id="tab-users" role="tabpanel">
+      <div class="card-panel p-2 table-wrap">
+        <table class="table align-middle mb-0">
+          <thead><tr><th>Ime</th><th>Email</th><th>Registrovan</th><th>Status</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</section>

@@ -16,8 +16,8 @@
     register:         { view: 'register',       title: 'Registracija',      theme: 'studio' },
     'reset-password': { view: 'reset-password', title: 'Nova lozinka',      theme: 'studio' },
     profile:          { view: 'profile',        title: 'Moj profil',        theme: 'portreti' },
-    dashboard:        { view: 'dashboard',      title: 'Kontrolna ploča',   theme: 'dogadjaji' },
-    admin:            { view: 'admin',          title: 'Admin panel',       theme: 'sport' },
+    dashboard: { view: 'dashboard', title: 'Kontrolna ploča', theme: 'emir' },
+    admin:     { view: 'admin',     title: 'Admin panel',     theme: 'admin' },
     notfound:         { view: '404',            title: 'Stranica ne postoji', theme: 'studio' }
   };
 
