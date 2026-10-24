@@ -1,3 +1,5 @@
+*** BITNO *** Trenutno se admin panel, profil i dashboard mogu accessat samo pomocu #admin, #profile, #dashboard u https pozivu. dugmad su implementirana i sakrivena sa d-none u zadnjem commitu. te 3 rute ce u kasnijim milstonima biti protected i role based (kada implementiram log-in) ***
+
 # Web-Project---Hana-Beslija
 
 Web project for the III semester Web Development class
