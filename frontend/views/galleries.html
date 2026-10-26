@@ -1,0 +1,39 @@
+<!-- The photos are drawn by Pages.galleries in js/pages.js (static list for now).
+     #galleries/koncerti opens the page with that theme already selected. -->
+
+<section class="container page-head">
+  <span class="kicker">Galerije</span>
+  <h1 class="display-title mt-2 mb-3">Emirov rad</h1>
+  <p class="text-soft mb-0">Izaberi temu ili pogledaj sve fotografije. Klik na sliku je otvara u većem formatu.</p>
+</section>
+
+<section class="container pb-5 mb-lg-5">
+  <div class="d-flex flex-wrap gap-2 mb-3" role="group" aria-label="Filter po temi">
+    <button type="button" class="chip active" data-filter="all">Sve</button>
+    <button type="button" class="chip" data-filter="koncerti">Koncerti</button>
+    <button type="button" class="chip" data-filter="sport">Sport</button>
+    <button type="button" class="chip" data-filter="portreti">Portreti</button>
+    <button type="button" class="chip" data-filter="dogadjaji">Događaji</button>
+  </div>
+  <p class="mono text-dim mb-4" id="gallery-count" aria-live="polite"></p>
+
+  <div class="row g-3" id="gallery-grid"></div>
+</section>
+
+<div class="modal fade" id="lightbox" tabindex="-1" aria-label="Pregled fotografije" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-xl">
+    <div class="modal-content p-3">
+      <div class="text-end mb-2">
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Zatvori"></button>
+      </div>
+      <div class="text-center">
+        <img id="lb-img" class="lightbox-img" alt="">
+      </div>
+      <div class="d-flex align-items-center justify-content-between gap-3 mt-3">
+        <button type="button" class="btn btn-ghost rounded-circle" id="lb-prev" aria-label="Prethodna"><i class="bi bi-arrow-left"></i></button>
+        <div class="mono text-dim" id="lb-meta"></div>
+        <button type="button" class="btn btn-ghost rounded-circle" id="lb-next" aria-label="Sljedeća"><i class="bi bi-arrow-right"></i></button>
+      </div>
+    </div>
+  </div>
+</div>

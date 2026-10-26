@@ -1,0 +1,41 @@
+<!-- views/login.html : login page (entity: Users). -->
+<section class="auth-wrap">
+  <div class="auth-collage" aria-hidden="true">
+    <img src="assets/img/koncerti-6-s.jpg" alt="">
+    <img src="assets/img/portreti-4-s.jpg" alt="">
+    <img src="assets/img/sport-3-s.jpg" alt="">
+    <img src="assets/img/koncerti-2-s.jpg" alt="">
+    <img src="assets/img/dogadjaji-3-s.jpg" alt="">
+    <img src="assets/img/portreti-2-s.jpg" alt="">
+  </div>
+
+  <div class="container position-relative">
+    <div class="row justify-content-center">
+      <div class="col-sm-10 col-md-7 col-lg-5 col-xl-4">
+        <form class="card-panel auth-card p-4 p-md-5" novalidate data-demo-form="Primjer prikaza: prijava se povezuje s backendom kasnije.">
+          <span class="kicker">Prijava</span>
+          <h1 class="display-title fs-2 mt-2 mb-4">Dobrodošao nazad</h1>
+
+          <div class="mb-3">
+            <label class="form-label" for="l-email">Email</label>
+            <input class="form-control" id="l-email" name="email" type="email" required autocomplete="email">
+          </div>
+          <div class="mb-2">
+            <label class="form-label" for="l-pass">Lozinka</label>
+            <input class="form-control" id="l-pass" name="password" type="password" required autocomplete="current-password">
+          </div>
+          <div class="mb-4 text-end">
+            <a class="small" href="#reset-password">Zaboravljena lozinka?</a>
+          </div>
+
+          <!-- dodat cu backend kasnije -->
+          <button class="btn btn-accent rounded-pill w-100 py-2" type="submit">Prijavi se</button>
+
+          <p class="text-soft text-center small mt-4 mb-0">Nemaš račun? <a href="#register">Registruj se</a></p>
+        </form>
+
+        <p class="text-center mt-3 mb-0"><a class="mono text-soft text-decoration-none" href="#galleries">Pogledaj Emirov rad <i class="bi bi-arrow-right"></i></a></p>
+      </div>
+    </div>
+  </div>
+</section>

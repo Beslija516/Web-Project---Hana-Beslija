@@ -1,0 +1,67 @@
+<!--     Staticno. samo izgled. (see data-demo-form in js/pages.js).-->
+
+<section class="container page-head">
+  <span class="kicker">Naruči se</span>
+  <h1 class="display-title mt-2 mb-3">Pošalji zahtjev za termin</h1>
+  <p class="text-soft mb-0">Popuni formu, a Emir ti se javlja s odgovorom. Polja označena zvjezdicom su obavezna.</p>
+</section>
+
+<section class="container pb-5 mb-lg-5">
+  <div class="row">
+    <div class="col-lg-8 col-xl-7">
+      <form class="card-panel p-4 p-md-5 needs-validation" novalidate data-demo-form="Primjer prikaza: zahtjev se za sada nigdje ne šalje.">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label" for="b-first">Ime *</label>
+            <input class="form-control" id="b-first" name="first_name" type="text" required autocomplete="given-name">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="b-last">Prezime *</label>
+            <input class="form-control" id="b-last" name="last_name" type="text" required autocomplete="family-name">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="b-email">Email *</label>
+            <input class="form-control" id="b-email" name="email" type="email" required autocomplete="email">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="b-phone">Telefon *</label>
+            <input class="form-control" id="b-phone" name="phone" type="tel" required autocomplete="tel">
+          </div>
+          <div class="col-12">
+            <label class="form-label" for="b-type">Vrsta snimanja *</label>
+            <select class="form-select" id="b-type" name="theme" required>
+              <option value="" selected disabled>Izaberi...</option>
+              <option>Koncert</option>
+              <option>Sport</option>
+              <option>Portret</option>
+              <option>Događaj</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="b-date">Datum *</label>
+            <input class="form-control" id="b-date" name="date" type="date" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="b-time">Vrijeme *</label>
+            <input class="form-control" id="b-time" name="time" type="time" required>
+          </div>
+          <div class="col-md-8">
+            <label class="form-label" for="b-location">Lokacija *</label>
+            <input class="form-control" id="b-location" name="location" type="text" required placeholder="Grad, mjesto ili adresa">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label" for="b-budget">Budžet (KM)</label>
+            <input class="form-control" id="b-budget" name="budget" type="number" min="0" step="10">
+          </div>
+          <div class="col-12">
+            <label class="form-label" for="b-notes">Opis i želje</label>
+            <textarea class="form-control" id="b-notes" name="requirements" rows="4" placeholder="Šta želiš da se snimi, koliko ljudi, koliko traje..."></textarea>
+          </div>
+        </div>
+
+        <!-- dodat cu backend kasnije -->
+        <button class="btn btn-accent rounded-pill px-4 py-2 mt-4" type="submit">Pošalji zahtjev</button>
+      </form>
+    </div>
+  </div>
+</section>

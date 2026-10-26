@@ -1,0 +1,119 @@
+<!-- views/reviews.html : client reviews (entity: Reviews).
+     Staticno. kasnije ce se info vuci iz backenda. trenutno samo generalni izgled stranice -->
+
+<!-- photos -->
+<section class="rev-hero">
+  <img src="assets/img/portreti-5-l.jpg" alt="" aria-hidden="true">
+  <div class="container">
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <span class="kicker">Recenzije</span>
+        <h1 class="display-title mt-2 mb-3">Šta kažu klijenti</h1>
+        <p class="text-soft mb-4">Recenzije pišu klijenti s računom. Prije objave ih pregleda administrator.</p>
+        <button type="button" class="btn btn-accent rounded-pill px-4 py-2" data-scroll-to="rev-form">Ostavi recenziju</button>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="card-panel rev-summary p-4">
+          <div class="d-flex justify-content-between align-items-start mb-3">
+            <div>
+              <div class="rev-score">4,9</div>
+              <span class="stars" aria-label="Prosječna ocjena 4,9 od 5"><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-half"></i></span>
+            </div>
+            <span class="badge badge-sample rounded-pill">Primjer</span>
+          </div>
+          <div class="d-grid gap-2">
+            <div class="d-flex align-items-center gap-3"><span class="mono text-dim" style="width: 2ch">5</span><div class="rev-bar"><span style="width: 85%"></span></div></div>
+            <div class="d-flex align-items-center gap-3"><span class="mono text-dim" style="width: 2ch">4</span><div class="rev-bar"><span style="width: 12%"></span></div></div>
+            <div class="d-flex align-items-center gap-3"><span class="mono text-dim" style="width: 2ch">3</span><div class="rev-bar"><span style="width: 3%"></span></div></div>
+            <div class="d-flex align-items-center gap-3"><span class="mono text-dim" style="width: 2ch">2</span><div class="rev-bar"><span style="width: 0%"></span></div></div>
+            <div class="d-flex align-items-center gap-3"><span class="mono text-dim" style="width: 2ch">1</span><div class="rev-bar"><span style="width: 0%"></span></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- the reviews: tri kartice, lista ce se vuc iz backenda -->
+<section class="container py-5 my-lg-4">
+  <div class="d-flex flex-wrap align-items-center gap-3 mb-4">
+    <h2 class="fs-3 mb-0">Objavljene recenzije</h2>
+    <span class="badge badge-sample rounded-pill">Primjer prikaza</span>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-md-6 col-lg-4">
+      <article class="card-panel rev-card">
+        <div class="quote" aria-hidden="true">“</div>
+        <span class="stars" aria-label="Ocjena 5 od 5"><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i></span>
+        <p class="text-soft mb-0">[Ovdje se prikazuje tekst recenzije koji je klijent napisao nakon saradnje.]</p>
+        <div class="who">
+          <div class="avatar" style="width: 44px; height: 44px; font-size: 16px;">IP</div>
+          <div><div class="fw-bold">[Ime Prezime]</div><span class="mono text-dim">[datum]</span></div>
+        </div>
+      </article>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <article class="card-panel rev-card">
+        <div class="quote" aria-hidden="true">“</div>
+        <span class="stars" aria-label="Ocjena 5 od 5"><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i></span>
+        <p class="text-soft mb-0">[Druga recenzija. Duži komentari se prikazuju u cijelosti, a kartice u redu ostaju iste visine.]</p>
+        <div class="who">
+          <div class="avatar" style="width: 44px; height: 44px; font-size: 16px;">IP</div>
+          <div><div class="fw-bold">[Ime Prezime]</div><span class="mono text-dim">[datum]</span></div>
+        </div>
+      </article>
+    </div>
+    <div class="col-md-12 col-lg-4">
+      <article class="card-panel rev-card">
+        <div class="quote" aria-hidden="true">“</div>
+        <span class="stars" aria-label="Ocjena 4 od 5"><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star"></i></span>
+        <p class="text-soft mb-0">[Treća recenzija s ocjenom 4.]</p>
+        <div class="who">
+          <div class="avatar" style="width: 44px; height: 44px; font-size: 16px;">IP</div>
+          <div><div class="fw-bold">[Ime Prezime]</div><span class="mono text-dim">[datum]</span></div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- review form -->
+<section class="container pb-5 mb-lg-5" id="rev-form">
+  <div class="card-panel rev-form-band p-4 p-md-5">
+    <div class="row g-4 align-items-start">
+      <div class="col-lg-5">
+        <span class="kicker">Tvoje mišljenje</span>
+        <h2 class="display-title fs-1 mt-2 mb-3">Ostavi recenziju</h2>
+        <p class="text-soft mb-2">Ocijeni saradnju i napiši par rečenica. Recenzija se objavljuje nakon provjere.</p>
+        <p class="text-dim small mb-0">Za slanje moraš biti prijavljen. <a href="#login">Prijava</a></p>
+      </div>
+
+      <div class="col-lg-7">
+        <form novalidate data-demo-form="Primjer prikaza: recenzija se šalje na provjeru kad povežemo backend.">
+          <div class="row g-3">
+            <div class="col-md-5">
+              <label class="form-label" for="v-rating">Ocjena *</label>
+              <select class="form-select" id="v-rating" name="rating" required>
+                <option value="" selected disabled>Izaberi...</option>
+                <option value="5">5 - odlično</option>
+                <option value="4">4 - vrlo dobro</option>
+                <option value="3">3 - dobro</option>
+                <option value="2">2 - slabo</option>
+                <option value="1">1 - loše</option>
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="v-comment">Komentar *</label>
+              <textarea class="form-control" id="v-comment" name="comment" rows="4" required minlength="10" maxlength="500" placeholder="Kako je izgledala saradnja?"></textarea>
+            </div>
+          </div>
+
+          <!-- dodat cu backend kasnije -->
+          <button class="btn btn-accent rounded-pill px-4 py-2 mt-4" type="submit">Pošalji recenziju</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>

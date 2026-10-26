@@ -1,3 +1,5 @@
+*** BITNO *** Trenutno se admin panel, profil i dashboard mogu accessat samo pomocu #admin, #profile, #dashboard u https pozivu. dugmad su implementirana i sakrivena sa d-none u zadnjem commitu. te 3 rute ce u kasnijim milstonima biti protected i role based (kada implementiram log-in) ***
+
 # Web-Project---Hana-Beslija
 
 Web project for the III semester Web Development class
@@ -36,7 +38,7 @@ PHP with FlightPHP (REST API) and PDO, MySQL, JWT for auth, OpenAPI/Swagger for 
 
 Relationships: a theme has many photos; a user has many bookings, reviews and announcements; a pricing package can be chosen in many bookings.
 
-I kept bookings as their own entity instead of folding them into the calendar, because a request has a status (pending, accepted, rejected) and the calendar is just a view of the accepted ones. The ERD is in `docs/erd.png` (draft, will change in Milestone 2).
+I kept bookings as their own entity instead of folding them into the calendar, because a request has a status (pending, accepted, rejected) and the calendar is just a view of the accepted ones. The ERD is in docs folder, docs->ScreenShorts->ERD-EmirPhotography
 
 ## Roles
 
@@ -73,6 +75,7 @@ php -S localhost:8000 -t frontend
 ```
 
 then open http://localhost:8000. Hash URLs mean no server config is needed.
+Or use live server extension on index.html.
 
 The full setup (import the .sql file, copy `backend/config/config.example.php` to `config.php` and fill in database, JWT secret and Mailtrap key, `composer install`) comes with the backend in Milestones 2 to 4.
 
