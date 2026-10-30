@@ -1,5 +1,3 @@
-<!-- views/profile.html : profil prijavljenog korisnika -->
-
 <section class="container page-head pb-3">
   <h1 class="display-title fs-1 mb-0">Moj profil</h1>
 </section>
@@ -7,7 +5,6 @@
 <section class="container pb-5">
   <div class="row g-3">
 
-    <!-- javni dio: slika, ime i prezime -->
     <div class="col-md-5 col-lg-4">
       <div class="card-panel p-4 h-100 text-center">
         <div class="avatar avatar-lg mx-auto mb-3"><i class="bi bi-person"></i></div>
@@ -16,7 +13,6 @@
       </div>
     </div>
 
-    <!-- privatni dio: vidi samo korisnik -->
     <div class="col-md-7 col-lg-8">
       <div class="card-panel p-4 h-100">
         <span class="mono text-dim">Privatno</span>
@@ -37,17 +33,12 @@
           <button class="btn btn-danger-soft rounded-pill ms-md-auto" type="button" data-bs-toggle="collapse" data-bs-target="#pf-delete">Obriši profil</button>
         </div>
 
-        <!-- uredi profil: otvara se na klik (bootstrap collapse) -->
         <div class="collapse" id="pf-edit">
           <form class="border-top pt-3 mt-4">
             <div class="row g-2">
-              <div class="col-sm-6">
-                <label class="form-label" for="pf-first">Ime</label>
-                <input class="form-control" type="text" id="pf-first">
-              </div>
-              <div class="col-sm-6">
-                <label class="form-label" for="pf-last">Prezime</label>
-                <input class="form-control" type="text" id="pf-last">
+              <div class="col-12">
+                <label class="form-label" for="pf-fullname">Ime i prezime</label>
+                <input class="form-control" type="text" id="pf-fullname" maxlength="100">
               </div>
               <div class="col-sm-6">
                 <label class="form-label" for="pf-tel">Telefon</label>
@@ -65,7 +56,6 @@
           </form>
         </div>
 
-        <!-- potvrda brisanja profila -->
         <div class="collapse" id="pf-delete">
           <div class="border-top pt-3 mt-4">
             <p class="mb-3">Da li ste sigurni? Profil i vaša recenzija bit će trajno obrisani.</p>
@@ -78,19 +68,31 @@
       </div>
     </div>
 
-    <!-- recenzija (entity: Reviews). jedna po korisniku -->
+    <div class="col-12">
+      <div class="card-panel p-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <h2 class="fs-4 mb-0">Moji zahtjevi</h2>
+          <a class="btn btn-sm btn-accent rounded-pill" href="#booking">Novi zahtjev</a>
+        </div>
+        <div class="table-wrap">
+          <table class="table align-middle mb-0">
+            <thead><tr><th>Datum i vrijeme</th><th>Paket</th><th>Lokacija</th><th>Budžet</th><th>Status</th><th></th></tr></thead>
+            <tbody id="pf-bookings"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
     <div class="col-12">
       <div class="card-panel p-4">
         <h2 class="fs-4 mb-3">Moja recenzija</h2>
 
-        <!-- prikazuje se kad korisnik vec ima recenziju (M4) -->
         <div class="d-none" id="pf-review">
           <div class="stars mb-2" id="pf-review-stars"></div>
           <p class="text-soft" id="pf-review-text"></p>
           <button class="btn btn-sm btn-danger-soft rounded-pill" type="button">Obriši recenziju</button>
         </div>
 
-        <!-- prikazuje se kad korisnik nema recenziju -->
         <form id="pf-review-form">
           <div class="row g-2 align-items-end">
             <div class="col-sm-3 col-lg-2">

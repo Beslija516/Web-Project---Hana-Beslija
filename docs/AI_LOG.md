@@ -40,3 +40,21 @@ o emiru page: same nav bar and footer. photo of emir on one side, short biograph
 ps. a lot of router.js was made using knowledge from web development 1, then that hand written hardly working code was sent to ai for cleanup and most function implementations.
 
 this file was formatted with Claude chat (numbers, bullets and clear headers) so it wouldn't be all over the place and much easier to read.
+
+## Milestone 2: database and DAO layer
+
+**AI tools used:** Claude (chat)
+
+**What i used it for:** i gave Claude the three course readings (02, 03, 04) so it wouldn't go off rails with the code it used. i then sent him my version of the daos and told him to fix and add anything that i missed. later i proof read what he gave me back, removed all that was unnessesary and commited the files.
+
+**Main prompts:**
+
+- use my files and fix everything that isn't following the project requirements. make sure to use only things we learned about in these 3 files.
+- here is my sql code, add to all of these empty databases sample data
+- please update the readme file to incorporate what we did for milestone 2
+
+**Where the AI was wrong or gave bad output:**
+
+1. Claude added a tests folder and a dao_test.php file that the project doesn't ask for. I asked if it was required, it said it was its own decision, so I didn't add it. I checked the DAOs with one php command instead.
+
+2. The forms didn’t match the database. While checking the frontend against the SQL, the booking form asked for ime, prezime, email and telefon, but bookings only had user_id column.
