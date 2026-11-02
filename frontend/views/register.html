@@ -1,6 +1,3 @@
-<!-- views/register.html : registration page (entity: Users).
-     New accounts always get the role "client" -->
-
 <section class="auth-wrap">
   <div class="auth-collage" aria-hidden="true">
     <img src="assets/img/sport-2-s.jpg" alt="">
@@ -19,13 +16,9 @@
           <h1 class="display-title fs-2 mt-2 mb-4">Napravi račun</h1>
 
           <div class="row g-3">
-            <div class="col-md-6">
-              <label class="form-label" for="r-first">Ime *</label>
-              <input class="form-control" id="r-first" name="first_name" type="text" required autocomplete="given-name">
-            </div>
-            <div class="col-md-6">
-              <label class="form-label" for="r-last">Prezime *</label>
-              <input class="form-control" id="r-last" name="last_name" type="text" required autocomplete="family-name">
+            <div class="col-12">
+              <label class="form-label" for="r-name">Ime i prezime *</label>
+              <input class="form-control" id="r-name" name="name" type="text" required maxlength="100" autocomplete="name">
             </div>
             <div class="col-12">
               <label class="form-label" for="r-email">Email *</label>
@@ -46,7 +39,6 @@
           </div>
           <p class="text-dim small mt-2 mb-0">Lozinka ima najmanje 8 znakova.</p>
 
-          <!-- dodat cu backend kasnije -->
           <button class="btn btn-accent rounded-pill w-100 py-2 mt-4" type="submit">Registruj se</button>
 
           <p class="text-soft text-center small mt-4 mb-0">Već imaš račun? <a href="#login">Prijavi se</a></p>

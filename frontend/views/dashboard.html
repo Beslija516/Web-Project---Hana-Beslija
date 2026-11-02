@@ -1,5 +1,3 @@
-<!-- views/dashboard.html : i ja i emir vidimo dashboard, a samo ja vidim admin panel.  -->
-
 <section class="container page-head pb-3 panel">
   <div class="d-flex flex-wrap justify-content-between align-items-end gap-2">
     <h1 class="display-title fs-1 mb-0">Kontrolna ploča</h1>
@@ -7,10 +5,10 @@
   </div>
 </section>
 
-<!-- tabovi: bootstrap ih sam prebacuje (data-bs-toggle), nije potreban nas javascript -->
 <section class="container pb-5 panel">
   <ul class="nav nav-pills panel-tabs gap-2 mb-3" role="tablist">
-    <li class="nav-item" role="presentation"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tab-photos" type="button" role="tab">Fotografije</button></li>
+    <li class="nav-item" role="presentation"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tab-bookings" type="button" role="tab">Zahtjevi</button></li>
+    <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-photos" type="button" role="tab">Fotografije</button></li>
     <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-themes" type="button" role="tab">Teme</button></li>
     <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-pricing" type="button" role="tab">Cjenovnik</button></li>
     <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-news" type="button" role="tab">Najave</button></li>
@@ -20,8 +18,22 @@
 
   <div class="tab-content">
 
-    <!-- FOTOGRAFIJE (entity: Photos) -->
-    <div class="tab-pane fade show active" id="tab-photos" role="tabpanel">
+    <div class="tab-pane fade show active" id="tab-bookings" role="tabpanel">
+      <div class="d-flex flex-wrap align-items-center gap-2 mb-3" role="group" aria-label="Filter po statusu">
+        <button class="chip active" type="button" data-status="all">Svi</button>
+        <button class="chip" type="button" data-status="pending">Na čekanju</button>
+        <button class="chip" type="button" data-status="accepted">Prihvaćeni</button>
+        <button class="chip" type="button" data-status="rejected">Odbijeni</button>
+      </div>
+      <div class="card-panel p-2 table-wrap">
+        <table class="table align-middle mb-0">
+          <thead><tr><th>Klijent</th><th>Kontakt</th><th>Datum i vrijeme</th><th>Paket</th><th>Lokacija</th><th>Budžet</th><th>Status</th><th></th></tr></thead>
+          <tbody id="dash-bookings"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="tab-pane fade" id="tab-photos" role="tabpanel">
       <form class="card-panel p-3 mb-3">
         <div class="row g-2 align-items-end">
           <div class="col-md-4">
@@ -58,11 +70,9 @@
         <button class="chip active" type="button">Sve</button>
         <span class="text-dim small ms-auto"><i class="bi bi-star-fill"></i> = slideshow (max 4)</span>
       </div>
-      <!-- slike dolaze iz baze (M4) -->
       <div class="row g-2" id="dash-photos"></div>
     </div>
 
-    <!-- TEME (entity: Themes) -->
     <div class="tab-pane fade" id="tab-themes" role="tabpanel">
       <form class="card-panel p-3 mb-3">
         <div class="row g-2 align-items-end">
@@ -91,7 +101,6 @@
       </div>
     </div>
 
-    <!-- CJENOVNIK (entity: Pricing_List) -->
     <div class="tab-pane fade" id="tab-pricing" role="tabpanel">
       <form class="card-panel p-3 mb-3">
         <div class="row g-2 align-items-end">
@@ -124,7 +133,6 @@
       </div>
     </div>
 
-    <!-- NAJAVE (entity: Announcements) -->
     <div class="tab-pane fade" id="tab-news" role="tabpanel">
       <form class="card-panel p-3 mb-3">
         <div class="row g-2 align-items-end">
@@ -155,7 +163,6 @@
       </div>
     </div>
 
-    <!-- O EMIRU (entity: About) -->
     <div class="tab-pane fade" id="tab-about" role="tabpanel">
       <form class="card-panel p-3">
         <div class="row g-2">
@@ -184,7 +191,6 @@
       </form>
     </div>
 
-    <!-- KORISNICI (entity: Users) -->
     <div class="tab-pane fade" id="tab-users" role="tabpanel">
       <div class="card-panel p-2 table-wrap">
         <table class="table align-middle mb-0">

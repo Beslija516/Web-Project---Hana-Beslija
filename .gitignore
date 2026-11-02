@@ -1,1 +1,7 @@
-#i am unsure what goes in here
+backend/config/config.php
+backend/logs/*
+!backend/logs/.gitkeep
+vendor/
+backend/vendor/
+.vscode/
+.DS_Store
