@@ -8,7 +8,7 @@ A website for Emir Sijerčić, a photographer from Sarajevo (photo.ba / slikanje
 
 Emir is a friend of mine, for which I've been wanting to make a web application for close to two years now. It will hopefully stay online for long after this course is finished.
 
-Milestone 1 covered the static frontend, folder structure and the draft ERD. Milestone 2 adds the MySQL database (`database/emir_photography.sql`) and the DAO layer (`backend/dao`).
+Milestone 1 covered the static frontend, folder structure and the draft ERD. Milestone 2 added the MySQL database (`database/emir_photography.sql`) and the DAO layer (`backend/dao`). Milestone 3 adds the services with business rules (`backend/services`), the FlightPHP routes (`backend/routes`), the OpenAPI documentation with Swagger UI (`backend/public/v1/docs`) and the Mailtrap email integration.
 
 ## What the site does
 
@@ -22,7 +22,7 @@ Planned for later milestones: a public pricing page (data is already in `pricing
 
 ## Stack
 
-PHP with FlightPHP (REST API) and PDO, MySQL, JWT for auth, OpenAPI/Swagger for docs. Frontend is plain HTML, CSS and JS with Bootstrap 5, built as a single-page app with hash routing.
+PHP with FlightPHP (REST API) and PDO, MySQL, JWT for auth, OpenAPI/Swagger for docs (swagger-php). Frontend is plain HTML, CSS and JS with Bootstrap 5, built as a single-page app with hash routing. Libraries are installed with Composer.
 
 ## Entities
 
@@ -66,7 +66,48 @@ Columns that exist because the UI needs them:
 | `users.avatar_path`                 | profile picture (optional)                                    |
 | `bookings.status`, `reviews.status` | pending / accepted / rejected and pending / approved / hidden |
 
-The DAO layer has a `BaseDao` with the shared PDO connection and CRUD methods (`getAll`, `getById`, `insert`, `update`, `delete`), all with prepared statements. It follows the BaseDao from the course reading (Reading 03). Every table has its own DAO that extends it: `UserDao`, `ThemeDao`, `PhotoDao`, `PricingListDao`, `BookingDao`, `ReviewDao`, `AnnouncementDao`. The child DAOs only add the queries that are special for their table, for example `BookingDao::getByUserId()` for the client's profile and `ThemeDao::getBySlug()` for filtered galleries.
+## Backend architecture
+
+The backend has three layers. Each layer only talks to the one directly below it.
+
+```
+route (HTTP, JSON, status codes) → service (validation, business rules) → DAO (SQL, PDO) → MySQL
+```
+
+- **Routes** (`backend/routes`) read the input, call one service method and answer with JSON and the right status code. No SQL and no business rules.
+- **Services** (`backend/services`) validate the input, apply the business rules and are the only layer that calls the DAOs. Every service extends `BaseService`. They pass only the fields they allow to the DAO (allow-list), so a client can't write to columns like `id`, `role` or `status`.
+- **DAOs** (`backend/dao`) run the SQL with prepared statements. Every DAO extends `BaseDao`, which opens the PDO connection and has `getAll`, `getById`, `insert`, `update` and `delete`.
+- **`backend/index.php`** is the front controller: `.htaccess` sends every request to it. It registers the services, loads the routes and has one central error handler: validation errors become 400 with the message, everything else becomes 500 with a general message, and the real error goes to the log.
+
+Business rules in the services:
+
+| Entity        | Rules                                                                                                      |
+| ------------- | ---------------------------------------------------------------------------------------------------------- |
+| Users         | valid and unique email, password at least 8 characters and hashed, new accounts are always `client`, the admin can't be banned, deleted or changed, the password hash is never returned |
+| Themes        | unique slug (lowercase letters, numbers, dashes), color in `#RRGGBB` format, a theme with photos can't be deleted |
+| Photos        | the theme must exist, JPG, PNG or WEBP only, at most 4 photos in the home page slideshow                  |
+| Pricing_List  | name required, price greater than 0                                                                        |
+| Bookings      | the date must be in the future, the package must exist, banned users can't book, Emir can't be booked twice on the same day, only pending requests can be edited |
+| Reviews       | rating is a whole number from 1 to 5, one review per user, banned users can't review, new and edited reviews are always `pending` until moderated |
+| Announcements | title and text required, only the photographer or the admin can post                                       |
+
+## API
+
+Base URL locally: `http://localhost/<project-folder>/backend`
+
+| Resource      | Endpoints                                                                                                    |
+| ------------- | ------------------------------------------------------------------------------------------------------------ |
+| Themes        | `GET /themes`, `GET /themes/{id}`, `POST /themes`, `PUT /themes/{id}`, `DELETE /themes/{id}`                 |
+| Pricing list  | `GET /pricing-list`, `GET /pricing-list/{id}`, `POST /pricing-list`, `PUT /pricing-list/{id}`, `DELETE /pricing-list/{id}` |
+| Announcements | CRUD on `/announcements`, `GET /announcements?active=1` for the home page                                    |
+| Photos        | CRUD on `/photos`, `GET /photos?theme=sport`, `GET /photos?featured=1` for the slideshow                     |
+| Reviews       | CRUD on `/reviews`, `GET /reviews?status=approved`, `GET /reviews/average`, `PATCH /reviews/{id}/status`     |
+| Users         | CRUD on `/users`, `GET /users?role=client`, `GET /users/{id}/bookings`, `PATCH /users/{id}/status`, `PATCH /users/{id}/role` |
+| Bookings      | CRUD on `/bookings`, `GET /bookings?status=pending`, `PATCH /bookings/{id}/status` (accept or reject)        |
+
+Every endpoint, with its parameters, request body and all possible responses, is documented in Swagger (see Links).
+
+Status codes: `200` OK, `201` created, `400` invalid data or a broken business rule, `404` not found, `500` server error. `401` and `403` come with login and roles in Milestone 4.
 
 ## Roles
 
@@ -82,12 +123,22 @@ The accounts are in the sample data (passwords are stored as bcrypt hashes). Log
 
 Mailtrap, for emails: a confirmation to the client when they send a booking request, an alert to Emir about the new request, the client's notice when Emir accepts or rejects it, and password reset links. In the UI it shows up on the booking form (confirmation after sending), on the password reset page and on the photographer dashboard (whether the email went out).
 
-I picked email over a calendar API because Google Calendar needs OAuth and that is a lot of setup for a feature the app can do itself. If Mailtrap is down the app should keep working, log the error and show a friendly message.
+I picked email over a calendar API because Google Calendar needs OAuth and that is a lot of setup for a feature the app can do itself. If Mailtrap is down the app keeps working: the request has a timeout, the failure is written to the error log and the user gets a friendly message. The API key is in `backend/config/config.php`, which is not committed.
 
 ## Folder structure
 
 ```
-backend/   config, dao, middleware, routes, services, logs (logs are not committed)
+backend/
+  config/       config.php (not committed), config.example.php
+  dao/          BaseDao and one DAO per table
+  services/     BaseService and one service per entity
+  routes/       one route file per entity
+  middleware/   Milestone 4
+  logs/         info.log and error.log (not committed)
+  public/v1/docs/  Swagger UI, swagger.php, doc_setup.php, paths/
+  index.php     front controller
+  .htaccess     sends every request to index.php
+  composer.json
 frontend/  assets, css, js, views, index.html
 database/  emir_photography.sql
 docs/      ScreenShots/ERD-EmirPhotography.png, AI_LOG.md
@@ -95,6 +146,19 @@ AGENTS.md
 ```
 
 ## Running locally
+
+You need XAMPP (Apache, PHP 8.2 or newer, MySQL) and Composer.
+
+1. Put the project folder in `C:\xampp\htdocs` and start Apache and MySQL in the XAMPP control panel.
+2. Make sure the zip extension is on: in `C:\xampp\php\php.ini` the line `extension=zip` must not start with `;`. Restart Apache after changing it.
+3. In phpMyAdmin, open the **Import** tab (no database needs to be selected) and import `database/emir_photography.sql`. The file creates the `emir_photography` database itself. If you imported an older version before, drop the old database first.
+4. Copy `backend/config/config.example.php` to `backend/config/config.php` and fill in your values (XAMPP default: user `root`, empty password).
+5. In a terminal in the `backend` folder run:
+```
+   composer install
+```
+   This downloads FlightPHP and swagger-php into `backend/vendor`.
+6. Open `http://localhost/<project-folder>/backend/themes`. You should see the themes as JSON.
 
 Frontend:
 
@@ -105,17 +169,9 @@ php -S localhost:8000 -t frontend
 then open http://localhost:8000. Hash URLs mean no server config is needed.
 Or use live server extension on index.html.
 
-Database (XAMPP):
-
-1. Start Apache and MySQL in the XAMPP control panel.
-2. In phpMyAdmin, open the **Import** tab (no database needs to be selected) and import `database/emir_photography.sql`. The file creates the `emir_photography` database itself. If you imported an older version before, drop the old database first.
-3. Copy `backend/config/config.example.php` to `backend/config/config.php` and fill in your values (XAMPP default: user `root`, empty password).
-
-`composer install` and the API come with Milestone 3.
-
 ## Links
 
-- Swagger docs: TBD (Milestone 3)
+- Swagger docs (local): `http://localhost/<project-folder>/backend/public/v1/docs/`
 - Live site: TBD (Milestone 5)
 
 ## AI use
