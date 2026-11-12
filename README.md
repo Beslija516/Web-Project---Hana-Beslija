@@ -75,39 +75,39 @@ route (HTTP, JSON, status codes) → service (validation, business rules) → DA
 ```
 
 - **Routes** (`backend/routes`) read the input, call one service method and answer with JSON and the right status code. No SQL and no business rules.
-- **Services** (`backend/services`) validate the input, apply the business rules and are the only layer that calls the DAOs. Every service extends `BaseService`. They pass only the fields they allow to the DAO (allow-list), so a client can't write to columns like `id`, `role` or `status`.
+- **Services** (`backend/services`) validate the input, apply the business rules and are the only layer that calls the DAOs. Every service extends `BaseService`. They pass only the fields they allow to the DAO (allow-list), so a client can't write to columns like `id`, `role` or `status`. `MailtrapService` is the only service without a DAO: it calls the external API.
 - **DAOs** (`backend/dao`) run the SQL with prepared statements. Every DAO extends `BaseDao`, which opens the PDO connection and has `getAll`, `getById`, `insert`, `update` and `delete`.
-- **`backend/index.php`** is the front controller: `.htaccess` sends every request to it. It registers the services, loads the routes and has one central error handler: validation errors become 400 with the message, everything else becomes 500 with a general message, and the real error goes to the log.
+- **`backend/index.php`** is the front controller: `.htaccess` sends every request to it. It registers the services, loads the routes and has one central error handler: validation errors become 400 with the message, an unavailable external API becomes 503 with a friendly message, everything else becomes 500 with a general message, and the real error goes to the log.
 
 Business rules in the services:
 
-| Entity        | Rules                                                                                                      |
-| ------------- | ---------------------------------------------------------------------------------------------------------- |
-| Users         | valid and unique email, password at least 8 characters and hashed, new accounts are always `client`, the admin can't be banned, deleted or changed, the password hash is never returned |
-| Themes        | unique slug (lowercase letters, numbers, dashes), color in `#RRGGBB` format, a theme with photos can't be deleted |
-| Photos        | the theme must exist, JPG, PNG or WEBP only, at most 4 photos in the home page slideshow                  |
-| Pricing_List  | name required, price greater than 0                                                                        |
-| Bookings      | the date must be in the future, the package must exist, banned users can't book, Emir can't be booked twice on the same day, only pending requests can be edited |
-| Reviews       | rating is a whole number from 1 to 5, one review per user, banned users can't review, new and edited reviews are always `pending` until moderated |
-| Announcements | title and text required, only the photographer or the admin can post                                       |
+| Entity        | Rules                                                                                                                                                                                                                                           |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Users         | valid and unique email, password at least 8 characters and hashed, new accounts are always `client`, the admin can't be banned, deleted or changed, the password hash is never returned                                                         |
+| Themes        | unique slug (lowercase letters, numbers, dashes), color in `#RRGGBB` format, a theme with photos can't be deleted                                                                                                                               |
+| Photos        | the theme must exist, JPG, PNG or WEBP only, at most 4 photos in the home page slideshow                                                                                                                                                        |
+| Pricing_List  | name required, price greater than 0                                                                                                                                                                                                             |
+| Bookings      | the date must be in the future, the package must exist, banned users can't book, Emir can't be booked twice on the same day, only pending requests can be edited, the client gets an email on a new request and when it is accepted or rejected |
+| Reviews       | rating is a whole number from 1 to 5, one review per user, banned users can't review, new and edited reviews are always `pending` until moderated                                                                                               |
+| Announcements | title and text required, only the photographer or the admin can post                                                                                                                                                                            |
 
 ## API
 
 Base URL locally: `http://localhost/<project-folder>/backend`
 
-| Resource      | Endpoints                                                                                                    |
-| ------------- | ------------------------------------------------------------------------------------------------------------ |
-| Themes        | `GET /themes`, `GET /themes/{id}`, `POST /themes`, `PUT /themes/{id}`, `DELETE /themes/{id}`                 |
-| Pricing list  | `GET /pricing-list`, `GET /pricing-list/{id}`, `POST /pricing-list`, `PUT /pricing-list/{id}`, `DELETE /pricing-list/{id}` |
-| Announcements | CRUD on `/announcements`, `GET /announcements?active=1` for the home page                                    |
-| Photos        | CRUD on `/photos`, `GET /photos?theme=sport`, `GET /photos?featured=1` for the slideshow                     |
-| Reviews       | CRUD on `/reviews`, `GET /reviews?status=approved`, `GET /reviews/average`, `PATCH /reviews/{id}/status`     |
-| Users         | CRUD on `/users`, `GET /users?role=client`, `GET /users/{id}/bookings`, `PATCH /users/{id}/status`, `PATCH /users/{id}/role` |
-| Bookings      | CRUD on `/bookings`, `GET /bookings?status=pending`, `PATCH /bookings/{id}/status` (accept or reject)        |
+| Resource      | Endpoints                                                                                                                                                        |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Themes        | `GET /themes`, `GET /themes/{id}`, `POST /themes`, `PUT /themes/{id}`, `DELETE /themes/{id}`                                                                     |
+| Pricing list  | `GET /pricing-list`, `GET /pricing-list/{id}`, `POST /pricing-list`, `PUT /pricing-list/{id}`, `DELETE /pricing-list/{id}`                                       |
+| Announcements | CRUD on `/announcements`, `GET /announcements?active=1` for the home page                                                                                        |
+| Photos        | CRUD on `/photos`, `GET /photos?theme=sport`, `GET /photos?featured=1` for the slideshow                                                                         |
+| Reviews       | CRUD on `/reviews`, `GET /reviews?status=approved`, `GET /reviews/average`, `PATCH /reviews/{id}/status`                                                         |
+| Users         | CRUD on `/users`, `GET /users?role=client`, `GET /users/{id}/bookings`, `PATCH /users/{id}/status`, `PATCH /users/{id}/role`                                     |
+| Bookings      | CRUD on `/bookings`, `GET /bookings?status=pending`, `PATCH /bookings/{id}/status` (accept or reject), `POST /bookings/{id}/email` (send the status email again) |
 
 Every endpoint, with its parameters, request body and all possible responses, is documented in Swagger (see Links).
 
-Status codes: `200` OK, `201` created, `400` invalid data or a broken business rule, `404` not found, `500` server error. `401` and `403` come with login and roles in Milestone 4.
+Status codes: `200` OK, `201` created, `400` invalid data or a broken business rule, `404` not found, `500` server error, `503` the external API (Mailtrap) is not available. `401` and `403` come with login and roles in Milestone 4.
 
 ## Roles
 
@@ -121,9 +121,11 @@ The accounts are in the sample data (passwords are stored as bcrypt hashes). Log
 
 ## External API
 
-Mailtrap, for emails: a confirmation to the client when they send a booking request, an alert to Emir about the new request, the client's notice when Emir accepts or rejects it, and password reset links. In the UI it shows up on the booking form (confirmation after sending), on the password reset page and on the photographer dashboard (whether the email went out).
+Mailtrap, for emails: a confirmation to the client when they send a booking request, and a notice when Emir accepts or rejects it. In the UI it shows up on the booking form (confirmation after sending) and on the photographer dashboard (whether the email went out, with a button to send it again). Planned for later: an alert to Emir about new requests and password reset links.
 
 I picked email over a calendar API because Google Calendar needs OAuth and that is a lot of setup for a feature the app can do itself. If Mailtrap is down the app keeps working: the request has a timeout, the failure is written to the error log and the user gets a friendly message. The API key is in `backend/config/config.php`, which is not committed.
+
+How it works: `MailtrapService` sends the email with cURL to the Mailtrap Sandbox API (emails land in a test inbox, not real mailboxes). `BookingService` sends one automatically after a new booking and after Emir accepts or rejects it; the response then has `email_sent: true` or `false`. `POST /bookings/{id}/email` sends it again. If Mailtrap fails, that endpoint answers `503` with a friendly message, while saving and changing bookings keeps working. To try it, add your Mailtrap inbox id and API token to `config.php`.
 
 ## Folder structure
 
@@ -131,7 +133,7 @@ I picked email over a calendar API because Google Calendar needs OAuth and that 
 backend/
   config/       config.php (not committed), config.example.php
   dao/          BaseDao and one DAO per table
-  services/     BaseService and one service per entity
+  services/     BaseService, one service per entity, MailtrapService
   routes/       one route file per entity
   middleware/   Milestone 4
   logs/         info.log and error.log (not committed)
@@ -150,15 +152,16 @@ AGENTS.md
 You need XAMPP (Apache, PHP 8.2 or newer, MySQL) and Composer.
 
 1. Put the project folder in `C:\xampp\htdocs` and start Apache and MySQL in the XAMPP control panel.
-2. Make sure the zip extension is on: in `C:\xampp\php\php.ini` the line `extension=zip` must not start with `;`. Restart Apache after changing it.
+2. Make sure the zip and curl extensions are on: in `C:\xampp\php\php.ini` the lines `extension=zip` and `extension=curl` must not start with `;`. Restart Apache after changing it.
 3. In phpMyAdmin, open the **Import** tab (no database needs to be selected) and import `database/emir_photography.sql`. The file creates the `emir_photography` database itself. If you imported an older version before, drop the old database first.
-4. Copy `backend/config/config.example.php` to `backend/config/config.php` and fill in your values (XAMPP default: user `root`, empty password).
+4. Copy `backend/config/config.example.php` to `backend/config/config.php` and fill in your values (XAMPP default: user `root`, empty password). For emails, add the inbox id and API token from your free Mailtrap account (Sandboxes → your inbox, and Settings → API Tokens).
 5. In a terminal in the `backend` folder run:
+
 ```
    composer install
 ```
-   This downloads FlightPHP and swagger-php into `backend/vendor`.
-6. Open `http://localhost/<project-folder>/backend/themes`. You should see the themes as JSON.
+
+This downloads FlightPHP and swagger-php into `backend/vendor`. 6. Open `http://localhost/<project-folder>/backend/themes`. You should see the themes as JSON.
 
 Frontend:
 

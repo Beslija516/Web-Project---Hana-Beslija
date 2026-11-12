@@ -12,7 +12,7 @@
 -Database: mysql (XAMPP locally)
 -Auth: JWT
 -API docs: openapi / swagger
--External API: mailtrap for emails
+-External API: mailtrap for emails (sandbox, emails land in a test inbox)
 
 # Architecture rules:
 
@@ -26,6 +26,13 @@
 -never show stack traces, sql queries or file paths in api responses.
 -info log and error log go in backend/logs/info.log and backend/logs/error.log
 
+# External API rules:
+
+-external apis are called only from their own service (MailtrapService), never from a route. other services use that service, like BookingService does.
+-every call has a timeout. if there is no answer, a wrong status or a wrong answer, the real error goes to the log and the service throws ExternalServiceException, which becomes 503 with a friendly message.
+-the app has to keep working when the api is down. a booking is still saved and changed, it just gets email_sent false.
+-the mailtrap token and inbox id are in config.php, never in the code.
+
 # Database rules:
 
 -the schema and sample data are in database/emir_photography.sql. if a table or column changes, update the sql file, the readme and the erd too.
@@ -36,7 +43,7 @@
 
 # Service rules:
 
--one service per entity. all services extend a BaseService.
+-one service per entity. all entity services extend a BaseService. MailtrapService is the only one without a dao.
 -services never trust the request. they build a new array with only the fields they allow and pass that to the dao. id, role, status and password are set by the server.
 -wrong data throws InvalidArgumentException, a broken rule (like a booked day) throws DomainException, something that doesnt exist returns null.
 -numbers and allowed values for rules go in constants, like MAX_FEATURED = 4 or the list of statuses.
@@ -50,45 +57,3 @@
 -urls are plural nouns with no verbs. filters go in the query string, like /bookings?status=pending.
 -GET 200, POST 201, PUT and PATCH 200 with the updated row, DELETE 200 with a message. null from the service is 404.
 -PUT changes the whole object, PATCH changes one field, like /bookings/@id/status.
--errors are handled in one place in index.php: exceptions from a service become 400 with the message, everything else becomes 500 with a general message and the real error goes to the log.
-
-# Swagger rules:
-
--the docs are in backend/public/v1/docs: index.html shows them, swagger.php generates them, doc_setup.php has the schemas and paths has one file per route file.
--every endpoint is documented with all the responses it can give, not only the happy path.
--swagger writes {id}, flight writes @id. its the same url.
--when a route changes, its paths file changes in the same commit.
-
-# Folder structure:
-
--backend: routes, services, dao, middleware, config, logs, public/v1/docs (swagger), index.php, .htaccess
--frontend: css, js, views, assets and index.html
--database: the .sql file with schema and sample data
--docs: AI_LOG.md and the erd image
-
-# Naming:
-
--php classes are PascalCase and end with their layer, like BookingDao and BookingService. file name is the same as the class name.
--route and swagger files are named after the entity, like BookingRoutes.php and BookingPaths.php.
--database tables are snake_case and plural, like bookings. columns are snake_case too. foreign keys end with \_id, like user_id.
--api routes are lowercase and plural, like /bookings and /photos/{id}
--js and view files are lowercase with dashes, like booking-form.html
--form fields have the same names as the database columns.
--error messages from the api are in bosnian.
-
-# Roles:
-
-admin, photographer and client. new accounts are always client, the admin is only set in the database.
-
-# Git:
-
-One branch per milestone (milestone1 to milestone5). never merge a milestone branch into main.
-
-# Rules for the AI:
-
--dont add libraries or frameworks without asking first
--dont write a ton of code i didnt ask for
--dont change the architecture above unless I say so
--stay close to the code from the course readings so i can defend it
--test the code before giving it to me and tell me what couldnt be tested
--explain what you wrote in simple words, I have to be able to explain all of it at the defense

@@ -35,7 +35,7 @@ class BookingPaths
     #[OA\Post(
         path: '/bookings',
         tags: ['bookings'],
-        summary: 'Novi zahtjev za termin',
+        summary: 'Novi zahtjev za termin (klijent dobija email potvrdu)',
         requestBody: new OA\RequestBody(required: true, content: new OA\JsonContent(ref: '#/components/schemas/BookingCreate')),
         responses: [
             new OA\Response(response: 201, description: 'Kreirano', content: new OA\JsonContent(ref: '#/components/schemas/Booking')),
@@ -77,7 +77,7 @@ class BookingPaths
     #[OA\Patch(
         path: '/bookings/{id}/status',
         tags: ['bookings'],
-        summary: 'Prihvati ili odbij zahtjev',
+        summary: 'Prihvati ili odbij zahtjev (klijent dobija email)',
         parameters: [
             new OA\Parameter(name: 'id', in: 'path', required: true, example: 1, schema: new OA\Schema(type: 'integer'))
         ],
@@ -89,4 +89,21 @@ class BookingPaths
         ]
     )]
     public function patchBookingsByIdStatus() {}
+
+    #[OA\Post(
+        path: '/bookings/{id}/email',
+        tags: ['bookings'],
+        summary: 'Pošalji klijentu email o statusu zahtjeva (Mailtrap)',
+        description: 'Vanjski API. Isti email se šalje automatično nakon POST /bookings i PATCH /bookings/{id}/status, ovo je dugme za ponovno slanje.',
+        parameters: [
+            new OA\Parameter(name: 'id', in: 'path', required: true, example: 1, schema: new OA\Schema(type: 'integer'))
+        ],
+        responses: [
+            new OA\Response(response: 200, description: 'Email poslan', content: new OA\JsonContent(ref: '#/components/schemas/EmailResult')),
+            new OA\Response(response: 400, description: 'Klijent ovog zahtjeva više ne postoji', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 404, description: 'Zahtjev nije pronađen', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 503, description: 'Mailtrap nije dostupan, zahtjev ostaje sačuvan', content: new OA\JsonContent(ref: '#/components/schemas/Error'))
+        ]
+    )]
+    public function postBookingsByIdEmail() {}
 }

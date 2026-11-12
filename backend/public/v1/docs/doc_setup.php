@@ -110,5 +110,11 @@ use OpenApi\Attributes as OA;
     new OA\Property(property: 'client_email', type: 'string', example: 'amra@example.com', description: 'Samo u GET /bookings'),
     new OA\Property(property: 'client_phone', type: 'string', example: '062 333 333', description: 'Samo u GET /bookings'),
     new OA\Property(property: 'service_name', type: 'string', example: 'Rođendan', description: 'Samo u GET /bookings'),
+    new OA\Property(property: 'email_sent', type: 'boolean', example: true, description: 'Samo nakon POST /bookings i PATCH status: da li je Mailtrap poslao email klijentu'),
+])]
+#[OA\Schema(schema: 'EmailResult', properties: [
+    new OA\Property(property: 'sent', type: 'boolean', example: true),
+    new OA\Property(property: 'to', type: 'string', format: 'email', example: 'amra@example.com'),
+    new OA\Property(property: 'booking_status', type: 'string', enum: ['pending', 'accepted', 'rejected'], example: 'accepted'),
 ])]
 class OpenApiSpec {}
