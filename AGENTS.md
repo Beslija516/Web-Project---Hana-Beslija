@@ -25,6 +25,7 @@
 -never hardcode secrets. db password, jwt secret and api keys go in backend/config/config.php which is not committed. config.example.php has to stay up to date with it.
 -never show stack traces, sql queries or file paths in api responses.
 -info log and error log go in backend/logs/info.log and backend/logs/error.log
+-frontend and backend are served from the same origin (both through apache, e.g. http://localhost/<project-folder>/frontend/ and /backend/). the frontend calls the api with the relative base url ../backend/, so no CORS is needed. never use php -S or live server for the frontend.
 
 # External API rules:
 
@@ -50,6 +51,16 @@
 -update first checks that the row exists, then updates, then returns the fresh row.
 -passwords are hashed with password_hash and the password hash is never returned by the api.
 -no sql, no Flight::, no status codes and no echo inside a service.
+
+# API docs rules:
+
+-the api is documented with swagger-php attributes (#[OA\...]), not comments. the docs are in backend/public/v1/docs: doc_setup.php has the info, the server and the reusable schemas, swagger.php generates the json, index.html shows swagger ui.
+-one paths file per route file (ThemeRoutes.php has ThemePaths.php), one empty method per endpoint.
+-paths use {id}, not @id, with a matching OA\Parameter.
+-every response the route can give is documented, not only the happy path: 200/201, 400, 404 and 503 where the external api is used. errors use the Error schema.
+-input and output are separate schemas (ThemeInput and Theme). the client never sends id, status or created_at.
+-the server url is computed from the request in swagger.php, never hardcoded.
+-when a route changes, its paths file changes in the same commit. after a change, open swagger ui and try the endpoint.
 
 # Route rules:
 
