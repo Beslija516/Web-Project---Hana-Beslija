@@ -57,3 +57,5 @@
 -urls are plural nouns with no verbs. filters go in the query string, like /bookings?status=pending.
 -GET 200, POST 201, PUT and PATCH 200 with the updated row, DELETE 200 with a message. null from the service is 404.
 -PUT changes the whole object, PATCH changes one field, like /bookings/@id/status.
+-errors are handled in one place, the Flight::map('error') handler in index.php. it uses Flight::jsonHalt, not Flight::json, because in our flight version the answer from Flight::json is never sent after an exception. InvalidArgumentException and DomainException become 400, ExternalServiceException becomes 503, everything else becomes 500 with a general message.
+-test every route with correct data, wrong data and an id that doesnt exist, and check the status code, not only the body.

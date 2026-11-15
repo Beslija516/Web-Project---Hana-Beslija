@@ -114,14 +114,14 @@ Status codes: `200` OK, `201` created, `400` invalid data or a broken business r
 | Role         | Test account                  |
 | ------------ | ----------------------------- |
 | Admin        | admin@photo.ba / admin123     |
-| Photographer | emir@photo.ba / emir123       |
+| Photographer | emir@photo.ba / emir1234      |
 | Client       | amra@example.com / klijent123 |
 
 The accounts are in the sample data (passwords are stored as bcrypt hashes). Logging in with them works from Milestone 4.
 
 ## External API
 
-Mailtrap, for emails: a confirmation to the client when they send a booking request, and a notice when Emir accepts or rejects it. In the UI it shows up on the booking form (confirmation after sending) and on the photographer dashboard (whether the email went out, with a button to send it again). Planned for later: an alert to Emir about new requests and password reset links.
+Mailtrap, for emails: a confirmation to the client when they send a booking request, and a notice when Emir accepts or rejects it. In Milestone 3 the result is part of the API answers (`email_sent` on bookings, and `POST /bookings/{id}/email`). In Milestone 4 it shows up in the UI: on the booking form (confirmation after sending) and on the photographer dashboard (whether the email went out, with a button to send it again). Planned for later: an alert to Emir about new requests and password reset links.
 
 I picked email over a calendar API because Google Calendar needs OAuth and that is a lot of setup for a feature the app can do itself. If Mailtrap is down the app keeps working: the request has a timeout, the failure is written to the error log and the user gets a friendly message. The API key is in `backend/config/config.php`, which is not committed.
 

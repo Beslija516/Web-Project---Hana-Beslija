@@ -6,23 +6,24 @@
 -- Generation Time: Oct 30, 2026 at 06:12 PM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
-
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
 SET time_zone = "+00:00";
-
-
-/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
-/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
-/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
-/*!40101 SET NAMES utf8mb4 */;
-
+/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */
+;
+/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */
+;
+/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */
+;
+/*!40101 SET NAMES utf8mb4 */
+;
 --
 -- Database: `emir_photography`
 --
 
+CREATE DATABASE IF NOT EXISTS `emir_photography` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE `emir_photography`;
 -- --------------------------------------------------------
-
 --
 -- Table structure for table `announcements`
 --
@@ -34,18 +35,36 @@ CREATE TABLE `announcements` (
   `content` text NOT NULL,
   `is_active` tinyint(1) NOT NULL DEFAULT 1,
   `created_at` datetime DEFAULT current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
 --
 -- Dumping data for table `announcements`
 --
 
-INSERT INTO `announcements` (`id`, `author_id`, `title`, `content`, `is_active`, `created_at`) VALUES
-(1, 2, 'Slobodni termini u novembru', 'Još ima slobodnih vikend termina u novembru. Pošaljite upit kroz formu Naruči se.', 1, '2026-10-29 14:28:04'),
-(2, 2, 'Nova galerija: koncerti', 'Dodane su nove fotografije sa koncerata u galeriju Koncerti.', 1, '2026-10-29 14:28:04');
-
+INSERT INTO `announcements` (
+    `id`,
+    `author_id`,
+    `title`,
+    `content`,
+    `is_active`,
+    `created_at`
+  )
+VALUES (
+    1,
+    2,
+    'Slobodni termini u novembru',
+    'Još ima slobodnih vikend termina u novembru. Pošaljite upit kroz formu Naruči se.',
+    1,
+    '2026-10-29 14:28:04'
+  ),
+  (
+    2,
+    2,
+    'Nova galerija: koncerti',
+    'Dodane su nove fotografije sa koncerata u galeriju Koncerti.',
+    1,
+    '2026-10-29 14:28:04'
+  );
 -- --------------------------------------------------------
-
 --
 -- Table structure for table `bookings`
 --
@@ -56,24 +75,71 @@ CREATE TABLE `bookings` (
   `pricing_id` int(11) DEFAULT NULL,
   `location` varchar(150) NOT NULL,
   `event_datetime` datetime NOT NULL,
-  `budget` decimal(8,2) DEFAULT NULL,
+  `budget` decimal(8, 2) DEFAULT NULL,
   `requirements` text DEFAULT NULL,
   `status` varchar(20) NOT NULL DEFAULT 'pending',
   `created_at` datetime DEFAULT current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
 --
 -- Dumping data for table `bookings`
 --
 
-INSERT INTO `bookings` (`id`, `user_id`, `pricing_id`, `location`, `event_datetime`, `budget`, `requirements`, `status`, `created_at`) VALUES
-(1, 3, 2, 'Ilidža, Sarajevo', '2026-11-14 17:00:00', 250.00, 'Rođendan za 30 osoba, fotografije i vani i unutra.', 'accepted', '2026-10-29 14:28:04'),
-(2, 3, 1, 'Vrelo Bosne', '2026-11-21 10:00:00', 150.00, 'Porodični portret, četiri osobe.', 'pending', '2026-10-29 14:28:04'),
-(3, 4, 3, 'Zetra, Sarajevo', '2026-12-05 20:00:00', 300.00, 'Koncert lokalnog benda.', 'pending', '2026-10-29 14:28:04'),
-(4, 4, NULL, 'Baščaršija, Sarajevo', '2026-11-08 12:00:00', 100.00, 'Kratko fotografisanje za Instagram.', 'rejected', '2026-10-29 14:28:04');
-
+INSERT INTO `bookings` (
+    `id`,
+    `user_id`,
+    `pricing_id`,
+    `location`,
+    `event_datetime`,
+    `budget`,
+    `requirements`,
+    `status`,
+    `created_at`
+  )
+VALUES (
+    1,
+    3,
+    2,
+    'Ilidža, Sarajevo',
+    '2026-11-14 17:00:00',
+    250.00,
+    'Rođendan za 30 osoba, fotografije i vani i unutra.',
+    'accepted',
+    '2026-10-29 14:28:04'
+  ),
+  (
+    2,
+    3,
+    1,
+    'Vrelo Bosne',
+    '2026-11-21 10:00:00',
+    150.00,
+    'Porodični portret, četiri osobe.',
+    'pending',
+    '2026-10-29 14:28:04'
+  ),
+  (
+    3,
+    4,
+    3,
+    'Zetra, Sarajevo',
+    '2026-12-05 20:00:00',
+    300.00,
+    'Koncert lokalnog benda.',
+    'pending',
+    '2026-10-29 14:28:04'
+  ),
+  (
+    4,
+    4,
+    NULL,
+    'Baščaršija, Sarajevo',
+    '2026-11-08 12:00:00',
+    100.00,
+    'Kratko fotografisanje za Instagram.',
+    'rejected',
+    '2026-10-29 14:28:04'
+  );
 -- --------------------------------------------------------
-
 --
 -- Table structure for table `photos`
 --
@@ -86,36 +152,201 @@ CREATE TABLE `photos` (
   `description` text DEFAULT NULL,
   `is_featured` tinyint(1) NOT NULL DEFAULT 0,
   `upload_date` datetime DEFAULT current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
 --
 -- Dumping data for table `photos`
 --
 
-INSERT INTO `photos` (`id`, `theme_id`, `path`, `title`, `description`, `is_featured`, `upload_date`) VALUES
-(1, 1, 'assets/img/koncerti-1-l.jpg', 'Koncert 1', 'Nastup uživo', 0, '2026-10-29 14:28:04'),
-(2, 1, 'assets/img/koncerti-2-l.jpg', 'Koncert 2', 'Nastup uživo', 0, '2026-10-29 14:28:04'),
-(3, 1, 'assets/img/koncerti-3-l.jpg', 'Koncert 3', 'Nastup uživo', 0, '2026-10-29 14:28:04'),
-(4, 1, 'assets/img/koncerti-4-l.jpg', 'Koncert 4', 'Nastup uživo', 0, '2026-10-29 14:28:04'),
-(5, 1, 'assets/img/koncerti-5-l.jpg', 'Koncert 5', 'Nastup uživo', 0, '2026-10-29 14:28:04'),
-(6, 1, 'assets/img/koncerti-6-l.jpg', 'Koncert 6', 'Nastup uživo', 1, '2026-10-29 14:28:04'),
-(7, 2, 'assets/img/sport-1-l.jpg', 'Sport 1', 'Sportski događaj', 0, '2026-10-29 14:28:04'),
-(8, 2, 'assets/img/sport-2-l.jpg', 'Sport 2', 'Sportski događaj', 0, '2026-10-29 14:28:04'),
-(9, 2, 'assets/img/sport-3-l.jpg', 'Sport 3', 'Sportski događaj', 0, '2026-10-29 14:28:04'),
-(10, 2, 'assets/img/sport-4-l.jpg', 'Sport 4', 'Sportski događaj', 1, '2026-10-29 14:28:04'),
-(11, 3, 'assets/img/portreti-1-l.jpg', 'Portret 1', 'Portret', 0, '2026-10-29 14:28:04'),
-(12, 3, 'assets/img/portreti-2-l.jpg', 'Portret 2', 'Portret', 0, '2026-10-29 14:28:04'),
-(13, 3, 'assets/img/portreti-3-l.jpg', 'Portret 3', 'Portret', 0, '2026-10-29 14:28:04'),
-(14, 3, 'assets/img/portreti-4-l.jpg', 'Portret 4', 'Portret', 0, '2026-10-29 14:28:04'),
-(15, 3, 'assets/img/portreti-5-l.jpg', 'Portret 5', 'Portret', 0, '2026-10-29 14:28:04'),
-(16, 3, 'assets/img/portreti-6-l.jpg', 'Portret 6', 'Portret', 1, '2026-10-29 14:28:04'),
-(17, 4, 'assets/img/dogadjaji-1-l.jpg', 'Događaj 1', 'Proslava', 0, '2026-10-29 14:28:04'),
-(18, 4, 'assets/img/dogadjaji-2-l.jpg', 'Događaj 2', 'Proslava', 0, '2026-10-29 14:28:04'),
-(19, 4, 'assets/img/dogadjaji-3-l.jpg', 'Događaj 3', 'Proslava', 0, '2026-10-29 14:28:04'),
-(20, 4, 'assets/img/dogadjaji-4-l.jpg', 'Događaj 4', 'Proslava', 1, '2026-10-29 14:28:04');
-
+INSERT INTO `photos` (
+    `id`,
+    `theme_id`,
+    `path`,
+    `title`,
+    `description`,
+    `is_featured`,
+    `upload_date`
+  )
+VALUES (
+    1,
+    1,
+    'assets/img/koncerti-1-l.jpg',
+    'Koncert 1',
+    'Nastup uživo',
+    0,
+    '2026-10-29 14:28:04'
+  ),
+  (
+    2,
+    1,
+    'assets/img/koncerti-2-l.jpg',
+    'Koncert 2',
+    'Nastup uživo',
+    0,
+    '2026-10-29 14:28:04'
+  ),
+  (
+    3,
+    1,
+    'assets/img/koncerti-3-l.jpg',
+    'Koncert 3',
+    'Nastup uživo',
+    0,
+    '2026-10-29 14:28:04'
+  ),
+  (
+    4,
+    1,
+    'assets/img/koncerti-4-l.jpg',
+    'Koncert 4',
+    'Nastup uživo',
+    0,
+    '2026-10-29 14:28:04'
+  ),
+  (
+    5,
+    1,
+    'assets/img/koncerti-5-l.jpg',
+    'Koncert 5',
+    'Nastup uživo',
+    0,
+    '2026-10-29 14:28:04'
+  ),
+  (
+    6,
+    1,
+    'assets/img/koncerti-6-l.jpg',
+    'Koncert 6',
+    'Nastup uživo',
+    1,
+    '2026-10-29 14:28:04'
+  ),
+  (
+    7,
+    2,
+    'assets/img/sport-1-l.jpg',
+    'Sport 1',
+    'Sportski događaj',
+    0,
+    '2026-10-29 14:28:04'
+  ),
+  (
+    8,
+    2,
+    'assets/img/sport-2-l.jpg',
+    'Sport 2',
+    'Sportski događaj',
+    0,
+    '2026-10-29 14:28:04'
+  ),
+  (
+    9,
+    2,
+    'assets/img/sport-3-l.jpg',
+    'Sport 3',
+    'Sportski događaj',
+    0,
+    '2026-10-29 14:28:04'
+  ),
+  (
+    10,
+    2,
+    'assets/img/sport-4-l.jpg',
+    'Sport 4',
+    'Sportski događaj',
+    1,
+    '2026-10-29 14:28:04'
+  ),
+  (
+    11,
+    3,
+    'assets/img/portreti-1-l.jpg',
+    'Portret 1',
+    'Portret',
+    0,
+    '2026-10-29 14:28:04'
+  ),
+  (
+    12,
+    3,
+    'assets/img/portreti-2-l.jpg',
+    'Portret 2',
+    'Portret',
+    0,
+    '2026-10-29 14:28:04'
+  ),
+  (
+    13,
+    3,
+    'assets/img/portreti-3-l.jpg',
+    'Portret 3',
+    'Portret',
+    0,
+    '2026-10-29 14:28:04'
+  ),
+  (
+    14,
+    3,
+    'assets/img/portreti-4-l.jpg',
+    'Portret 4',
+    'Portret',
+    0,
+    '2026-10-29 14:28:04'
+  ),
+  (
+    15,
+    3,
+    'assets/img/portreti-5-l.jpg',
+    'Portret 5',
+    'Portret',
+    0,
+    '2026-10-29 14:28:04'
+  ),
+  (
+    16,
+    3,
+    'assets/img/portreti-6-l.jpg',
+    'Portret 6',
+    'Portret',
+    1,
+    '2026-10-29 14:28:04'
+  ),
+  (
+    17,
+    4,
+    'assets/img/dogadjaji-1-l.jpg',
+    'Događaj 1',
+    'Proslava',
+    0,
+    '2026-10-29 14:28:04'
+  ),
+  (
+    18,
+    4,
+    'assets/img/dogadjaji-2-l.jpg',
+    'Događaj 2',
+    'Proslava',
+    0,
+    '2026-10-29 14:28:04'
+  ),
+  (
+    19,
+    4,
+    'assets/img/dogadjaji-3-l.jpg',
+    'Događaj 3',
+    'Proslava',
+    0,
+    '2026-10-29 14:28:04'
+  ),
+  (
+    20,
+    4,
+    'assets/img/dogadjaji-4-l.jpg',
+    'Događaj 4',
+    'Proslava',
+    1,
+    '2026-10-29 14:28:04'
+  );
 -- --------------------------------------------------------
-
 --
 -- Table structure for table `pricing_list`
 --
@@ -123,23 +354,50 @@ INSERT INTO `photos` (`id`, `theme_id`, `path`, `title`, `description`, `is_feat
 CREATE TABLE `pricing_list` (
   `id` int(11) NOT NULL,
   `service_name` varchar(100) NOT NULL,
-  `price` decimal(8,2) NOT NULL,
+  `price` decimal(8, 2) NOT NULL,
   `description` text DEFAULT NULL,
   `included_features` text DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
 --
 -- Dumping data for table `pricing_list`
 --
 
-INSERT INTO `pricing_list` (`id`, `service_name`, `price`, `description`, `included_features`) VALUES
-(1, 'Portret paket', 150.00, 'Portretno fotografisanje na lokaciji po izboru.', '1 sat snimanja, 20 obrađenih fotografija'),
-(2, 'Rođendan', 250.00, 'Fotografisanje rođendana i proslava.', '3 sata snimanja, 80 obrađenih fotografija'),
-(3, 'Koncert', 300.00, 'Fotografisanje koncerta ili nastupa.', 'cijeli nastup, 100 obrađenih fotografija'),
-(4, 'Vjenčanje', 900.00, 'Fotografisanje vjenčanja od pripreme do zabave.', 'cijeli dan, 400 obrađenih fotografija, online galerija');
-
+INSERT INTO `pricing_list` (
+    `id`,
+    `service_name`,
+    `price`,
+    `description`,
+    `included_features`
+  )
+VALUES (
+    1,
+    'Portret paket',
+    150.00,
+    'Portretno fotografisanje na lokaciji po izboru.',
+    '1 sat snimanja, 20 obrađenih fotografija'
+  ),
+  (
+    2,
+    'Rođendan',
+    250.00,
+    'Fotografisanje rođendana i proslava.',
+    '3 sata snimanja, 80 obrađenih fotografija'
+  ),
+  (
+    3,
+    'Koncert',
+    300.00,
+    'Fotografisanje koncerta ili nastupa.',
+    'cijeli nastup, 100 obrađenih fotografija'
+  ),
+  (
+    4,
+    'Vjenčanje',
+    900.00,
+    'Fotografisanje vjenčanja od pripreme do zabave.',
+    'cijeli dan, 400 obrađenih fotografija, online galerija'
+  );
 -- --------------------------------------------------------
-
 --
 -- Table structure for table `reviews`
 --
@@ -151,19 +409,44 @@ CREATE TABLE `reviews` (
   `comment` text DEFAULT NULL,
   `status` varchar(20) NOT NULL DEFAULT 'pending',
   `created_at` datetime DEFAULT current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
 --
 -- Dumping data for table `reviews`
 --
 
-INSERT INTO `reviews` (`id`, `user_id`, `rating`, `comment`, `status`, `created_at`) VALUES
-(1, 3, 5, 'Odlične fotografije sa rođendana, sve preporuke!', 'approved', '2026-10-29 14:28:04'),
-(2, 4, 4, 'Brz i profesionalan, fotografije stigle za tri dana.', 'approved', '2026-10-29 14:28:04'),
-(3, 5, 1, 'Neprikladan komentar.', 'hidden', '2026-10-29 14:28:04');
-
+INSERT INTO `reviews` (
+    `id`,
+    `user_id`,
+    `rating`,
+    `comment`,
+    `status`,
+    `created_at`
+  )
+VALUES (
+    1,
+    3,
+    5,
+    'Odlične fotografije sa rođendana, sve preporuke!',
+    'approved',
+    '2026-10-29 14:28:04'
+  ),
+  (
+    2,
+    4,
+    4,
+    'Brz i profesionalan, fotografije stigle za tri dana.',
+    'approved',
+    '2026-10-29 14:28:04'
+  ),
+  (
+    3,
+    5,
+    1,
+    'Neprikladan komentar.',
+    'hidden',
+    '2026-10-29 14:28:04'
+  );
 -- --------------------------------------------------------
-
 --
 -- Table structure for table `themes`
 --
@@ -174,20 +457,47 @@ CREATE TABLE `themes` (
   `slug` varchar(100) NOT NULL,
   `description` text DEFAULT NULL,
   `color` varchar(7) NOT NULL DEFAULT '#efe9dc'
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
 --
 -- Dumping data for table `themes`
 --
 
-INSERT INTO `themes` (`id`, `category_name`, `slug`, `description`, `color`) VALUES
-(1, 'Koncerti', 'koncerti', 'Koncerti i nastupi uživo u Sarajevu i regiji.', '#a78bfa'),
-(2, 'Sport', 'sport', 'Sportski događaji, utakmice i treninzi.', '#7ddb5a'),
-(3, 'Portreti', 'portreti', 'Portreti pojedinaca, parova i porodica.', '#ffb454'),
-(4, 'Događaji', 'dogadjaji', 'Rođendani, proslave i poslovni događaji.', '#44d3d0');
-
+INSERT INTO `themes` (
+    `id`,
+    `category_name`,
+    `slug`,
+    `description`,
+    `color`
+  )
+VALUES (
+    1,
+    'Koncerti',
+    'koncerti',
+    'Koncerti i nastupi uživo u Sarajevu i regiji.',
+    '#a78bfa'
+  ),
+  (
+    2,
+    'Sport',
+    'sport',
+    'Sportski događaji, utakmice i treninzi.',
+    '#7ddb5a'
+  ),
+  (
+    3,
+    'Portreti',
+    'portreti',
+    'Portreti pojedinaca, parova i porodica.',
+    '#ffb454'
+  ),
+  (
+    4,
+    'Događaji',
+    'dogadjaji',
+    'Rođendani, proslave i poslovni događaji.',
+    '#44d3d0'
+  );
 -- --------------------------------------------------------
-
 --
 -- Table structure for table `users`
 --
@@ -202,19 +512,77 @@ CREATE TABLE `users` (
   `avatar_path` varchar(255) DEFAULT NULL,
   `status` varchar(20) NOT NULL DEFAULT 'active',
   `created_at` datetime DEFAULT current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
 --
 -- Dumping data for table `users`
 --
 
-INSERT INTO `users` (`id`, `name`, `email`, `password_hash`, `role`, `phone`, `avatar_path`, `status`, `created_at`) VALUES
-(1, 'Hana Bešlija', 'admin@photo.ba', '$2y$10$adVKglXJ5JWwKg.By1KY.eW0PQC89InuBkUuY27A50vIgWnbtX/ka', 'admin', '061 111 111', NULL, 'active', '2026-10-29 14:28:04'),
-(2, 'Emir Sijerčić', 'emir@photo.ba', '$2y$10$A9WaelgfnPggxaFKLUaq2e6lYJvJz/tP.3stgn9gOeftMhyvwhFEe', 'photographer', '061 222 222', NULL, 'active', '2026-10-29 14:28:04'),
-(3, 'Amra Hodžić', 'amra@example.com', '$2y$10$F3HDMi513ukT/izr/QzY9OhempzwoE3FIcng7zo9brXn1059F.5by', 'client', '062 333 333', NULL, 'active', '2026-10-29 14:28:04'),
-(4, 'Tarik Mujić', 'tarik@example.com', '$2y$10$F3HDMi513ukT/izr/QzY9OhempzwoE3FIcng7zo9brXn1059F.5by', 'client', '063 444 444', NULL, 'active', '2026-10-29 14:28:04'),
-(5, 'Lejla Kovačević', 'lejla@example.com', '$2y$10$F3HDMi513ukT/izr/QzY9OhempzwoE3FIcng7zo9brXn1059F.5by', 'client', NULL, NULL, 'banned', '2026-10-29 14:28:04');
-
+INSERT INTO `users` (
+    `id`,
+    `name`,
+    `email`,
+    `password_hash`,
+    `role`,
+    `phone`,
+    `avatar_path`,
+    `status`,
+    `created_at`
+  )
+VALUES (
+    1,
+    'Hana Bešlija',
+    'admin@photo.ba',
+    '$2y$10$adVKglXJ5JWwKg.By1KY.eW0PQC89InuBkUuY27A50vIgWnbtX/ka',
+    'admin',
+    '061 111 111',
+    NULL,
+    'active',
+    '2026-10-29 14:28:04'
+  ),
+  (
+    2,
+    'Emir Sijerčić',
+    'emir@photo.ba',
+    '$2y$10$gN20vB1VFHcD/FIbqhowjeduO9mpUcBTIWXovmNTssLDwjFVW4GpK',
+    'photographer',
+    '061 222 222',
+    NULL,
+    'active',
+    '2026-10-29 14:28:04'
+  ),
+  (
+    3,
+    'Amra Hodžić',
+    'amra@example.com',
+    '$2y$10$F3HDMi513ukT/izr/QzY9OhempzwoE3FIcng7zo9brXn1059F.5by',
+    'client',
+    '062 333 333',
+    NULL,
+    'active',
+    '2026-10-29 14:28:04'
+  ),
+  (
+    4,
+    'Tarik Mujić',
+    'tarik@example.com',
+    '$2y$10$F3HDMi513ukT/izr/QzY9OhempzwoE3FIcng7zo9brXn1059F.5by',
+    'client',
+    '063 444 444',
+    NULL,
+    'active',
+    '2026-10-29 14:28:04'
+  ),
+  (
+    5,
+    'Lejla Kovačević',
+    'lejla@example.com',
+    '$2y$10$F3HDMi513ukT/izr/QzY9OhempzwoE3FIcng7zo9brXn1059F.5by',
+    'client',
+    NULL,
+    NULL,
+    'banned',
+    '2026-10-29 14:28:04'
+  );
 --
 -- Indexes for dumped tables
 --
@@ -223,52 +591,45 @@ INSERT INTO `users` (`id`, `name`, `email`, `password_hash`, `role`, `phone`, `a
 -- Indexes for table `announcements`
 --
 ALTER TABLE `announcements`
-  ADD PRIMARY KEY (`id`),
+ADD PRIMARY KEY (`id`),
   ADD KEY `author_id` (`author_id`);
-
 --
 -- Indexes for table `bookings`
 --
 ALTER TABLE `bookings`
-  ADD PRIMARY KEY (`id`),
+ADD PRIMARY KEY (`id`),
   ADD KEY `user_id` (`user_id`),
   ADD KEY `pricing_id` (`pricing_id`);
-
 --
 -- Indexes for table `photos`
 --
 ALTER TABLE `photos`
-  ADD PRIMARY KEY (`id`),
+ADD PRIMARY KEY (`id`),
   ADD KEY `theme_id` (`theme_id`);
-
 --
 -- Indexes for table `pricing_list`
 --
 ALTER TABLE `pricing_list`
-  ADD PRIMARY KEY (`id`);
-
+ADD PRIMARY KEY (`id`);
 --
 -- Indexes for table `reviews`
 --
 ALTER TABLE `reviews`
-  ADD PRIMARY KEY (`id`),
+ADD PRIMARY KEY (`id`),
   ADD KEY `user_id` (`user_id`);
-
 --
 -- Indexes for table `themes`
 --
 ALTER TABLE `themes`
-  ADD PRIMARY KEY (`id`),
+ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `category_name` (`category_name`),
   ADD UNIQUE KEY `slug` (`slug`);
-
 --
 -- Indexes for table `users`
 --
 ALTER TABLE `users`
-  ADD PRIMARY KEY (`id`),
+ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `email` (`email`);
-
 --
 -- AUTO_INCREMENT for dumped tables
 --
@@ -277,44 +638,44 @@ ALTER TABLE `users`
 -- AUTO_INCREMENT for table `announcements`
 --
 ALTER TABLE `announcements`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
-
+MODIFY `id` int(11) NOT NULL AUTO_INCREMENT,
+  AUTO_INCREMENT = 3;
 --
 -- AUTO_INCREMENT for table `bookings`
 --
 ALTER TABLE `bookings`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
-
+MODIFY `id` int(11) NOT NULL AUTO_INCREMENT,
+  AUTO_INCREMENT = 5;
 --
 -- AUTO_INCREMENT for table `photos`
 --
 ALTER TABLE `photos`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=21;
-
+MODIFY `id` int(11) NOT NULL AUTO_INCREMENT,
+  AUTO_INCREMENT = 21;
 --
 -- AUTO_INCREMENT for table `pricing_list`
 --
 ALTER TABLE `pricing_list`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
-
+MODIFY `id` int(11) NOT NULL AUTO_INCREMENT,
+  AUTO_INCREMENT = 5;
 --
 -- AUTO_INCREMENT for table `reviews`
 --
 ALTER TABLE `reviews`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
-
+MODIFY `id` int(11) NOT NULL AUTO_INCREMENT,
+  AUTO_INCREMENT = 4;
 --
 -- AUTO_INCREMENT for table `themes`
 --
 ALTER TABLE `themes`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
-
+MODIFY `id` int(11) NOT NULL AUTO_INCREMENT,
+  AUTO_INCREMENT = 5;
 --
 -- AUTO_INCREMENT for table `users`
 --
 ALTER TABLE `users`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
-
+MODIFY `id` int(11) NOT NULL AUTO_INCREMENT,
+  AUTO_INCREMENT = 6;
 --
 -- Constraints for dumped tables
 --
@@ -323,28 +684,28 @@ ALTER TABLE `users`
 -- Constraints for table `announcements`
 --
 ALTER TABLE `announcements`
-  ADD CONSTRAINT `announcements_ibfk_1` FOREIGN KEY (`author_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
-
+ADD CONSTRAINT `announcements_ibfk_1` FOREIGN KEY (`author_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
 --
 -- Constraints for table `bookings`
 --
 ALTER TABLE `bookings`
-  ADD CONSTRAINT `bookings_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
-  ADD CONSTRAINT `bookings_ibfk_2` FOREIGN KEY (`pricing_id`) REFERENCES `pricing_list` (`id`) ON DELETE SET NULL;
-
+ADD CONSTRAINT `bookings_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `bookings_ibfk_2` FOREIGN KEY (`pricing_id`) REFERENCES `pricing_list` (`id`) ON DELETE
+SET NULL;
 --
 -- Constraints for table `photos`
 --
 ALTER TABLE `photos`
-  ADD CONSTRAINT `photos_ibfk_1` FOREIGN KEY (`theme_id`) REFERENCES `themes` (`id`);
-
+ADD CONSTRAINT `photos_ibfk_1` FOREIGN KEY (`theme_id`) REFERENCES `themes` (`id`);
 --
 -- Constraints for table `reviews`
 --
 ALTER TABLE `reviews`
-  ADD CONSTRAINT `reviews_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
+ADD CONSTRAINT `reviews_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
 COMMIT;
-
-/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
-/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
-/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */
+;
+/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */
+;
+/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */
+;

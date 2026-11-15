@@ -45,8 +45,8 @@
     return '<div class="container py-5"><div class="card-panel p-4 p-md-5">' +
       '<span class="kicker">Greška</span>' +
       '<h1 class="display-title fs-2 mt-2">Stranica se ne može učitati</h1>' +
-      '<p class="text-soft mt-3 mb-0">Datoteka <code>views/' + file + '.html</code> ne postoji ili stranica nije otvorena preko lokalnog servera ' +
-      '(<code>php -S localhost:8000 -t frontend</code>).</p>' +
+      '<p class="text-soft mt-3 mb-0">Datoteka <code>views/' + file + '.html</code> ne postoji ili stranica nije otvorena preko servera ' +
+      '(Apache u XAMPP-u, ne direktno iz foldera).</p>' +
       '<a class="btn btn-accent rounded-pill mt-4" href="#home">Nazad na početnu</a></div></div>';
   }
 

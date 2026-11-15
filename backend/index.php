@@ -27,15 +27,13 @@ require_once __DIR__ . '/routes/BookingRoutes.php';
 
 Flight::map('error', function (Throwable $e) {
     if ($e instanceof ExternalServiceException) {
-        Flight::json(['error' => $e->getMessage()], 503);
-        return;
+        Flight::jsonHalt(['error' => $e->getMessage()], 503);
     }
     if ($e instanceof InvalidArgumentException || $e instanceof DomainException) {
-        Flight::json(['error' => $e->getMessage()], 400);
-        return;
+        Flight::jsonHalt(['error' => $e->getMessage()], 400);
     }
     error_log($e->getMessage());
-    Flight::json(['error' => 'Greška na serveru. Pokušajte ponovo.'], 500);
+    Flight::jsonHalt(['error' => 'Greška na serveru. Pokušajte ponovo.'], 500);
 });
 
 Flight::map('notFound', function () {
