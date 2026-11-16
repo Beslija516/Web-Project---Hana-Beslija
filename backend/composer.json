@@ -1,0 +1,6 @@
+{
+    "require": {
+        "flightphp/core": "*",
+        "zircote/swagger-php": "^7.1"
+    }
+}

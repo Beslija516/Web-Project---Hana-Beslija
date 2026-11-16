@@ -28,13 +28,25 @@ class Config
         return 3600;
     }
 
+    public static function MAILTRAP_URL(): string
+    {
+        return 'https://sandbox.api.mailtrap.io/api/send/';
+    }
+    public static function MAILTRAP_INBOX_ID(): string
+    {
+        return '';
+    }
     public static function MAILTRAP_API_KEY(): string
     {
         return '';
     }
     public static function MAILTRAP_FROM(): string
     {
-        return '';
+        return 'termini@photo.ba';
+    }
+    public static function MAILTRAP_FROM_NAME(): string
+    {
+        return 'Emir Sijerčić Photography';
     }
     public static function MAILTRAP_TIMEOUT(): int
     {

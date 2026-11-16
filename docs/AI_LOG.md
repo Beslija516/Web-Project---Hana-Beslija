@@ -58,3 +58,34 @@ this file was formatted with Claude chat (numbers, bullets and clear headers) so
 1. Claude added a tests folder and a dao_test.php file that the project doesn't ask for. I asked if it was required, it said it was its own decision, so I didn't add it. I checked the DAOs with one php command instead.
 
 2. The forms didn’t match the database. While checking the frontend against the SQL, the booking form asked for ime, prezime, email and telefon, but bookings only had user_id column.
+
+## Milestone 3: services, routes, OpenAPI, external API
+
+**AI tools used:** Claude (chat)
+
+**What i used it for:** i added the readings for milestone 3 to the project (04 services, 05 presentation layer, 06 OpenAPI). we went step by step, one or two entities at a time. he would send me the service and route files, i pasted them into VS code myself, tested every entity in the browser and in postman and only then commited and moved to the next one. At the end he updated the readme. Before submitting i sent him a zip of the whole project and asked him to check it for inconsistencies. he ran the api against a copy of my database with wrong data, not just correct data, and found problems in two places: the database and the connection between the frontend and the backend
+
+**Main prompts:**
+
+- please read these instructions and we can start work on milestone 3
+- is the htaccess something we worked on? something we will learn or something you added?
+- is composer mandatory for milestone 3?
+- explain swagger documentation
+- update the readme file
+- read my whole project and check if it follows the lectures, the project requirements and my app description, and if anything is missing or inconsistent
+
+**Where the AI was wrong or gave bad output:**
+
+1. the services had red errors in VS code. the first ThemeService called `$this->dao->getAllSorted()` the same way the reading does with `getByCity()`. it worked when i ran it but the editor marked it red, because in BaseService the dao is saved as a BaseDao which doesnt have those methods. i noticed it right away and asked about it. we fixed it by giving every service its own typed dao (`private ThemeDao $themeDao`) and calling the special methods on that one.
+
+2. when i added photos and reviews the new index.php already required the pricing and announcement files, which i didnt have yet. the whole api crashed with a php error that showed the full path of my project on my computer. i saw it in the browser when testing /photos and fixed it by adding the missing files. it also showed me why we cant show file paths in errors, the middleware in milestone 4 has to catch this.
+
+3. the first version of swagger.php gave empty documentation. the fix was to require doc_setup.php and all the paths files first, which is also how the course slides do it.
+
+the next cases came from the check of the whole project before submitting:
+
+4.  every error answer from the api was empty. the error handler in index.php used Flight::json() like reading 05 does, and i only tested the happy paths in postman, so it looked fine. when the api was tested with wrong data, every 400 and 503 came back as an empty 200. so i added the error paths to the code.
+
+5.  the readme told me to open the frontend with php -S localhost:8000 (or live server) while the backend runs on apache. those are two different origins, so in milestone 4 the browser would block the ajax calls to the backend. the fix was to open the frontend through the same apache
+
+6.  the readme claude with my instructions said the sql file creates the database itself, but there was no CREATE DATABASE in it, so the import failed if no database was selected first. i added CREATE DATABASE IF NOT EXISTS and USE at the top. the ERD was also still the milestone 1 draft and was missing the columns we added in milestone 2 (themes.slug, themes.color, photos.is_featured, users.avatar_path, announcements.is_active), so I made a new one in lucidchart from the current schema.
