@@ -7,48 +7,31 @@ Flight::route('GET /photos', function () {
 
     if ($featured === '1') {
         Flight::json($service->getFeatured());
-        return;
+    } elseif ($theme !== null) {
+        Flight::json($service->getByThemeSlug($theme));
+    } else {
+        Flight::json($service->getAll());
     }
-    if ($theme !== null) {
-        $photos = $service->getByThemeSlug($theme);
-        if ($photos === null) {
-            Flight::json(['error' => 'Tema nije pronađena'], 404);
-            return;
-        }
-        Flight::json($photos);
-        return;
-    }
-    Flight::json($service->getAll());
 });
 
 Flight::route('GET /photos/@id:[0-9]+', function ($id) {
-    $photo = Flight::photoService()->getById((int) $id);
-    if ($photo === null) {
-        Flight::json(['error' => 'Fotografija nije pronađena'], 404);
-        return;
-    }
-    Flight::json($photo);
+    Flight::json(Flight::photoService()->getById((int) $id));
 });
 
-Flight::route('POST /photos', function () {
-    $data = Flight::request()->data->getData();
-    Flight::json(Flight::photoService()->create($data), 201);
-});
+Flight::group('', function () {
+    Flight::route('POST /photos', function () {
+        $data = Flight::request()->data->getData();
+        $file = Flight::request()->files['photo'] ?? null;
+        Flight::json(Flight::photoService()->create($data, $file), 201);
+    })->addMiddleware(new RoleMiddleware(Roles::STAFF));
 
-Flight::route('PUT /photos/@id:[0-9]+', function ($id) {
-    $data = Flight::request()->data->getData();
-    $updated = Flight::photoService()->update((int) $id, $data);
-    if ($updated === null) {
-        Flight::json(['error' => 'Fotografija nije pronađena'], 404);
-        return;
-    }
-    Flight::json($updated);
-});
+    Flight::route('PUT /photos/@id:[0-9]+', function ($id) {
+        $data = Flight::request()->data->getData();
+        Flight::json(Flight::photoService()->update((int) $id, $data));
+    })->addMiddleware(new RoleMiddleware(Roles::STAFF));
 
-Flight::route('DELETE /photos/@id:[0-9]+', function ($id) {
-    if (!Flight::photoService()->delete((int) $id)) {
-        Flight::json(['error' => 'Fotografija nije pronađena'], 404);
-        return;
-    }
-    Flight::json(['message' => 'Fotografija obrisana']);
-});
+    Flight::route('DELETE /photos/@id:[0-9]+', function ($id) {
+        Flight::photoService()->delete((int) $id);
+        Flight::json(['message' => 'Fotografija obrisana']);
+    })->addMiddleware(new RoleMiddleware(Roles::STAFF));
+}, [new AuthMiddleware()]);

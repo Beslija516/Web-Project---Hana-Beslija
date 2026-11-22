@@ -1,18 +1,17 @@
 <?php
 require_once __DIR__ . '/BaseService.php';
 require_once __DIR__ . '/../dao/AnnouncementDao.php';
-require_once __DIR__ . '/../dao/UserDao.php';
 
 class AnnouncementService extends BaseService
 {
+    protected string $notFoundMessage = 'Najava nije pronađena';
+
     private AnnouncementDao $announcementDao;
-    private UserDao $userDao;
 
     public function __construct()
     {
         $this->announcementDao = new AnnouncementDao();
         parent::__construct($this->announcementDao);
-        $this->userDao = new UserDao();
     }
 
     public function getAll(): array
@@ -28,45 +27,34 @@ class AnnouncementService extends BaseService
         ));
     }
 
-    public function create(array $data): array
+    public function create(array $data, array $currentUser): array
     {
         $clean = $this->validate($data);
-
-        $authorId = (int) ($data['author_id'] ?? 0);
-        $author = $this->userDao->getById($authorId);
-        if ($author === null) {
-            throw new InvalidArgumentException('Autor ne postoji');
-        }
-        if (!in_array($author['role'], ['photographer', 'admin'], true)) {
-            throw new DomainException('Samo fotograf ili admin mogu objavljivati najave');
-        }
-        $clean['author_id'] = $authorId;
-
-        return $this->dao->insert($clean);
+        $clean['author_id'] = (int) $currentUser['id'];
+        $created = $this->dao->insert($clean);
+        return $this->getById($created['id']);
     }
 
-    public function update(int $id, array $data): ?array
+    public function update(int $id, array $data): array
     {
-        if ($this->getById($id) === null) {
-            return null;
-        }
+        $this->getById($id);
         $this->dao->update($id, $this->validate($data));
-        return $this->dao->getById($id);
+        return $this->getById($id);
     }
 
     private function validate(array $data): array
     {
         $title = trim($data['title'] ?? '');
         if ($title === '') {
-            throw new InvalidArgumentException('Naslov je obavezan');
+            throw new ValidationException('Naslov je obavezan');
         }
         if (mb_strlen($title) > 150) {
-            throw new InvalidArgumentException('Naslov je predug (max 150 znakova)');
+            throw new ValidationException('Naslov je predug (max 150 znakova)');
         }
 
         $content = trim($data['content'] ?? '');
         if ($content === '') {
-            throw new InvalidArgumentException('Tekst najave je obavezan');
+            throw new ValidationException('Tekst najave je obavezan');
         }
 
         return [

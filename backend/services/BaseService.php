@@ -1,7 +1,11 @@
 <?php
+require_once __DIR__ . '/../utils/exceptions.php';
+require_once __DIR__ . '/../utils/Roles.php';
 
 class BaseService
 {
+    protected string $notFoundMessage = 'Zapis nije pronađen';
+
     public function __construct(protected BaseDao $dao) {}
 
     public function getAll(): array
@@ -9,16 +13,28 @@ class BaseService
         return $this->dao->getAll();
     }
 
-    public function getById(int $id): ?array
+    public function getById(int $id): array
     {
-        if ($id <= 0) {
-            return null;
+        $row = $id > 0 ? $this->dao->getById($id) : null;
+        if ($row === null) {
+            throw new NotFoundException($this->notFoundMessage);
         }
-        return $this->dao->getById($id);
+        return $row;
     }
 
-    public function delete(int $id): bool
+    public function delete(int $id): void
     {
-        return $this->dao->delete($id);
+        $this->getById($id);
+        $this->dao->delete($id);
+    }
+
+    protected function checkOwner(array $row, array $currentUser, string $column = 'user_id'): void
+    {
+        if ($currentUser['role'] === Roles::ADMIN) {
+            return;
+        }
+        if ((int) $row[$column] !== (int) $currentUser['id']) {
+            throw new ForbiddenException('Ovo nije vaš zapis.');
+        }
     }
 }

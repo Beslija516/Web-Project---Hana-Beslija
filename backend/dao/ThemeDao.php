@@ -8,9 +8,16 @@ class ThemeDao extends BaseDao
         parent::__construct('themes');
     }
 
-    public function getAllSorted(): array
+    public function getAllWithStats(): array
     {
-        $stmt = $this->connection->query('SELECT * FROM themes ORDER BY category_name');
+        $stmt = $this->connection->query(
+            'SELECT t.*,
+                    (SELECT COUNT(*) FROM photos p WHERE p.theme_id = t.id) AS photo_count,
+                    (SELECT p.path FROM photos p WHERE p.theme_id = t.id
+                     ORDER BY p.is_featured DESC, p.upload_date DESC LIMIT 1) AS cover_path
+             FROM themes t
+             ORDER BY t.category_name'
+        );
         return $stmt->fetchAll();
     }
 

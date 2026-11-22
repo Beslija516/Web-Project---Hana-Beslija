@@ -6,6 +6,10 @@ require_once __DIR__ . '/../dao/UserDao.php';
 class ReviewService extends BaseService
 {
     private const STATUSES = ['pending', 'approved', 'hidden'];
+    private const COMMENT_MIN = 10;
+    private const COMMENT_MAX = 500;
+
+    protected string $notFoundMessage = 'Recenzija nije pronađena';
 
     private ReviewDao $reviewDao;
     private UserDao $userDao;
@@ -17,90 +21,106 @@ class ReviewService extends BaseService
         $this->userDao = new UserDao();
     }
 
-    public function getByStatus(string $status): array
+    public function getAll(): array
     {
-        $this->checkStatus($status);
-        return $this->reviewDao->getByStatusWithUser($status);
+        return $this->reviewDao->getAllWithUser();
     }
 
-    public function getAverageRating(): array
+    public function getApproved(): array
     {
-        $approved = $this->reviewDao->getByStatusWithUser('approved');
+        return $this->reviewDao->getByStatusWithUser('approved');
+    }
+
+    public function getSummary(): array
+    {
+        $approved = $this->getApproved();
         $count = count($approved);
+        $distribution = [5 => 0, 4 => 0, 3 => 0, 2 => 0, 1 => 0];
+        foreach ($approved as $review) {
+            $distribution[(int) $review['rating']]++;
+        }
         $sum = array_sum(array_column($approved, 'rating'));
         return [
-            'count'   => $count,
-            'average' => $count > 0 ? round($sum / $count, 1) : 0,
+            'count'        => $count,
+            'average'      => $count > 0 ? round($sum / $count, 1) : 0,
+            'distribution' => $distribution,
         ];
     }
 
-    public function create(array $data): array
+    public function getMine(array $currentUser): ?array
     {
-        $userId = (int) ($data['user_id'] ?? 0);
-        $user = $this->userDao->getById($userId);
-        if ($user === null) {
-            throw new InvalidArgumentException('Korisnik ne postoji');
-        }
-        if ($user['status'] === 'banned') {
-            throw new DomainException('Blokirani korisnik ne može ostaviti recenziju');
-        }
+        return $this->reviewDao->getByUserId((int) $currentUser['id']);
+    }
 
-        foreach ($this->reviewDao->getAll() as $review) {
-            if ((int) $review['user_id'] === $userId) {
-                throw new DomainException('Korisnik već ima recenziju');
-            }
+    public function getByIdFor(int $id, array $currentUser): array
+    {
+        $review = $this->getById($id);
+        $this->checkOwner($review, $currentUser);
+        return $review;
+    }
+
+    public function create(array $data, array $currentUser): array
+    {
+        $userId = (int) $currentUser['id'];
+        $user = $this->userDao->getById($userId);
+        if ($user === null || $user['status'] === 'banned') {
+            throw new ForbiddenException('Blokirani korisnik ne može ostaviti recenziju');
+        }
+        if ($this->reviewDao->getByUserId($userId) !== null) {
+            throw new ValidationException('Već ste ostavili recenziju');
         }
 
         $clean = $this->validate($data);
         $clean['user_id'] = $userId;
         $clean['status'] = 'pending';
 
-        return $this->dao->insert($clean);
+        $created = $this->dao->insert($clean);
+        return $this->getById($created['id']);
     }
 
-    public function update(int $id, array $data): ?array
+    public function update(int $id, array $data, array $currentUser): array
     {
-        if ($this->getById($id) === null) {
-            return null;
-        }
+        $review = $this->getById($id);
+        $this->checkOwner($review, $currentUser);
         $clean = $this->validate($data);
         $clean['status'] = 'pending';
         $this->dao->update($id, $clean);
-        return $this->dao->getById($id);
+        return $this->getById($id);
     }
 
-    public function changeStatus(int $id, string $status): ?array
+    public function deleteFor(int $id, array $currentUser): void
     {
-        if ($this->getById($id) === null) {
-            return null;
-        }
-        $this->checkStatus($status);
-        $this->dao->update($id, ['status' => $status]);
-        return $this->dao->getById($id);
+        $review = $this->getById($id);
+        $this->checkOwner($review, $currentUser);
+        $this->dao->delete($id);
     }
 
-    private function checkStatus(string $status): void
+    public function changeStatus(int $id, string $status): array
     {
+        $this->getById($id);
         if (!in_array($status, self::STATUSES, true)) {
-            throw new InvalidArgumentException('Status mora biti pending, approved ili hidden');
+            throw new ValidationException('Status mora biti pending, approved ili hidden');
         }
+        $this->dao->update($id, ['status' => $status]);
+        return $this->getById($id);
     }
 
     private function validate(array $data): array
     {
         $rating = filter_var($data['rating'] ?? null, FILTER_VALIDATE_INT);
         if ($rating === false || $rating < 1 || $rating > 5) {
-            throw new InvalidArgumentException('Ocjena mora biti cijeli broj od 1 do 5');
+            throw new ValidationException('Ocjena mora biti cijeli broj od 1 do 5');
         }
 
         $comment = trim($data['comment'] ?? '');
-        if (mb_strlen($comment) > 1000) {
-            throw new InvalidArgumentException('Komentar je predug (max 1000 znakova)');
+        $length = mb_strlen($comment);
+        if ($length < self::COMMENT_MIN || $length > self::COMMENT_MAX) {
+            throw new ValidationException('Komentar mora imati od ' . self::COMMENT_MIN . ' do ' . self::COMMENT_MAX . ' znakova');
         }
 
         return [
             'rating'  => $rating,
-            'comment' => $comment ?: null,
+            'comment' => $comment,
         ];
     }
 }

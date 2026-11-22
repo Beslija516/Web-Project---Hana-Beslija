@@ -20,7 +20,7 @@ class PhotoDao extends BaseDao
     public function getFeatured(): array
     {
         $stmt = $this->connection->query(
-            'SELECT p.*, t.slug, t.color
+            'SELECT p.*, t.category_name, t.slug, t.color
              FROM photos p
              INNER JOIN themes t ON p.theme_id = t.id
              WHERE p.is_featured = 1
@@ -32,10 +32,10 @@ class PhotoDao extends BaseDao
     public function getAllWithTheme(): array
     {
         $stmt = $this->connection->query(
-            'SELECT p.*, t.category_name
+            'SELECT p.*, t.category_name, t.slug, t.color
              FROM photos p
              INNER JOIN themes t ON p.theme_id = t.id
-             ORDER BY p.upload_date DESC'
+             ORDER BY p.upload_date DESC, p.id DESC'
         );
         return $stmt->fetchAll();
     }

@@ -1,5 +1,6 @@
 <?php
-require_once __DIR__ . '/ExternalServiceException.php';
+require_once __DIR__ . '/../utils/exceptions.php';
+require_once __DIR__ . '/../utils/Logger.php';
 
 class MailtrapService
 {
@@ -8,7 +9,7 @@ class MailtrapService
     public function send(string $toEmail, string $toName, string $subject, string $text): array
     {
         if (Config::MAILTRAP_API_KEY() === '' || Config::MAILTRAP_INBOX_ID() === '') {
-            error_log('Mailtrap: API key or inbox id is missing in config.php');
+            Logger::error('EXTERNAL Mailtrap FAILED API key or inbox id missing in config.php');
             throw new ExternalServiceException(self::UNAVAILABLE);
         }
 
@@ -39,19 +40,20 @@ class MailtrapService
         $curlError = curl_error($curl);
 
         if ($body === false) {
-            error_log('Mailtrap: no answer (' . $curlError . ')');
+            Logger::error('EXTERNAL Mailtrap FAILED no answer (' . $curlError . ')');
             throw new ExternalServiceException(self::UNAVAILABLE);
         }
         if ($status !== 200) {
-            error_log('Mailtrap: HTTP ' . $status . ' ' . $body);
+            Logger::error('EXTERNAL Mailtrap FAILED HTTP ' . $status . ' ' . substr((string) $body, 0, 200));
             throw new ExternalServiceException(self::UNAVAILABLE);
         }
         $data = json_decode($body, true);
         if (!is_array($data) || empty($data['success'])) {
-            error_log('Mailtrap: unexpected answer ' . $body);
+            Logger::error('EXTERNAL Mailtrap FAILED unexpected answer ' . substr((string) $body, 0, 200));
             throw new ExternalServiceException(self::UNAVAILABLE);
         }
 
+        Logger::info("EXTERNAL Mailtrap OK HTTP $status to=$toEmail");
         return [
             'sent' => true,
             'to'   => $toEmail,

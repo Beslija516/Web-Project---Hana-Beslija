@@ -4,6 +4,8 @@ require_once __DIR__ . '/../dao/PricingListDao.php';
 
 class PricingListService extends BaseService
 {
+    protected string $notFoundMessage = 'Paket nije pronađen';
+
     private PricingListDao $pricingListDao;
 
     public function __construct()
@@ -19,31 +21,30 @@ class PricingListService extends BaseService
 
     public function create(array $data): array
     {
-        return $this->dao->insert($this->validate($data));
+        $created = $this->dao->insert($this->validate($data));
+        return $this->getById($created['id']);
     }
 
-    public function update(int $id, array $data): ?array
+    public function update(int $id, array $data): array
     {
-        if ($this->getById($id) === null) {
-            return null;
-        }
+        $this->getById($id);
         $this->dao->update($id, $this->validate($data));
-        return $this->dao->getById($id);
+        return $this->getById($id);
     }
 
     private function validate(array $data): array
     {
         $name = trim($data['service_name'] ?? '');
         if ($name === '') {
-            throw new InvalidArgumentException('Naziv usluge je obavezan');
+            throw new ValidationException('Naziv usluge je obavezan');
         }
         if (mb_strlen($name) > 100) {
-            throw new InvalidArgumentException('Naziv usluge je predug (max 100 znakova)');
+            throw new ValidationException('Naziv usluge je predug (max 100 znakova)');
         }
 
         $price = $data['price'] ?? null;
         if (!is_numeric($price) || $price <= 0 || $price > 999999.99) {
-            throw new InvalidArgumentException('Cijena mora biti broj veći od 0');
+            throw new ValidationException('Cijena mora biti broj veći od 0');
         }
 
         return [

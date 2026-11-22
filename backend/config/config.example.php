@@ -2,54 +2,64 @@
 
 class Config
 {
-    public static function DB_HOST(): string
+    public static function DB_HOST()
     {
-        return 'localhost';
+        return self::get_env('DB_HOST', '127.0.0.1');
     }
-    public static function DB_NAME(): string
+    public static function DB_PORT()
     {
-        return 'emir_photography';
+        return self::get_env('DB_PORT', 3306);
     }
-    public static function DB_USER(): string
+    public static function DB_NAME()
     {
-        return '';
+        return self::get_env('DB_NAME', 'emir_photography');
     }
-    public static function DB_PASSWORD(): string
+    public static function DB_USER()
     {
-        return '';
+        return self::get_env('DB_USER', 'root');
     }
-
-    public static function JWT_SECRET(): string
+    public static function DB_PASSWORD()
     {
-        return '';
-    }
-    public static function JWT_EXPIRES_IN(): int
-    {
-        return 3600;
+        return self::get_env('DB_PASSWORD', '');
     }
 
-    public static function MAILTRAP_URL(): string
+    public static function JWT_SECRET()
     {
-        return 'https://sandbox.api.mailtrap.io/api/send/';
+        return self::get_env('JWT_SECRET', '');
     }
-    public static function MAILTRAP_INBOX_ID(): string
+    public static function JWT_EXPIRATION()
     {
-        return '';
+        return self::get_env('JWT_EXPIRATION', 60 * 60 * 24);
     }
-    public static function MAILTRAP_API_KEY(): string
+
+    public static function MAILTRAP_URL()
     {
-        return '';
+        return self::get_env('MAILTRAP_URL', 'https://sandbox.api.mailtrap.io/api/send/');
     }
-    public static function MAILTRAP_FROM(): string
+    public static function MAILTRAP_INBOX_ID()
     {
-        return 'termini@photo.ba';
+        return self::get_env('MAILTRAP_INBOX_ID', '');
     }
-    public static function MAILTRAP_FROM_NAME(): string
+    public static function MAILTRAP_API_KEY()
     {
-        return 'Emir Sijerčić Photography';
+        return self::get_env('MAILTRAP_API_KEY', '');
     }
-    public static function MAILTRAP_TIMEOUT(): int
+    public static function MAILTRAP_FROM()
     {
-        return 5;
+        return self::get_env('MAILTRAP_FROM', 'termini@photo.ba');
+    }
+    public static function MAILTRAP_FROM_NAME()
+    {
+        return self::get_env('MAILTRAP_FROM_NAME', 'Emir Sijerčić Photography');
+    }
+    public static function MAILTRAP_TIMEOUT()
+    {
+        return self::get_env('MAILTRAP_TIMEOUT', 5);
+    }
+
+    public static function get_env($name, $default)
+    {
+        $value = getenv($name);
+        return ($value !== false && trim($value) !== '') ? $value : $default;
     }
 }

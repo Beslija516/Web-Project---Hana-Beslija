@@ -1,53 +1,43 @@
 <?php
 
 Flight::route('GET /reviews', function () {
-    $status = Flight::request()->query['status'] ?? null;
-    $service = Flight::reviewService();
-    Flight::json($status !== null ? $service->getByStatus($status) : $service->getAll());
+    Flight::json(Flight::reviewService()->getApproved());
 });
 
-Flight::route('GET /reviews/average', function () {
-    Flight::json(Flight::reviewService()->getAverageRating());
+Flight::route('GET /reviews/summary', function () {
+    Flight::json(Flight::reviewService()->getSummary());
 });
 
-Flight::route('GET /reviews/@id:[0-9]+', function ($id) {
-    $review = Flight::reviewService()->getById((int) $id);
-    if ($review === null) {
-        Flight::json(['error' => 'Recenzija nije pronađena'], 404);
-        return;
-    }
-    Flight::json($review);
-});
+Flight::group('', function () {
+    Flight::route('GET /reviews/all', function () {
+        Flight::json(Flight::reviewService()->getAll());
+    })->addMiddleware(new RoleMiddleware([Roles::ADMIN]));
 
-Flight::route('POST /reviews', function () {
-    $data = Flight::request()->data->getData();
-    Flight::json(Flight::reviewService()->create($data), 201);
-});
+    Flight::route('GET /reviews/mine', function () {
+        Flight::json(Flight::reviewService()->getMine(Flight::get('user')));
+    });
 
-Flight::route('PUT /reviews/@id:[0-9]+', function ($id) {
-    $data = Flight::request()->data->getData();
-    $updated = Flight::reviewService()->update((int) $id, $data);
-    if ($updated === null) {
-        Flight::json(['error' => 'Recenzija nije pronađena'], 404);
-        return;
-    }
-    Flight::json($updated);
-});
+    Flight::route('GET /reviews/@id:[0-9]+', function ($id) {
+        Flight::json(Flight::reviewService()->getByIdFor((int) $id, Flight::get('user')));
+    });
 
-Flight::route('PATCH /reviews/@id:[0-9]+/status', function ($id) {
-    $status = Flight::request()->data->status ?? '';
-    $updated = Flight::reviewService()->changeStatus((int) $id, (string) $status);
-    if ($updated === null) {
-        Flight::json(['error' => 'Recenzija nije pronađena'], 404);
-        return;
-    }
-    Flight::json($updated);
-});
+    Flight::route('POST /reviews', function () {
+        $data = Flight::request()->data->getData();
+        Flight::json(Flight::reviewService()->create($data, Flight::get('user')), 201);
+    })->addMiddleware(new RoleMiddleware([Roles::CLIENT]));
 
-Flight::route('DELETE /reviews/@id:[0-9]+', function ($id) {
-    if (!Flight::reviewService()->delete((int) $id)) {
-        Flight::json(['error' => 'Recenzija nije pronađena'], 404);
-        return;
-    }
-    Flight::json(['message' => 'Recenzija obrisana']);
-});
+    Flight::route('PUT /reviews/@id:[0-9]+', function ($id) {
+        $data = Flight::request()->data->getData();
+        Flight::json(Flight::reviewService()->update((int) $id, $data, Flight::get('user')));
+    })->addMiddleware(new RoleMiddleware([Roles::CLIENT]));
+
+    Flight::route('PATCH /reviews/@id:[0-9]+/status', function ($id) {
+        $status = (string) (Flight::request()->data->status ?? '');
+        Flight::json(Flight::reviewService()->changeStatus((int) $id, $status));
+    })->addMiddleware(new RoleMiddleware([Roles::ADMIN]));
+
+    Flight::route('DELETE /reviews/@id:[0-9]+', function ($id) {
+        Flight::reviewService()->deleteFor((int) $id, Flight::get('user'));
+        Flight::json(['message' => 'Recenzija obrisana']);
+    })->addMiddleware(new RoleMiddleware([Roles::CLIENT, Roles::ADMIN]));
+}, [new AuthMiddleware()]);

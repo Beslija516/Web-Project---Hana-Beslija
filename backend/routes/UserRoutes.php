@@ -1,67 +1,32 @@
 <?php
 
-Flight::route('GET /users', function () {
-    $role = Flight::request()->query['role'] ?? null;
-    $service = Flight::userService();
-    Flight::json($role !== null ? $service->getByRole($role) : $service->getAll());
-});
+Flight::group('', function () {
+    Flight::route('GET /users', function () {
+        $role = Flight::request()->query['role'] ?? null;
+        Flight::json(Flight::userService()->getAllFor(Flight::get('user'), $role));
+    })->addMiddleware(new RoleMiddleware(Roles::STAFF));
 
-Flight::route('GET /users/@id:[0-9]+', function ($id) {
-    $user = Flight::userService()->getById((int) $id);
-    if ($user === null) {
-        Flight::json(['error' => 'Korisnik nije pronađen'], 404);
-        return;
-    }
-    Flight::json($user);
-});
+    Flight::route('GET /users/@id:[0-9]+', function ($id) {
+        Flight::json(Flight::userService()->getByIdFor((int) $id, Flight::get('user')));
+    });
 
-Flight::route('GET /users/@id:[0-9]+/bookings', function ($id) {
-    if (Flight::userService()->getById((int) $id) === null) {
-        Flight::json(['error' => 'Korisnik nije pronađen'], 404);
-        return;
-    }
-    Flight::json(Flight::bookingService()->getByUser((int) $id));
-});
+    Flight::route('PUT /users/@id:[0-9]+', function ($id) {
+        $data = Flight::request()->data->getData();
+        Flight::json(Flight::userService()->update((int) $id, $data, Flight::get('user')));
+    });
 
-Flight::route('POST /users', function () {
-    $data = Flight::request()->data->getData();
-    Flight::json(Flight::userService()->create($data), 201);
-});
+    Flight::route('PATCH /users/@id:[0-9]+/status', function ($id) {
+        $status = (string) (Flight::request()->data->status ?? '');
+        Flight::json(Flight::userService()->changeStatus((int) $id, $status, Flight::get('user')));
+    })->addMiddleware(new RoleMiddleware(Roles::STAFF));
 
-Flight::route('PUT /users/@id:[0-9]+', function ($id) {
-    $data = Flight::request()->data->getData();
-    $updated = Flight::userService()->update((int) $id, $data);
-    if ($updated === null) {
-        Flight::json(['error' => 'Korisnik nije pronađen'], 404);
-        return;
-    }
-    Flight::json($updated);
-});
+    Flight::route('PATCH /users/@id:[0-9]+/role', function ($id) {
+        $role = (string) (Flight::request()->data->role ?? '');
+        Flight::json(Flight::userService()->changeRole((int) $id, $role));
+    })->addMiddleware(new RoleMiddleware([Roles::ADMIN]));
 
-Flight::route('PATCH /users/@id:[0-9]+/status', function ($id) {
-    $status = Flight::request()->data->status ?? '';
-    $updated = Flight::userService()->changeStatus((int) $id, (string) $status);
-    if ($updated === null) {
-        Flight::json(['error' => 'Korisnik nije pronađen'], 404);
-        return;
-    }
-    Flight::json($updated);
-});
-
-Flight::route('PATCH /users/@id:[0-9]+/role', function ($id) {
-    $role = Flight::request()->data->role ?? '';
-    $updated = Flight::userService()->changeRole((int) $id, (string) $role);
-    if ($updated === null) {
-        Flight::json(['error' => 'Korisnik nije pronađen'], 404);
-        return;
-    }
-    Flight::json($updated);
-});
-
-Flight::route('DELETE /users/@id:[0-9]+', function ($id) {
-    if (!Flight::userService()->delete((int) $id)) {
-        Flight::json(['error' => 'Korisnik nije pronađen'], 404);
-        return;
-    }
-    Flight::json(['message' => 'Korisnik obrisan']);
-});
+    Flight::route('DELETE /users/@id:[0-9]+', function ($id) {
+        Flight::userService()->deleteFor((int) $id, Flight::get('user'));
+        Flight::json(['message' => 'Korisnik obrisan']);
+    });
+}, [new AuthMiddleware()]);
