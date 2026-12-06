@@ -2,14 +2,11 @@
 require_once __DIR__ . '/BaseService.php';
 require_once __DIR__ . '/../dao/PhotoDao.php';
 require_once __DIR__ . '/../dao/ThemeDao.php';
+require_once __DIR__ . '/../utils/ImageUpload.php';
 
 class PhotoService extends BaseService
 {
     private const MAX_FEATURED = 4;
-    private const MAX_FILE_SIZE = 8 * 1024 * 1024;
-    private const ALLOWED_TYPES = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
-    private const UPLOAD_DIR = __DIR__ . '/../../frontend/assets/uploads/';
-    private const UPLOAD_PATH = 'assets/uploads/';
 
     protected string $notFoundMessage = 'Fotografija nije pronađena';
 
@@ -28,9 +25,18 @@ class PhotoService extends BaseService
         return $this->photoDao->getAllWithTheme();
     }
 
-    public function getByThemeSlug(string $slug): array
+    public function getById(int $id): array
     {
-        $theme = $this->themeDao->getBySlug(strtolower(trim($slug)));
+        $photo = $id > 0 ? $this->photoDao->getByIdWithTheme($id) : null;
+        if ($photo === null) {
+            throw new NotFoundException($this->notFoundMessage);
+        }
+        return $photo;
+    }
+
+    public function getByThemeSlug(mixed $slug): array
+    {
+        $theme = is_string($slug) ? $this->themeDao->getBySlug(strtolower(trim($slug))) : null;
         if ($theme === null) {
             throw new NotFoundException('Tema nije pronađena');
         }
@@ -42,13 +48,13 @@ class PhotoService extends BaseService
         return $this->photoDao->getFeatured();
     }
 
-    public function create(array $data, ?array $file): array
+    public function create(array $data, mixed $file): array
     {
         $clean = $this->validate($data);
         if ($clean['is_featured'] === 1) {
             $this->checkFeaturedLimit(null);
         }
-        $clean['path'] = $this->storeFile($file);
+        $clean['path'] = ImageUpload::store($file);
         $created = $this->dao->insert($clean);
         return $this->getById($created['id']);
     }
@@ -68,46 +74,7 @@ class PhotoService extends BaseService
     {
         $photo = $this->getById($id);
         $this->dao->delete($id);
-        $this->removeFile($photo['path']);
-    }
-
-    private function storeFile(?array $file): string
-    {
-        if ($file === null || ($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
-            throw new ValidationException('Fotografija je obavezna');
-        }
-        if ($file['error'] !== UPLOAD_ERR_OK) {
-            throw new ValidationException('Upload nije uspio, fotografija je možda prevelika');
-        }
-        if ($file['size'] > self::MAX_FILE_SIZE) {
-            throw new ValidationException('Fotografija je prevelika (max 8 MB)');
-        }
-
-        $info = @getimagesize($file['tmp_name']);
-        $type = $info['mime'] ?? '';
-        if (!isset(self::ALLOWED_TYPES[$type])) {
-            throw new ValidationException('Fotografija mora biti JPG, PNG ili WEBP');
-        }
-
-        if (!is_dir(self::UPLOAD_DIR)) {
-            mkdir(self::UPLOAD_DIR, 0775, true);
-        }
-        $name = bin2hex(random_bytes(16)) . '.' . self::ALLOWED_TYPES[$type];
-        if (!move_uploaded_file($file['tmp_name'], self::UPLOAD_DIR . $name)) {
-            throw new RuntimeException('Could not save the uploaded file');
-        }
-        return self::UPLOAD_PATH . $name;
-    }
-
-    private function removeFile(string $path): void
-    {
-        if (!str_starts_with($path, self::UPLOAD_PATH)) {
-            return;
-        }
-        $file = self::UPLOAD_DIR . basename($path);
-        if (is_file($file)) {
-            unlink($file);
-        }
+        ImageUpload::remove($photo['path']);
     }
 
     private function checkFeaturedLimit(?int $photoId): void
@@ -123,24 +90,18 @@ class PhotoService extends BaseService
 
     private function validate(array $data): array
     {
-        $themeId = (int) ($data['theme_id'] ?? 0);
+        Validator::required($data, ['theme_id' => 'Tema', 'title' => 'Naslov']);
+        $themeId = Validator::integer($data['theme_id'], 'Tema', 1, PHP_INT_MAX);
         if ($this->themeDao->getById($themeId) === null) {
             throw new ValidationException('Tema ne postoji');
         }
 
-        $title = trim($data['title'] ?? '');
-        if ($title === '') {
-            throw new ValidationException('Naslov fotografije je obavezan');
-        }
-        if (mb_strlen($title) > 150) {
-            throw new ValidationException('Naslov je predug (max 150 znakova)');
-        }
-
+        $featured = $data['is_featured'] ?? false;
         return [
             'theme_id'    => $themeId,
-            'title'       => $title,
-            'description' => trim($data['description'] ?? '') ?: null,
-            'is_featured' => !empty($data['is_featured']) ? 1 : 0,
+            'title'       => Validator::text($data['title'], 'Naslov', 1, 150),
+            'description' => Validator::optionalText($data['description'] ?? null, 'Opis', 1000),
+            'is_featured' => ($featured === true || $featured === 1 || $featured === '1' || $featured === 'true' || $featured === 'on') ? 1 : 0,
         ];
     }
 }

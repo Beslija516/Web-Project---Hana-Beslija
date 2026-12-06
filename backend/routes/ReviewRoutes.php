@@ -24,15 +24,15 @@ Flight::group('', function () {
     Flight::route('POST /reviews', function () {
         $data = Flight::request()->data->getData();
         Flight::json(Flight::reviewService()->create($data, Flight::get('user')), 201);
-    })->addMiddleware(new RoleMiddleware([Roles::CLIENT]));
+    })->addMiddleware(new RoleMiddleware([Roles::CLIENT, Roles::ADMIN]));
 
     Flight::route('PUT /reviews/@id:[0-9]+', function ($id) {
         $data = Flight::request()->data->getData();
         Flight::json(Flight::reviewService()->update((int) $id, $data, Flight::get('user')));
-    })->addMiddleware(new RoleMiddleware([Roles::CLIENT]));
+    })->addMiddleware(new RoleMiddleware([Roles::CLIENT, Roles::ADMIN]));
 
     Flight::route('PATCH /reviews/@id:[0-9]+/status', function ($id) {
-        $status = (string) (Flight::request()->data->status ?? '');
+        $status = Flight::request()->data->status;
         Flight::json(Flight::reviewService()->changeStatus((int) $id, $status));
     })->addMiddleware(new RoleMiddleware([Roles::ADMIN]));
 

@@ -1,6 +1,3 @@
-<!-- The photos are drawn by Pages.galleries in js/pages.js (static list for now).
-     #galleries/koncerti opens the page with that theme already selected. -->
-
 <section class="container page-head">
   <span class="kicker">Galerije</span>
   <h1 class="display-title mt-2 mb-3">Emirov rad</h1>
@@ -8,12 +5,8 @@
 </section>
 
 <section class="container pb-5 mb-lg-5">
-  <div class="d-flex flex-wrap gap-2 mb-3" role="group" aria-label="Filter po temi">
+  <div class="d-flex flex-wrap gap-2 mb-3" id="gallery-chips" role="group" aria-label="Filter po temi">
     <button type="button" class="chip active" data-filter="all">Sve</button>
-    <button type="button" class="chip" data-filter="koncerti">Koncerti</button>
-    <button type="button" class="chip" data-filter="sport">Sport</button>
-    <button type="button" class="chip" data-filter="portreti">Portreti</button>
-    <button type="button" class="chip" data-filter="dogadjaji">Događaji</button>
   </div>
   <p class="mono text-dim mb-4" id="gallery-count" aria-live="polite"></p>
 
@@ -33,6 +26,20 @@
         <button type="button" class="btn btn-ghost rounded-circle" id="lb-prev" aria-label="Prethodna"><i class="bi bi-arrow-left"></i></button>
         <div class="mono text-dim" id="lb-meta"></div>
         <button type="button" class="btn btn-ghost rounded-circle" id="lb-next" aria-label="Sljedeća"><i class="bi bi-arrow-right"></i></button>
+      </div>
+
+      <div class="border-top mt-3 pt-3">
+        <h2 class="fs-6 mono text-dim mb-3">Komentari</h2>
+        <ul class="list-unstyled d-grid gap-3 mb-3" id="lb-comments" aria-live="polite"></ul>
+        <form id="lb-comment-form" class="d-none" novalidate>
+          <input type="hidden" name="id">
+          <div class="d-flex gap-2">
+            <label class="visually-hidden" for="lb-comment">Komentar</label>
+            <input class="form-control" id="lb-comment" name="comment" type="text" required minlength="2" maxlength="500" placeholder="Napiši komentar...">
+            <button class="btn btn-accent rounded-pill px-4" type="submit">Pošalji</button>
+          </div>
+        </form>
+        <p class="text-dim small mb-0 d-none" id="lb-comment-login"><a href="#login">Prijavi se</a> da ostaviš komentar.</p>
       </div>
     </div>
   </div>

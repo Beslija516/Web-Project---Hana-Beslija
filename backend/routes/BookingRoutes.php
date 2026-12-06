@@ -1,5 +1,9 @@
 <?php
 
+Flight::route('GET /bookings/busy-days', function () {
+    Flight::json(Flight::bookingService()->getBusyDays());
+});
+
 Flight::group('', function () {
     Flight::route('GET /bookings', function () {
         $status = Flight::request()->query['status'] ?? null;
@@ -21,7 +25,7 @@ Flight::group('', function () {
     })->addMiddleware(new RoleMiddleware([Roles::CLIENT, Roles::ADMIN]));
 
     Flight::route('PATCH /bookings/@id:[0-9]+/status', function ($id) {
-        $status = (string) (Flight::request()->data->status ?? '');
+        $status = Flight::request()->data->status;
         Flight::json(Flight::bookingService()->changeStatus((int) $id, $status));
     })->addMiddleware(new RoleMiddleware(Roles::STAFF));
 

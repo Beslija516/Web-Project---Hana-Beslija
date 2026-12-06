@@ -11,33 +11,34 @@
   <div class="container position-relative">
     <div class="row justify-content-center">
       <div class="col-sm-10 col-md-8 col-lg-6 col-xl-5">
-        <form class="card-panel auth-card p-4 p-md-5" novalidate data-demo-form="Primjer prikaza: registracija se povezuje s backendom kasnije.">
+        <form class="card-panel auth-card p-4 p-md-5" id="register-form" novalidate>
           <span class="kicker">Registracija</span>
           <h1 class="display-title fs-2 mt-2 mb-4">Napravi račun</h1>
 
           <div class="row g-3">
             <div class="col-12">
               <label class="form-label" for="r-name">Ime i prezime *</label>
-              <input class="form-control" id="r-name" name="name" type="text" required maxlength="100" autocomplete="name">
+              <input class="form-control" id="r-name" name="name" type="text" required minlength="2" maxlength="100" autocomplete="name">
             </div>
             <div class="col-12">
               <label class="form-label" for="r-email">Email *</label>
-              <input class="form-control" id="r-email" name="email" type="email" required autocomplete="email">
+              <input class="form-control" id="r-email" name="email" type="email" required maxlength="150" autocomplete="email">
             </div>
             <div class="col-12">
               <label class="form-label" for="r-phone">Telefon</label>
-              <input class="form-control" id="r-phone" name="phone" type="tel" autocomplete="tel">
+              <input class="form-control" id="r-phone" name="phone" type="tel" pattern="[0-9 +\/\-]{6,30}" autocomplete="tel">
             </div>
             <div class="col-md-6">
               <label class="form-label" for="r-pass">Lozinka *</label>
-              <input class="form-control" id="r-pass" name="password" type="password" required minlength="8" autocomplete="new-password">
+              <input class="form-control" id="r-pass" name="password" type="password" required minlength="8" maxlength="72" autocomplete="new-password">
             </div>
             <div class="col-md-6">
               <label class="form-label" for="r-pass2">Ponovi lozinku *</label>
               <input class="form-control" id="r-pass2" name="password_repeat" type="password" required minlength="8" autocomplete="new-password">
             </div>
           </div>
-          <p class="text-dim small mt-2 mb-0">Lozinka ima najmanje 8 znakova.</p>
+          <p class="text-dim small mt-2 mb-0">Lozinka ima najmanje 8 znakova, barem jedno slovo i jedan broj.</p>
+          <div class="alert alert-danger py-2 small mt-3 mb-0 d-none" id="register-error" role="alert"></div>
 
           <button class="btn btn-accent rounded-pill w-100 py-2 mt-4" type="submit">Registruj se</button>
 

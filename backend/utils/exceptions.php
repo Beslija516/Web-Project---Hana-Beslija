@@ -30,6 +30,11 @@ class NotFoundException extends HttpException
     protected $status = 404;
 }
 
+class TooManyRequestsException extends HttpException
+{
+    protected $status = 429;
+}
+
 class ExternalServiceException extends HttpException
 {
     protected $status = 503;

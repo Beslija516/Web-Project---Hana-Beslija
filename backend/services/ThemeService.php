@@ -24,10 +24,7 @@ class ThemeService extends BaseService
 
     public function create(array $data): array
     {
-        $clean = $this->validate($data);
-        if ($this->themeDao->getBySlug($clean['slug']) !== null) {
-            throw new ValidationException('Tema s ovim slugom već postoji');
-        }
+        $clean = $this->validate($data, null);
         $created = $this->dao->insert($clean);
         return $this->getById($created['id']);
     }
@@ -35,40 +32,42 @@ class ThemeService extends BaseService
     public function update(int $id, array $data): array
     {
         $this->getById($id);
-        $clean = $this->validate($data);
-        $other = $this->themeDao->getBySlug($clean['slug']);
-        if ($other !== null && (int) $other['id'] !== $id) {
-            throw new ValidationException('Tema s ovim slugom već postoji');
-        }
-        $this->dao->update($id, $clean);
+        $this->dao->update($id, $this->validate($data, $id));
         return $this->getById($id);
     }
 
     public function delete(int $id): void
     {
         $this->getById($id);
-        if (count($this->photoDao->getByThemeId($id)) > 0) {
+        if ($this->photoDao->countByThemeId($id) > 0) {
             throw new ValidationException('Tema ima fotografije i ne može se obrisati');
         }
         $this->dao->delete($id);
     }
 
-    private function validate(array $data): array
+    private function slugify(string $text): string
     {
-        $name = trim($data['category_name'] ?? '');
-        if ($name === '') {
-            throw new ValidationException('Naziv teme je obavezan');
-        }
-        if (mb_strlen($name) > 100) {
-            throw new ValidationException('Naziv teme je predug (max 100 znakova)');
-        }
+        $text = mb_strtolower($text);
+        $text = strtr($text, ['č' => 'c', 'ć' => 'c', 'š' => 's', 'ž' => 'z', 'đ' => 'dj']);
+        $text = preg_replace('/[^a-z0-9]+/', '-', $text);
+        return trim($text, '-');
+    }
 
-        $slug = strtolower(trim($data['slug'] ?? ''));
+    private function validate(array $data, ?int $id): array
+    {
+        Validator::required($data, ['category_name' => 'Naziv teme']);
+        $name = Validator::text($data['category_name'], 'Naziv teme', 2, 100);
+
+        $slug = is_string($data['slug'] ?? null) && trim($data['slug']) !== '' ? strtolower(trim($data['slug'])) : $this->slugify($name);
         if (!preg_match('/^[a-z0-9-]{1,100}$/', $slug)) {
             throw new ValidationException('Slug smije imati samo mala slova, brojeve i crtice');
         }
+        $other = $this->themeDao->getBySlug($slug);
+        if ($other !== null && (int) $other['id'] !== $id) {
+            throw new ValidationException('Tema s ovim nazivom već postoji');
+        }
 
-        $color = trim($data['color'] ?? '#efe9dc');
+        $color = is_string($data['color'] ?? null) ? trim($data['color']) : '#efe9dc';
         if (!preg_match('/^#[0-9a-fA-F]{6}$/', $color)) {
             throw new ValidationException('Boja mora biti u formatu #RRGGBB');
         }
@@ -76,7 +75,7 @@ class ThemeService extends BaseService
         return [
             'category_name' => $name,
             'slug'          => $slug,
-            'description'   => trim($data['description'] ?? '') ?: null,
+            'description'   => Validator::optionalText($data['description'] ?? null, 'Opis', 500),
             'color'         => strtolower($color),
         ];
     }

@@ -1,7 +1,7 @@
 <section class="container page-head pb-3 panel">
   <div class="d-flex flex-wrap justify-content-between align-items-end gap-2">
     <h1 class="display-title fs-1 mb-0">Kontrolna ploča</h1>
-    <span class="mono text-dim">Korisnika: <span id="stat-users">—</span></span>
+    <span class="mono text-dim">Klijenata: <span id="stat-users">—</span> · Na čekanju: <span id="stat-pending">—</span></span>
   </div>
 </section>
 
@@ -13,189 +13,223 @@
     <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-pricing" type="button" role="tab">Cjenovnik</button></li>
     <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-news" type="button" role="tab">Najave</button></li>
     <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-about" type="button" role="tab">O Emiru</button></li>
-    <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-users" type="button" role="tab">Korisnici</button></li>
+    <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-comments" type="button" role="tab">Komentari</button></li>
+    <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-users" type="button" role="tab">Klijenti</button></li>
   </ul>
 
   <div class="tab-content">
 
     <div class="tab-pane fade show active" id="tab-bookings" role="tabpanel">
-      <div class="d-flex flex-wrap align-items-center gap-2 mb-3" role="group" aria-label="Filter po statusu">
-        <button class="chip active" type="button" data-status="all">Svi</button>
+      <div class="d-flex flex-wrap align-items-center gap-2 mb-3" id="booking-filter" role="group" aria-label="Filter po statusu">
+        <button class="chip active" type="button" data-status="">Svi</button>
         <button class="chip" type="button" data-status="pending">Na čekanju</button>
         <button class="chip" type="button" data-status="accepted">Prihvaćeni</button>
         <button class="chip" type="button" data-status="rejected">Odbijeni</button>
       </div>
       <div class="card-panel p-2 table-wrap">
         <table class="table align-middle mb-0">
-          <thead><tr><th>Klijent</th><th>Kontakt</th><th>Datum i vrijeme</th><th>Paket</th><th>Lokacija</th><th>Budžet</th><th>Status</th><th></th></tr></thead>
+          <thead><tr><th>Klijent</th><th>Kontakt</th><th>Datum i vrijeme</th><th>Paket</th><th>Lokacija i želje</th><th>Budžet</th><th>Status</th><th></th></tr></thead>
           <tbody id="dash-bookings"></tbody>
         </table>
       </div>
     </div>
 
     <div class="tab-pane fade" id="tab-photos" role="tabpanel">
-      <form class="card-panel p-3 mb-3">
+      <form class="card-panel p-3 mb-3" id="photo-form" novalidate>
+        <input type="hidden" name="id">
         <div class="row g-2 align-items-end">
           <div class="col-md-4">
-            <label class="form-label" for="ph-file">Fotografija</label>
-            <input class="form-control" type="file" id="ph-file" accept="image/jpeg,image/png,image/webp">
+            <label class="form-label" for="ph-file">Fotografije (JPG, PNG, WEBP, max 8 MB po slici)</label>
+            <input class="form-control" type="file" id="ph-file" accept="image/jpeg,image/png,image/webp" multiple>
+            <div class="d-flex align-items-center gap-2 mt-2">
+              <label class="btn btn-sm btn-ghost rounded-pill mb-0" for="ph-folder"><i class="bi bi-folder2-open me-1"></i>Izaberi cijeli folder</label>
+              <input class="d-none" type="file" id="ph-folder" webkitdirectory multiple>
+              <span class="small text-dim" id="ph-selected" aria-live="polite"></span>
+            </div>
           </div>
           <div class="col-md-4">
             <label class="form-label" for="ph-title">Naslov</label>
-            <input class="form-control" type="text" id="ph-title">
+            <input class="form-control" type="text" id="ph-title" name="title" maxlength="140">
+            <div class="form-text">Prazno = naslov iz imena fajla. Više slika = naslov + broj.</div>
           </div>
           <div class="col-md-4">
-            <label class="form-label" for="ph-theme">Tema</label>
-            <select class="form-select" id="ph-theme">
+            <label class="form-label" for="ph-theme">Tema *</label>
+            <select class="form-select" id="ph-theme" name="theme_id" required>
               <option value="">Izaberi temu</option>
             </select>
           </div>
           <div class="col-md-6">
             <label class="form-label" for="ph-desc">Opis</label>
-            <input class="form-control" type="text" id="ph-desc">
+            <input class="form-control" type="text" id="ph-desc" name="description" maxlength="1000">
           </div>
-          <div class="col-md-3">
+          <div class="col-md-2">
             <div class="form-check mb-2">
-              <input class="form-check-input" type="checkbox" id="ph-featured">
+              <input class="form-check-input" type="checkbox" id="ph-featured" name="is_featured">
               <label class="form-check-label" for="ph-featured">Slideshow</label>
             </div>
           </div>
-          <div class="col-md-3">
-            <button class="btn btn-accent rounded-pill w-100" type="button">Dodaj</button>
+          <div class="col-md-2">
+            <button class="btn btn-ghost rounded-pill w-100 d-none" type="button" data-cancel-edit>Odustani</button>
+          </div>
+          <div class="col-md-2">
+            <button class="btn btn-accent rounded-pill w-100" type="submit" data-save>Dodaj</button>
           </div>
         </div>
       </form>
 
-      <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-        <button class="chip active" type="button">Sve</button>
+      <div class="alert alert-secondary small d-none" id="ph-report" role="status"></div>
+
+      <div class="d-flex flex-wrap align-items-center gap-2 mb-3" id="photo-filter">
+        <button class="chip active" type="button" data-theme-filter="">Sve</button>
         <span class="text-dim small ms-auto"><i class="bi bi-star-fill"></i> = slideshow (max 4)</span>
       </div>
       <div class="row g-2" id="dash-photos"></div>
     </div>
 
     <div class="tab-pane fade" id="tab-themes" role="tabpanel">
-      <form class="card-panel p-3 mb-3">
+      <form class="card-panel p-3 mb-3" id="theme-form" novalidate>
+        <input type="hidden" name="id">
         <div class="row g-2 align-items-end">
-          <div class="col-md-4">
-            <label class="form-label" for="th-name">Naziv</label>
-            <input class="form-control" type="text" id="th-name">
+          <div class="col-md-3">
+            <label class="form-label" for="th-name">Naziv *</label>
+            <input class="form-control" type="text" id="th-name" name="category_name" required minlength="2" maxlength="100">
           </div>
-          <div class="col-md-5">
+          <div class="col-md-4">
             <label class="form-label" for="th-desc">Opis</label>
-            <input class="form-control" type="text" id="th-desc">
+            <input class="form-control" type="text" id="th-desc" name="description" maxlength="500">
           </div>
           <div class="col-4 col-md-1">
             <label class="form-label" for="th-color">Boja</label>
-            <input class="form-control form-control-color w-100" type="color" id="th-color" value="#a78bfa">
+            <input class="form-control form-control-color w-100" type="color" id="th-color" name="color" value="#a78bfa">
           </div>
-          <div class="col-8 col-md-2">
-            <button class="btn btn-accent rounded-pill w-100" type="button">Dodaj</button>
+          <div class="col-4 col-md-2">
+            <button class="btn btn-ghost rounded-pill w-100 d-none" type="button" data-cancel-edit>Odustani</button>
+          </div>
+          <div class="col-4 col-md-2">
+            <button class="btn btn-accent rounded-pill w-100" type="submit" data-save>Dodaj</button>
           </div>
         </div>
       </form>
       <div class="card-panel p-2 table-wrap">
         <table class="table align-middle mb-0">
-          <thead><tr><th>Naziv</th><th>Opis</th><th>Boja</th><th></th></tr></thead>
-          <tbody></tbody>
+          <thead><tr><th>Naziv</th><th>Opis</th><th>Boja</th><th>Fotografija</th><th></th></tr></thead>
+          <tbody id="dash-themes"></tbody>
         </table>
       </div>
     </div>
 
     <div class="tab-pane fade" id="tab-pricing" role="tabpanel">
-      <form class="card-panel p-3 mb-3">
+      <form class="card-panel p-3 mb-3" id="pricing-form" novalidate>
+        <input type="hidden" name="id">
         <div class="row g-2 align-items-end">
           <div class="col-md-3">
-            <label class="form-label" for="pr-name">Usluga</label>
-            <input class="form-control" type="text" id="pr-name">
+            <label class="form-label" for="pr-name">Usluga *</label>
+            <input class="form-control" type="text" id="pr-name" name="service_name" required minlength="2" maxlength="100">
           </div>
           <div class="col-md-2">
-            <label class="form-label" for="pr-price">Cijena (KM)</label>
-            <input class="form-control" type="number" id="pr-price" min="0">
+            <label class="form-label" for="pr-price">Cijena (KM) *</label>
+            <input class="form-control" type="number" id="pr-price" name="price" required min="0.01" max="999999.99" step="0.01">
           </div>
           <div class="col-md-3">
             <label class="form-label" for="pr-desc">Opis</label>
-            <input class="form-control" type="text" id="pr-desc">
+            <input class="form-control" type="text" id="pr-desc" name="description" maxlength="1000">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label" for="pr-features">Uključeno (odvojeno zarezom)</label>
+            <input class="form-control" type="text" id="pr-features" name="included_features" maxlength="1000">
+          </div>
+          <div class="col-md-2 ms-auto">
+            <button class="btn btn-ghost rounded-pill w-100 d-none" type="button" data-cancel-edit>Odustani</button>
           </div>
           <div class="col-md-2">
-            <label class="form-label" for="pr-features">Uključeno</label>
-            <input class="form-control" type="text" id="pr-features">
-          </div>
-          <div class="col-md-2">
-            <button class="btn btn-accent rounded-pill w-100" type="button">Dodaj</button>
+            <button class="btn btn-accent rounded-pill w-100" type="submit" data-save>Dodaj</button>
           </div>
         </div>
       </form>
       <div class="card-panel p-2 table-wrap">
         <table class="table align-middle mb-0">
           <thead><tr><th>Usluga</th><th>Cijena</th><th>Opis</th><th>Uključeno</th><th></th></tr></thead>
-          <tbody></tbody>
+          <tbody id="dash-pricing"></tbody>
         </table>
       </div>
     </div>
 
     <div class="tab-pane fade" id="tab-news" role="tabpanel">
-      <form class="card-panel p-3 mb-3">
+      <form class="card-panel p-3 mb-3" id="news-form" novalidate>
+        <input type="hidden" name="id">
         <div class="row g-2 align-items-end">
           <div class="col-md-3">
-            <label class="form-label" for="nw-title">Naslov</label>
-            <input class="form-control" type="text" id="nw-title">
+            <label class="form-label" for="nw-title">Naslov *</label>
+            <input class="form-control" type="text" id="nw-title" name="title" required minlength="2" maxlength="150">
           </div>
           <div class="col-md-5">
-            <label class="form-label" for="nw-text">Tekst</label>
-            <input class="form-control" type="text" id="nw-text">
+            <label class="form-label" for="nw-text">Tekst *</label>
+            <input class="form-control" type="text" id="nw-text" name="content" required minlength="2" maxlength="2000">
           </div>
           <div class="col-md-2">
             <div class="form-check mb-2">
-              <input class="form-check-input" type="checkbox" id="nw-active" checked>
+              <input class="form-check-input" type="checkbox" id="nw-active" name="is_active" checked>
               <label class="form-check-label" for="nw-active">Na početnoj</label>
             </div>
           </div>
           <div class="col-md-2">
-            <button class="btn btn-accent rounded-pill w-100" type="button">Objavi</button>
+            <button class="btn btn-accent rounded-pill w-100" type="submit" data-save>Objavi</button>
+          </div>
+          <div class="col-md-2 ms-auto">
+            <button class="btn btn-ghost rounded-pill w-100 d-none" type="button" data-cancel-edit>Odustani</button>
           </div>
         </div>
       </form>
       <div class="card-panel p-2 table-wrap">
         <table class="table align-middle mb-0">
           <thead><tr><th>Naslov</th><th>Tekst</th><th>Status</th><th>Datum</th><th></th></tr></thead>
-          <tbody></tbody>
+          <tbody id="dash-news"></tbody>
         </table>
       </div>
     </div>
 
     <div class="tab-pane fade" id="tab-about" role="tabpanel">
-      <form class="card-panel p-3">
+      <form class="card-panel p-3" id="about-form" novalidate>
         <div class="row g-2">
           <div class="col-md-6">
-            <label class="form-label" for="ab-photo">Fotografija</label>
+            <label class="form-label" for="ab-photo">Nova fotografija (opcionalno)</label>
             <input class="form-control" type="file" id="ab-photo" accept="image/jpeg,image/png,image/webp">
           </div>
           <div class="col-4 col-md-2">
             <label class="form-label" for="ab-years">Godina</label>
-            <input class="form-control" type="number" id="ab-years" min="0">
+            <input class="form-control" type="number" id="ab-years" name="years_experience" min="0" max="100" required>
           </div>
           <div class="col-4 col-md-2">
             <label class="form-label" for="ab-events">Događaja</label>
-            <input class="form-control" type="number" id="ab-events" min="0">
+            <input class="form-control" type="number" id="ab-events" name="events_count" min="0" max="1000000" required>
           </div>
           <div class="col-4 col-md-2">
             <label class="form-label" for="ab-clients">Klijenata</label>
-            <input class="form-control" type="number" id="ab-clients" min="0">
+            <input class="form-control" type="number" id="ab-clients" name="clients_count" min="0" max="1000000" required>
           </div>
           <div class="col-12">
-            <label class="form-label" for="ab-bio">Biografija</label>
-            <textarea class="form-control" id="ab-bio" rows="4"></textarea>
+            <label class="form-label" for="ab-bio">Biografija (prazan red = novi paragraf)</label>
+            <textarea class="form-control" id="ab-bio" name="bio" rows="6" maxlength="5000"></textarea>
           </div>
         </div>
-        <button class="btn btn-accent rounded-pill px-4 mt-3" type="button">Sačuvaj</button>
+        <button class="btn btn-accent rounded-pill px-4 mt-3" type="submit">Sačuvaj</button>
       </form>
+    </div>
+
+    <div class="tab-pane fade" id="tab-comments" role="tabpanel">
+      <div class="card-panel p-2 table-wrap">
+        <table class="table align-middle mb-0">
+          <thead><tr><th>Korisnik</th><th>Fotografija</th><th>Komentar</th><th>Datum</th><th></th></tr></thead>
+          <tbody id="dash-comments"></tbody>
+        </table>
+      </div>
     </div>
 
     <div class="tab-pane fade" id="tab-users" role="tabpanel">
       <div class="card-panel p-2 table-wrap">
         <table class="table align-middle mb-0">
-          <thead><tr><th>Ime</th><th>Email</th><th>Registrovan</th><th>Status</th><th></th></tr></thead>
-          <tbody></tbody>
+          <thead><tr><th>Ime</th><th>Email</th><th>Telefon</th><th>Registrovan</th><th>Status</th><th></th></tr></thead>
+          <tbody id="dash-users"></tbody>
         </table>
       </div>
     </div>

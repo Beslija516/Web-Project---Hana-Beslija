@@ -7,9 +7,9 @@ class LogService
     private const FILES = ['info' => Logger::INFO_FILE, 'error' => Logger::ERROR_FILE];
     private const MAX_LINES = 200;
 
-    public function getLatest(string $name): array
+    public function getLatest(mixed $name): array
     {
-        if (!isset(self::FILES[$name])) {
+        if (!is_string($name) || !isset(self::FILES[$name])) {
             throw new ValidationException('Log mora biti info ili error');
         }
         $file = self::FILES[$name];

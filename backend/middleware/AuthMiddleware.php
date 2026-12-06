@@ -19,11 +19,12 @@ class AuthMiddleware
             $decoded = JWT::decode($token, new Key(Config::JWT_SECRET(), 'HS256'));
         } catch (ExpiredException $e) {
             throw new UnauthorizedException('Sesija je istekla. Prijavite se ponovo.');
-        } catch (Exception $e) {
+        } catch (Throwable $e) {
             throw new UnauthorizedException('Token nije ispravan.');
         }
 
-        Flight::set('user', (array) $decoded->user);
+        $userId = (int) ($decoded->user->id ?? 0);
+        Flight::set('user', Flight::authService()->getActiveUser($userId));
     }
 
     private function readToken(): ?string

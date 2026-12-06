@@ -1,7 +1,6 @@
 <?php
 require_once __DIR__ . '/BaseService.php';
 require_once __DIR__ . '/../dao/ReviewDao.php';
-require_once __DIR__ . '/../dao/UserDao.php';
 
 class ReviewService extends BaseService
 {
@@ -12,13 +11,11 @@ class ReviewService extends BaseService
     protected string $notFoundMessage = 'Recenzija nije pronađena';
 
     private ReviewDao $reviewDao;
-    private UserDao $userDao;
 
     public function __construct()
     {
         $this->reviewDao = new ReviewDao();
         parent::__construct($this->reviewDao);
-        $this->userDao = new UserDao();
     }
 
     public function getAll(): array
@@ -62,10 +59,6 @@ class ReviewService extends BaseService
     public function create(array $data, array $currentUser): array
     {
         $userId = (int) $currentUser['id'];
-        $user = $this->userDao->getById($userId);
-        if ($user === null || $user['status'] === 'banned') {
-            throw new ForbiddenException('Blokirani korisnik ne može ostaviti recenziju');
-        }
         if ($this->reviewDao->getByUserId($userId) !== null) {
             throw new ValidationException('Već ste ostavili recenziju');
         }
@@ -83,7 +76,9 @@ class ReviewService extends BaseService
         $review = $this->getById($id);
         $this->checkOwner($review, $currentUser);
         $clean = $this->validate($data);
-        $clean['status'] = 'pending';
+        if ($currentUser['role'] !== Roles::ADMIN) {
+            $clean['status'] = 'pending';
+        }
         $this->dao->update($id, $clean);
         return $this->getById($id);
     }
@@ -95,32 +90,18 @@ class ReviewService extends BaseService
         $this->dao->delete($id);
     }
 
-    public function changeStatus(int $id, string $status): array
+    public function changeStatus(int $id, mixed $status): array
     {
         $this->getById($id);
-        if (!in_array($status, self::STATUSES, true)) {
-            throw new ValidationException('Status mora biti pending, approved ili hidden');
-        }
-        $this->dao->update($id, ['status' => $status]);
+        $this->dao->update($id, ['status' => Validator::oneOf($status, 'Status', self::STATUSES)]);
         return $this->getById($id);
     }
 
     private function validate(array $data): array
     {
-        $rating = filter_var($data['rating'] ?? null, FILTER_VALIDATE_INT);
-        if ($rating === false || $rating < 1 || $rating > 5) {
-            throw new ValidationException('Ocjena mora biti cijeli broj od 1 do 5');
-        }
-
-        $comment = trim($data['comment'] ?? '');
-        $length = mb_strlen($comment);
-        if ($length < self::COMMENT_MIN || $length > self::COMMENT_MAX) {
-            throw new ValidationException('Komentar mora imati od ' . self::COMMENT_MIN . ' do ' . self::COMMENT_MAX . ' znakova');
-        }
-
         return [
-            'rating'  => $rating,
-            'comment' => $comment,
+            'rating'  => Validator::integer($data['rating'] ?? null, 'Ocjena', 1, 5),
+            'comment' => Validator::text($data['comment'] ?? '', 'Komentar', self::COMMENT_MIN, self::COMMENT_MAX),
         ];
     }
 }

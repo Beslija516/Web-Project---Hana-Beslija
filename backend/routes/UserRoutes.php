@@ -6,6 +6,11 @@ Flight::group('', function () {
         Flight::json(Flight::userService()->getAllFor(Flight::get('user'), $role));
     })->addMiddleware(new RoleMiddleware(Roles::STAFF));
 
+    Flight::route('POST /users', function () {
+        $data = Flight::request()->data->getData();
+        Flight::json(Flight::userService()->createByAdmin($data), 201);
+    })->addMiddleware(new RoleMiddleware([Roles::ADMIN]));
+
     Flight::route('GET /users/@id:[0-9]+', function ($id) {
         Flight::json(Flight::userService()->getByIdFor((int) $id, Flight::get('user')));
     });
@@ -15,13 +20,18 @@ Flight::group('', function () {
         Flight::json(Flight::userService()->update((int) $id, $data, Flight::get('user')));
     });
 
+    Flight::route('POST /users/@id:[0-9]+/avatar', function ($id) {
+        $file = Flight::request()->files['avatar'] ?? null;
+        Flight::json(Flight::userService()->uploadAvatar((int) $id, $file, Flight::get('user')));
+    });
+
     Flight::route('PATCH /users/@id:[0-9]+/status', function ($id) {
-        $status = (string) (Flight::request()->data->status ?? '');
+        $status = Flight::request()->data->status;
         Flight::json(Flight::userService()->changeStatus((int) $id, $status, Flight::get('user')));
     })->addMiddleware(new RoleMiddleware(Roles::STAFF));
 
     Flight::route('PATCH /users/@id:[0-9]+/role', function ($id) {
-        $role = (string) (Flight::request()->data->role ?? '');
+        $role = Flight::request()->data->role;
         Flight::json(Flight::userService()->changeRole((int) $id, $role));
     })->addMiddleware(new RoleMiddleware([Roles::ADMIN]));
 

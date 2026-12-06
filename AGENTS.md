@@ -19,8 +19,10 @@
 -backend and frontend code never get mixed. backend only returns JSON, frontend is just html, css and js.
 -the backend has 3 layers: routes, then services, then dao. routes only handle the http stuff. services have the business logic and validation and are the only ones allowed to call a dao. dao is the only layer that talks to the database. all daos extend a BaseDao.
 -middleware has to be reusable and registered in flightphp, never copy pasted into routes. we need authentication (401 if the token is missing, wrong or expired), authorization by role (403), request logging and error handling.
--views in the frontend have no AJAX calls inside them. only the frontend service files talk to the api.
--no javascript inside the view files, it all goes in js/pages.js. scripts inside a view dont run when the router puts the page in.
+-views in the frontend have no AJAX calls inside them. js/rest-client.js is the only file that calls $.ajax, the page scripts call RestClient.get/post/put/patch/delete/upload.
+-no javascript inside the view files. every view has its own script in js/pages/<view>-page.js with an init(root, param) function that router.js calls. scripts inside a view dont run when the router puts the page in.
+-every value that comes from the api goes through Utils.escape() before it is put into html, or is set with textContent. never build html from api data without escaping.
+-no inline scripts or onclick attributes, the Content-Security-Policy blocks them.
 -no comments in the code files.
 -never hardcode secrets. db password, jwt secret and api keys go in backend/config/config.php which is not committed. config.example.php has to stay up to date with it.
 -never show stack traces, sql queries or file paths in api responses.
@@ -38,7 +40,8 @@
 
 -the schema and sample data are in database/emir_photography.sql. if a table or column changes, update the sql file, the readme and the erd too.
 -config.php is the Config class from the course reading. config.example.php is the same class with empty values.
--BaseDao stays the same as in the reading: one PDO connection and getAll, getById, insert, update, delete. a child dao only adds the queries special for its table.
+-BaseDao: one shared PDO connection and getAll, getById, insert, update, delete, plus query/queryUnique/execute helpers. every child dao passes its table and its list of writable columns to the parent constructor, columns that are not in the list are ignored. a child dao only adds the queries special for its table.
+-dates and times for comparisons are computed in php and passed as parameters, not with NOW() in sql.
 -every value goes through a placeholder (:id, :email). never put a value straight into the sql.
 -a booking belongs to a logged in user, so the clients name, email and phone come from the users table and are not saved again in bookings.
 
@@ -46,7 +49,7 @@
 
 -one service per entity. all entity services extend a BaseService. MailtrapService is the only one without a dao.
 -services never trust the request. they build a new array with only the fields they allow and pass that to the dao. id, role, status and password are set by the server.
--wrong data throws InvalidArgumentException, a broken rule (like a booked day) throws DomainException, something that doesnt exist returns null.
+-services signal problems with the exceptions from utils/exceptions.php: ValidationException (400), UnauthorizedException (401), ForbiddenException (403), NotFoundException (404), TooManyRequestsException (429), ExternalServiceException (503). validation uses the helpers in utils/Validator.php.
 -numbers and allowed values for rules go in constants, like MAX_FEATURED = 4 or the list of statuses.
 -update first checks that the row exists, then updates, then returns the fresh row.
 -passwords are hashed with password_hash and the password hash is never returned by the api.
@@ -57,6 +60,7 @@
 -the api is documented with swagger-php attributes (#[OA\...]), not comments. the docs are in backend/public/v1/docs: doc_setup.php has the info, the server and the reusable schemas, swagger.php generates the json, index.html shows swagger ui.
 -one paths file per route file (ThemeRoutes.php has ThemePaths.php), one empty method per endpoint.
 -paths use {id}, not @id, with a matching OA\Parameter.
+-protected endpoints use the global bearerAuth security, public ones have security: []. every protected endpoint documents 401 and 403 with the shared responses (#/components/responses/Unauthorized, Forbidden).
 -every response the route can give is documented, not only the happy path: 200/201, 400, 404 and 503 where the external api is used. errors use the Error schema.
 -input and output are separate schemas (ThemeInput and Theme). the client never sends id, status or created_at.
 -the server url is computed from the request in swagger.php, never hardcoded.
@@ -68,5 +72,21 @@
 -urls are plural nouns with no verbs. filters go in the query string, like /bookings?status=pending.
 -GET 200, POST 201, PUT and PATCH 200 with the updated row, DELETE 200 with a message. null from the service is 404.
 -PUT changes the whole object, PATCH changes one field, like /bookings/@id/status.
--errors are handled in one place, the Flight::map('error') handler in index.php. it uses Flight::jsonHalt, not Flight::json, because in our flight version the answer from Flight::json is never sent after an exception. InvalidArgumentException and DomainException become 400, ExternalServiceException becomes 503, everything else becomes 500 with a general message.
+-errors are handled in one place, ErrorMiddleware registered with Flight::map('error') in index.php. it uses Flight::jsonHalt, not Flight::json, because in our flight version the answer from Flight::json is never sent after an exception. HttpException subclasses keep their status and message, everything else becomes 500 with a general message and the details go to error.log.
 -test every route with correct data, wrong data and an id that doesnt exist, and check the status code, not only the body.
+
+# Security and middleware rules (Milestone 4):
+
+-roles are admin, photographer and client (utils/Roles.php). Roles::STAFF = admin and photographer.
+-AuthMiddleware is added to every protected route group with Flight::group('', ..., [new AuthMiddleware()]). it verifies the JWT (HS256 only) and loads the user from the database, so bans and role changes work right away. the logged in user is Flight::get('user'), never a user_id or role from the request body.
+-role checks use ->addMiddleware(new RoleMiddleware([...])) on the route. ownership checks (only your own booking, review, profile) are business rules and live in the service (checkOwner, checkSelfOrAdmin).
+-never copy token or role checks into a route function.
+-passwords: password_hash / password_verify only, 8 to 72 characters with a letter and a number. never return password_hash, never log passwords or tokens.
+-the JWT secret is at least 32 characters (php-jwt 7 refuses shorter keys) and lives only in config.php.
+-file uploads only go through utils/ImageUpload.php: content type checked with finfo and getimagesize, jpg/png/webp, max 8 MB, random file name, stored in frontend/assets/uploads (php is turned off there with .htaccess).
+-log lines are written with Logger::info / Logger::error. request log and error log are middleware, not code in the routes.
+-no exec, system, eval, unserialize or user supplied urls in the backend.
+-frontend: the token is in localStorage and sent only in the Authorization header (no cookies). on 401 the user goes to #login, on 403 a toast shows the message. pages and buttons are hidden by role with data-role and data-auth attributes and by the guards in router.js, but the backend always checks again.
+-every form is validated in the browser (html attributes and small checks in the page script) and again in the service.
+-entities: users, themes, photos, photo_comments, pricing_list, bookings, reviews, announcements, about (one row), plus the internal tables login_attempts and password_resets. when a table changes, update the sql file, the Lucid ERD ("Emir Photography ERD (Milestone 4)") and the README together.
+-pages: home, about, galleries (lightbox with comments), pricing, booking (with the availability calendar from GET /bookings/busy-days), reviews, login, register, reset-password, profile, dashboard (photographer + admin), admin (admin only).

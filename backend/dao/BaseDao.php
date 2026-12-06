@@ -3,73 +3,98 @@ require_once __DIR__ . '/../config/config.php';
 
 class BaseDao
 {
-    protected PDO $connection;
+    private static ?PDO $connection = null;
 
-    public function __construct(protected string $table)
+    protected PDO $db;
+
+    public function __construct(protected string $table, protected array $columns = [])
     {
-        $dsn = 'mysql:host=' . Config::DB_HOST()
-            . ';dbname=' . Config::DB_NAME()
-            . ';charset=utf8mb4';
-        $this->connection = new PDO(
-            $dsn,
-            Config::DB_USER(),
-            Config::DB_PASSWORD(),
-            [
-                PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
-                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-                PDO::ATTR_EMULATE_PREPARES   => false,
-            ]
-        );
+        $this->db = self::connection();
+    }
+
+    public static function connection(): PDO
+    {
+        if (self::$connection === null) {
+            $dsn = 'mysql:host=' . Config::DB_HOST()
+                . ';port=' . Config::DB_PORT()
+                . ';dbname=' . Config::DB_NAME()
+                . ';charset=utf8mb4';
+            self::$connection = new PDO(
+                $dsn,
+                Config::DB_USER(),
+                Config::DB_PASSWORD(),
+                [
+                    PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+                    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+                    PDO::ATTR_EMULATE_PREPARES   => false,
+                ]
+            );
+        }
+        return self::$connection;
+    }
+
+    protected function query(string $sql, array $params = []): array
+    {
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute($params);
+        return $stmt->fetchAll();
+    }
+
+    protected function queryUnique(string $sql, array $params = []): ?array
+    {
+        $rows = $this->query($sql, $params);
+        return $rows[0] ?? null;
+    }
+
+    protected function execute(string $sql, array $params = []): int
+    {
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute($params);
+        return $stmt->rowCount();
     }
 
     public function getAll(): array
     {
-        $stmt = $this->connection->query("SELECT * FROM {$this->table}");
-        return $stmt->fetchAll();
+        return $this->query("SELECT * FROM {$this->table} ORDER BY id");
     }
 
     public function getById(int $id): ?array
     {
-        $stmt = $this->connection->prepare(
-            "SELECT * FROM {$this->table} WHERE id = :id"
-        );
-        $stmt->execute(['id' => $id]);
-        return $stmt->fetch() ?: null;
+        return $this->queryUnique("SELECT * FROM {$this->table} WHERE id = :id", ['id' => $id]);
     }
 
     public function insert(array $data): array
     {
-        $columns = implode(', ', array_keys($data));
-        $params  = ':' . implode(', :', array_keys($data));
-        $stmt = $this->connection->prepare(
-            "INSERT INTO {$this->table} ($columns) VALUES ($params)"
-        );
-        $stmt->execute($data);
-        $data['id'] = (int) $this->connection->lastInsertId();
+        $data = $this->onlyColumns($data);
+        $columns = array_keys($data);
+        $sql = "INSERT INTO {$this->table} (" . implode(', ', $columns) . ')'
+            . ' VALUES (:' . implode(', :', $columns) . ')';
+        $this->execute($sql, $data);
+        $data['id'] = (int) $this->db->lastInsertId();
         return $data;
     }
 
     public function update(int $id, array $data): bool
     {
+        $data = $this->onlyColumns($data);
+        if (count($data) === 0) {
+            return false;
+        }
         $fields = [];
         foreach (array_keys($data) as $column) {
             $fields[] = "$column = :$column";
         }
-        $stmt = $this->connection->prepare(
-            "UPDATE {$this->table} SET " . implode(', ', $fields)
-                . " WHERE id = :id"
-        );
         $data['id'] = $id;
-        $stmt->execute($data);
-        return $stmt->rowCount() > 0;
+        return $this->execute("UPDATE {$this->table} SET " . implode(', ', $fields) . ' WHERE id = :id', $data) > 0;
     }
 
     public function delete(int $id): bool
     {
-        $stmt = $this->connection->prepare(
-            "DELETE FROM {$this->table} WHERE id = :id"
-        );
-        $stmt->execute(['id' => $id]);
-        return $stmt->rowCount() > 0;
+        return $this->execute("DELETE FROM {$this->table} WHERE id = :id", ['id' => $id]) > 0;
+    }
+
+    protected function onlyColumns(array $data): array
+    {
+        return array_intersect_key($data, array_flip($this->columns));
     }
 }

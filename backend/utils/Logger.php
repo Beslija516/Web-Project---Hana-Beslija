@@ -20,6 +20,7 @@ class Logger
         if (!is_dir(dirname($file))) {
             @mkdir(dirname($file), 0775, true);
         }
+        $message = str_replace(["\r", "\n"], ' ', $message);
         $line = sprintf('[%s] %s %s%s', date('Y-m-d H:i:s'), $level, $message, PHP_EOL);
         @file_put_contents($file, $line, FILE_APPEND | LOCK_EX);
     }

@@ -7,9 +7,10 @@
 
     <div class="col-md-5 col-lg-4">
       <div class="card-panel p-4 h-100 text-center">
-        <div class="avatar avatar-lg mx-auto mb-3"><i class="bi bi-person"></i></div>
-        <h2 class="fs-3 mb-1" id="pf-name">—</h2>
-        <span class="mono text-dim">Javni profil</span>
+        <div class="d-flex justify-content-center mb-3" id="pf-avatar"><div class="avatar avatar-lg"><i class="bi bi-person"></i></div></div>
+        <h2 class="fs-3 mb-2" id="pf-name">—</h2>
+        <span class="role-badge" id="pf-role">—</span>
+        <p class="mono text-dim mt-3 mb-0" id="pf-since"></p>
       </div>
     </div>
 
@@ -28,39 +29,62 @@
         </div>
         <div class="d-flex flex-wrap gap-2 mt-4">
           <button class="btn btn-ghost rounded-pill" type="button" data-bs-toggle="collapse" data-bs-target="#pf-edit">Uredi profil</button>
-          <a class="btn btn-accent rounded-pill" href="#booking">Naruči se</a>
-          <button class="btn btn-ghost rounded-pill" type="button">Odjava</button>
-          <button class="btn btn-danger-soft rounded-pill ms-md-auto" type="button" data-bs-toggle="collapse" data-bs-target="#pf-delete">Obriši profil</button>
+          <button class="btn btn-ghost rounded-pill" type="button" data-bs-toggle="collapse" data-bs-target="#pf-pass">Promijeni lozinku</button>
+          <a class="btn btn-accent rounded-pill d-none" href="#booking" data-role="client admin">Naruči se</a>
+          <button class="btn btn-ghost rounded-pill" type="button" id="pf-logout">Odjava</button>
+          <button class="btn btn-danger-soft rounded-pill ms-md-auto d-none" type="button" data-role="client photographer" data-bs-toggle="collapse" data-bs-target="#pf-delete">Obriši profil</button>
         </div>
 
         <div class="collapse" id="pf-edit">
-          <form class="border-top pt-3 mt-4">
+          <form class="border-top pt-3 mt-4" id="pf-edit-form" novalidate>
             <div class="row g-2">
               <div class="col-12">
-                <label class="form-label" for="pf-fullname">Ime i prezime</label>
-                <input class="form-control" type="text" id="pf-fullname" maxlength="100">
+                <label class="form-label" for="pf-fullname">Ime i prezime *</label>
+                <input class="form-control" type="text" id="pf-fullname" name="name" required minlength="2" maxlength="100">
+              </div>
+              <div class="col-sm-6">
+                <label class="form-label" for="pf-mail">Email *</label>
+                <input class="form-control" type="email" id="pf-mail" name="email" required maxlength="150">
               </div>
               <div class="col-sm-6">
                 <label class="form-label" for="pf-tel">Telefon</label>
-                <input class="form-control" type="tel" id="pf-tel">
+                <input class="form-control" type="tel" id="pf-tel" name="phone" pattern="[0-9 +\/\-]{6,30}">
               </div>
-              <div class="col-sm-6">
-                <label class="form-label" for="pf-photo">Slika</label>
+              <div class="col-12">
+                <label class="form-label" for="pf-photo">Profilna slika (JPG, PNG, WEBP, max 8 MB)</label>
                 <input class="form-control" type="file" id="pf-photo" accept="image/jpeg,image/png,image/webp">
               </div>
             </div>
-            <div class="d-flex flex-wrap gap-2 mt-3">
-              <button class="btn btn-accent rounded-pill px-4" type="button">Sačuvaj</button>
-              <a class="btn btn-ghost rounded-pill" href="#reset-password">Promijeni lozinku</a>
+            <button class="btn btn-accent rounded-pill px-4 mt-3" type="submit">Sačuvaj</button>
+          </form>
+        </div>
+
+        <div class="collapse" id="pf-pass">
+          <form class="border-top pt-3 mt-4" id="pf-pass-form" novalidate>
+            <div class="row g-2">
+              <div class="col-sm-4">
+                <label class="form-label" for="pf-current">Trenutna lozinka</label>
+                <input class="form-control" type="password" id="pf-current" name="current_password" required autocomplete="current-password">
+              </div>
+              <div class="col-sm-4">
+                <label class="form-label" for="pf-new">Nova lozinka</label>
+                <input class="form-control" type="password" id="pf-new" name="password" required minlength="8" maxlength="72" autocomplete="new-password">
+              </div>
+              <div class="col-sm-4">
+                <label class="form-label" for="pf-new2">Ponovi lozinku</label>
+                <input class="form-control" type="password" id="pf-new2" name="password_repeat" required autocomplete="new-password">
+              </div>
             </div>
+            <p class="text-dim small mt-2 mb-0">Najmanje 8 znakova, barem jedno slovo i jedan broj.</p>
+            <button class="btn btn-accent rounded-pill px-4 mt-3" type="submit">Promijeni lozinku</button>
           </form>
         </div>
 
         <div class="collapse" id="pf-delete">
           <div class="border-top pt-3 mt-4">
-            <p class="mb-3">Da li ste sigurni? Profil i vaša recenzija bit će trajno obrisani.</p>
+            <p class="mb-3">Da li ste sigurni? Profil, vaši zahtjevi i vaša recenzija bit će trajno obrisani.</p>
             <div class="d-flex gap-2">
-              <button class="btn btn-danger-soft rounded-pill" type="button">Da, obriši</button>
+              <button class="btn btn-danger-soft rounded-pill" type="button" id="pf-delete-yes">Da, obriši</button>
               <button class="btn btn-ghost rounded-pill" type="button" data-bs-toggle="collapse" data-bs-target="#pf-delete">Odustani</button>
             </div>
           </div>
@@ -68,7 +92,7 @@
       </div>
     </div>
 
-    <div class="col-12">
+    <div class="col-12 d-none" data-role="client admin">
       <div class="card-panel p-4">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
           <h2 class="fs-4 mb-0">Moji zahtjevi</h2>
@@ -83,21 +107,25 @@
       </div>
     </div>
 
-    <div class="col-12">
+    <div class="col-12 d-none" data-role="client admin">
       <div class="card-panel p-4">
         <h2 class="fs-4 mb-3">Moja recenzija</h2>
 
         <div class="d-none" id="pf-review">
-          <div class="stars mb-2" id="pf-review-stars"></div>
+          <div class="d-flex align-items-center gap-2 mb-2"><span class="stars" id="pf-review-stars"></span><span id="pf-review-status"></span></div>
           <p class="text-soft" id="pf-review-text"></p>
-          <button class="btn btn-sm btn-danger-soft rounded-pill" type="button">Obriši recenziju</button>
+          <div class="d-flex gap-2">
+            <button class="btn btn-sm btn-ghost rounded-pill" type="button" id="pf-review-edit">Uredi</button>
+            <button class="btn btn-sm btn-danger-soft rounded-pill" type="button" id="pf-review-delete">Obriši recenziju</button>
+          </div>
         </div>
 
-        <form id="pf-review-form">
+        <form id="pf-review-form" class="d-none" novalidate>
+          <input type="hidden" name="id">
           <div class="row g-2 align-items-end">
             <div class="col-sm-3 col-lg-2">
               <label class="form-label" for="rv-rating">Ocjena</label>
-              <select class="form-select" id="rv-rating">
+              <select class="form-select" id="rv-rating" name="rating" required>
                 <option value="5">★★★★★</option>
                 <option value="4">★★★★</option>
                 <option value="3">★★★</option>
@@ -106,11 +134,11 @@
               </select>
             </div>
             <div class="col-sm-9 col-lg-8">
-              <label class="form-label" for="rv-text">Komentar</label>
-              <input class="form-control" type="text" id="rv-text">
+              <label class="form-label" for="rv-text">Komentar (10 do 500 znakova)</label>
+              <input class="form-control" type="text" id="rv-text" name="comment" required minlength="10" maxlength="500">
             </div>
             <div class="col-lg-2">
-              <button class="btn btn-accent rounded-pill w-100" type="button">Pošalji</button>
+              <button class="btn btn-accent rounded-pill w-100" type="submit">Pošalji</button>
             </div>
           </div>
         </form>
@@ -119,3 +147,40 @@
 
   </div>
 </section>
+
+<div class="modal fade" id="pf-booking-modal" tabindex="-1" aria-labelledby="pf-booking-title" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <form class="modal-content p-4" id="pf-booking-form" novalidate>
+      <h2 class="fs-4 mb-3" id="pf-booking-title">Uredi zahtjev</h2>
+      <input type="hidden" name="id">
+      <div class="row g-3">
+        <div class="col-12">
+          <label class="form-label" for="pb-package">Paket</label>
+          <select class="form-select" id="pb-package" name="pricing_id">
+            <option value="">Nisam siguran/na, dogovorit ćemo se</option>
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="pb-datetime">Datum i vrijeme *</label>
+          <input class="form-control" id="pb-datetime" name="event_datetime" type="datetime-local" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="pb-budget">Budžet (KM)</label>
+          <input class="form-control" id="pb-budget" name="budget" type="number" min="0" max="999999" step="1">
+        </div>
+        <div class="col-12">
+          <label class="form-label" for="pb-location">Lokacija *</label>
+          <input class="form-control" id="pb-location" name="location" type="text" required minlength="2" maxlength="150">
+        </div>
+        <div class="col-12">
+          <label class="form-label" for="pb-notes">Opis i želje</label>
+          <textarea class="form-control" id="pb-notes" name="requirements" rows="3" maxlength="2000"></textarea>
+        </div>
+      </div>
+      <div class="d-flex justify-content-end gap-2 mt-4">
+        <button type="button" class="btn btn-ghost rounded-pill" data-bs-dismiss="modal">Odustani</button>
+        <button type="submit" class="btn btn-accent rounded-pill px-4">Sačuvaj</button>
+      </div>
+    </form>
+  </div>
+</div>

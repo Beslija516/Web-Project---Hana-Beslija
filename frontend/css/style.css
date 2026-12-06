@@ -155,7 +155,7 @@ h1, h2, h3, h4, .display-title { font-family: var(--f-display); font-weight: 800
 @media (hover: none) { .g-tile .cap { display: none; } }
 .lightbox-img { max-height: 78vh; width: auto; max-width: 100%; border-radius: 6px; }
 
-/* ---------- calendar (not used yet, kept for later) ---------- */
+/* ---------- calendar (booking page) ---------- */
 .cal-dow, .cal-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
 .cal-dow span { text-align: center; color: var(--ink-3); padding-bottom: 8px; }
 .cal-day { aspect-ratio: 1; border-radius: 10px; border: 1px solid transparent; background: transparent; color: var(--ink); cursor: pointer; font-variant-numeric: tabular-nums; transition: background .2s, border-color .2s; }
@@ -166,7 +166,7 @@ h1, h2, h3, h4, .display-title { font-family: var(--f-display); font-weight: 800
 .cal-day.taken { text-decoration: line-through; opacity: .5; }
 .legend-dot { width: 12px; height: 12px; border-radius: 4px; display: inline-block; }
 
-/* ---------- pricing (not used yet, kept for later) ---------- */
+/* ---------- pricing (booking and pricing pages) ---------- */
 .plan { height: 100%; padding: 28px; display: flex; flex-direction: column; gap: 18px; transition: border-color .3s; }
 .plan:hover { border-color: var(--accent); }
 .plan.hot { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
@@ -246,3 +246,6 @@ body[data-theme="admin"] { --bg: #160c26; --accent: #c084fc; --glow: rgba(192, 1
   .hero-slide.active { animation: none; }
   body, .btn-accent, .theme-card img, .g-tile img { transition: none; }
 }
+.cal-legend-free { background: color-mix(in srgb, var(--accent) 14%, transparent); border: 1px solid var(--accent); }
+.cal-legend-taken { background: var(--line); }
+.cal-day.today { border-color: var(--line); }

@@ -1,31 +1,28 @@
-// router.js - a tiny hash router. SPAPP
-
-
 (function () {
   const app = document.getElementById('app');
   const DEFAULT_ROUTE = 'home';
+  const STAFF = Constants.STAFF;
 
-  // sve rute koje imamo za sada
   const routes = {
-    home:             { view: 'home',           title: 'Početna',           theme: 'koncerti' },
-    about:            { view: 'about',          title: 'O Emiru',           theme: 'portreti' },
-    galleries:        { view: 'galleries',      title: 'Galerije',          theme: 'koncerti' },
-    booking:          { view: 'booking',        title: 'Naruči se',         theme: 'studio' },
-    reviews:          { view: 'reviews',        title: 'Recenzije',         theme: 'portreti' },
-    login:            { view: 'login',          title: 'Prijava',           theme: 'studio' },
-    register:         { view: 'register',       title: 'Registracija',      theme: 'studio' },
-    'reset-password': { view: 'reset-password', title: 'Nova lozinka',      theme: 'studio' },
-    profile:          { view: 'profile',        title: 'Moj profil',        theme: 'portreti' },
-    dashboard: { view: 'dashboard', title: 'Kontrolna ploča', theme: 'emir' },
-    admin:     { view: 'admin',     title: 'Admin panel',     theme: 'admin' },
+    home:             { view: 'home',           title: 'Početna',           theme: 'koncerti', page: HomePage },
+    about:            { view: 'about',          title: 'O Emiru',           theme: 'portreti', page: AboutPage },
+    galleries:        { view: 'galleries',      title: 'Galerije',          theme: 'koncerti', page: GalleriesPage },
+    pricing:          { view: 'pricing',        title: 'Cjenovnik',         theme: 'dogadjaji', page: PricingPage },
+    booking:          { view: 'booking',        title: 'Naruči se',         theme: 'studio',   page: BookingPage },
+    reviews:          { view: 'reviews',        title: 'Recenzije',         theme: 'portreti', page: ReviewsPage },
+    login:            { view: 'login',          title: 'Prijava',           theme: 'studio',   page: LoginPage, guest: true },
+    register:         { view: 'register',       title: 'Registracija',      theme: 'studio',   page: RegisterPage, guest: true },
+    'reset-password': { view: 'reset-password', title: 'Nova lozinka',      theme: 'studio',   page: ResetPasswordPage, guest: true },
+    profile:          { view: 'profile',        title: 'Moj profil',        theme: 'portreti', page: ProfilePage, roles: ['admin', 'photographer', 'client'] },
+    dashboard:        { view: 'dashboard',      title: 'Kontrolna ploča',   theme: 'emir',     page: DashboardPage, roles: STAFF },
+    admin:            { view: 'admin',          title: 'Admin panel',       theme: 'admin',    page: AdminPage, roles: ['admin'] },
     notfound:         { view: '404',            title: 'Stranica ne postoji', theme: 'studio' }
   };
 
-  const cache = {};      // spasimo vrijeme i memoriju s vec loadanim rutama
-  let cleanup = null;    // router poziva funkciju prije ucitavanja sljedece stranice
-  let navCount = 0;      // sprjecava spam klikanje, ceka fetch da zavrsi
+  const cache = {};
+  let cleanup = null;
+  let navCount = 0;
 
-  // "#galleries/koncerti" -> { name: "galleries", param: "koncerti" }
   function parseHash() {
     const raw = location.hash.replace(/^#\/?/, '');
     const parts = raw.split('/');
@@ -34,19 +31,17 @@
 
   async function loadView(file) {
     if (cache[file]) return cache[file];
-    const res = await fetch('views/' + file + '.html');
+    const res = await fetch('views/' + file + '.html', { cache: 'no-cache' });
     if (!res.ok) throw new Error('View ' + file + ' returned ' + res.status);
     cache[file] = await res.text();
     return cache[file];
   }
 
-  // prikazuje se kad dodje do greske (npr fajl ne postoji)
   function errorHtml(file) {
     return '<div class="container py-5"><div class="card-panel p-4 p-md-5">' +
       '<span class="kicker">Greška</span>' +
       '<h1 class="display-title fs-2 mt-2">Stranica se ne može učitati</h1>' +
-      '<p class="text-soft mt-3 mb-0">Datoteka <code>views/' + file + '.html</code> ne postoji ili stranica nije otvorena preko servera ' +
-      '(Apache u XAMPP-u, ne direktno iz foldera).</p>' +
+      '<p class="text-soft mt-3 mb-0">Datoteka <code>views/' + Utils.escape(file) + '.html</code> ne postoji ili stranica nije otvorena preko servera.</p>' +
       '<a class="btn btn-accent rounded-pill mt-4" href="#home">Nazad na početnu</a></div></div>';
   }
 
@@ -58,6 +53,25 @@
     });
   }
 
+  function canOpen(name, route) {
+    if (route.guest && Auth.isLoggedIn()) {
+      location.hash = Auth.isStaff() ? '#dashboard' : '#profile';
+      return false;
+    }
+    if (route.roles && !Auth.isLoggedIn()) {
+      sessionStorage.setItem('return_to', name);
+      Utils.toast('Prijavite se da biste otvorili ovu stranicu.');
+      location.hash = '#login';
+      return false;
+    }
+    if (route.roles && !Auth.hasRole(route.roles)) {
+      Utils.toast('Nemate dozvolu za ovu stranicu.');
+      location.hash = '#home';
+      return false;
+    }
+    return true;
+  }
+
   async function render() {
     const parsed = parseHash();
     const known = routes[parsed.name];
@@ -65,6 +79,8 @@
     const thisNav = ++navCount;
 
     if (cleanup) { cleanup(); cleanup = null; }
+    Auth.applyRole();
+    if (!canOpen(parsed.name, route)) return;
 
     let html;
     try {
@@ -72,22 +88,30 @@
     } catch (err) {
       html = errorHtml(route.view);
     }
-    // sve ove funkcije ce se ponovo gledati u daljim milestonima
     if (thisNav !== navCount) return;
 
     app.innerHTML = html;
+    Auth.applyRole();
     document.title = route.title + ' | Emir Sijerčić';
-    document.body.dataset.theme = route.theme;
+    Utils.applyTheme(route.theme);
     markActiveLink(known ? parsed.name : '');
     window.scrollTo({ top: 0, behavior: 'instant' });
     app.focus({ preventScroll: true });
 
-    const init = window.Pages && window.Pages[route.view];
-    if (typeof init === 'function') cleanup = init(app, parsed.param) || null;
+    if (route.page && typeof route.page.init === 'function') {
+      cleanup = route.page.init(app, parsed.param) || null;
+    }
 
     const nav = document.getElementById('mainNav');
     if (nav && nav.classList.contains('show')) bootstrap.Collapse.getOrCreateInstance(nav).hide();
   }
+
+  window.Router = {
+    canReturnTo: function (name) {
+      const route = Object.prototype.hasOwnProperty.call(routes, name) && name !== 'notfound' ? routes[name] : null;
+      return route !== null && !route.guest && (!route.roles || Auth.hasRole(route.roles));
+    }
+  };
 
   window.addEventListener('hashchange', render);
   render();

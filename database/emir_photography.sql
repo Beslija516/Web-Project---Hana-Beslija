@@ -21,6 +21,7 @@ SET time_zone = "+00:00";
 -- Database: `emir_photography`
 --
 
+DROP DATABASE IF EXISTS `emir_photography`;
 CREATE DATABASE IF NOT EXISTS `emir_photography` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE `emir_photography`;
 -- --------------------------------------------------------
@@ -100,7 +101,7 @@ VALUES (
     3,
     2,
     'Ilidža, Sarajevo',
-    '2026-11-14 17:00:00',
+    '2026-12-12 17:00:00',
     250.00,
     'Rođendan za 30 osoba, fotografije i vani i unutra.',
     'accepted',
@@ -111,7 +112,7 @@ VALUES (
     3,
     1,
     'Vrelo Bosne',
-    '2026-11-21 10:00:00',
+    '2026-12-19 10:00:00',
     150.00,
     'Porodični portret, četiri osobe.',
     'pending',
@@ -122,7 +123,7 @@ VALUES (
     4,
     3,
     'Zetra, Sarajevo',
-    '2026-12-05 20:00:00',
+    '2027-01-09 20:00:00',
     300.00,
     'Koncert lokalnog benda.',
     'pending',
@@ -133,7 +134,7 @@ VALUES (
     4,
     NULL,
     'Baščaršija, Sarajevo',
-    '2026-11-08 12:00:00',
+    '2026-12-06 12:00:00',
     100.00,
     'Kratko fotografisanje za Instagram.',
     'rejected',
@@ -702,6 +703,90 @@ ADD CONSTRAINT `photos_ibfk_1` FOREIGN KEY (`theme_id`) REFERENCES `themes` (`id
 --
 ALTER TABLE `reviews`
 ADD CONSTRAINT `reviews_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
+--
+-- Table structure for table `about` (Milestone 4: the "O Emiru" page, one row)
+--
+
+CREATE TABLE `about` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `bio` text DEFAULT NULL,
+  `years_experience` int(11) NOT NULL DEFAULT 0,
+  `events_count` int(11) NOT NULL DEFAULT 0,
+  `clients_count` int(11) NOT NULL DEFAULT 0,
+  `photo_path` varchar(255) DEFAULT NULL,
+  `updated_at` datetime DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  PRIMARY KEY (`id`)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
+
+INSERT INTO `about` (`id`, `bio`, `years_experience`, `events_count`, `clients_count`, `photo_path`)
+VALUES (
+    1,
+    'Emir Sijerčić je fotograf iz Sarajeva. Fotografijom se bavi od srednje škole, a danas snima koncerte, sportske događaje, portrete i proslave širom Bosne i Hercegovine.\n\nNajviše voli trenutke koji se ne mogu ponoviti: skok pjevača na sceni, gol u zadnjoj minuti ili osmijeh na rođendanu.',
+    8,
+    350,
+    200,
+    'assets/img/portreti-2-l.jpg'
+  );
+
+--
+-- Table structure for table `login_attempts` (Milestone 4: failed logins, for blocking brute force)
+--
+
+CREATE TABLE `login_attempts` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `email` varchar(150) NOT NULL,
+  `ip_address` varchar(45) NOT NULL,
+  `attempted_at` datetime NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `email_time` (`email`, `attempted_at`)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
+
+--
+-- Table structure for table `password_resets` (Milestone 4: only the SHA-256 hash of the token is stored)
+--
+
+CREATE TABLE `password_resets` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `user_id` int(11) NOT NULL,
+  `token_hash` char(64) NOT NULL,
+  `expires_at` datetime NOT NULL,
+  `used_at` datetime DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `token_hash` (`token_hash`),
+  KEY `user_id` (`user_id`),
+  CONSTRAINT `password_resets_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
+
+--
+-- Table structure for table `photo_comments` (Milestone 4: comments under gallery photos)
+--
+
+CREATE TABLE `photo_comments` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `photo_id` int(11) NOT NULL,
+  `user_id` int(11) NOT NULL,
+  `comment` varchar(500) NOT NULL,
+  `created_at` datetime DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  KEY `photo_id` (`photo_id`),
+  KEY `user_id` (`user_id`),
+  CONSTRAINT `photo_comments_ibfk_1` FOREIGN KEY (`photo_id`) REFERENCES `photos` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `photo_comments_ibfk_2` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
+
+INSERT INTO `photo_comments` (`id`, `photo_id`, `user_id`, `comment`, `created_at`)
+VALUES (1, 6, 3, 'Atmosfera sa ovog koncerta je savršeno uhvaćena!', '2026-11-02 18:10:00'),
+  (2, 6, 4, 'Bio sam tamo, svjetla su izgledala baš ovako.', '2026-11-03 09:45:00'),
+  (3, 13, 3, 'Prelijep portret, svjetlo je fantastično.', '2026-11-05 12:30:00');
+
+--
+-- Database-level rules for reviews (Milestone 4): one review per user, rating 1 to 5
+--
+
+ALTER TABLE `reviews`
+  ADD UNIQUE KEY `one_review_per_user` (`user_id`),
+  ADD CONSTRAINT `rating_1_to_5` CHECK (`rating` BETWEEN 1 AND 5);
+
 COMMIT;
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */
 ;

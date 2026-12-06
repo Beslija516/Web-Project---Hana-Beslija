@@ -8,38 +8,33 @@
 <section class="container pb-5">
   <div class="row g-4 g-lg-5 align-items-start">
     <div class="col-md-5">
-      <div class="about-photo">
-        <div>
+      <div class="about-photo p-0 overflow-hidden" id="about-photo">
+        <div class="p-4">
           <div class="avatar mx-auto mb-3">ES</div>
-          <span class="mono">[Emirova fotografija]</span>
         </div>
       </div>
     </div>
 
     <div class="col-md-7">
-      <div class="d-flex align-items-center gap-3 mb-3">
-        <h2 class="fs-2 mb-0">Biografija</h2>
-        <span class="badge badge-sample rounded-pill">Primjer sadržaja</span>
-      </div>
-      <p class="text-soft">[Ovdje Emir piše o sebi: kako je počeo da fotografiše, šta ga privlači i kako radi.]</p>
-      <p class="text-soft">[Drugi paragraf: iskustvo, oprema, vrste događaja koje najviše voli da snima.]</p>
+      <h2 class="fs-2 mb-3">Biografija</h2>
+      <div id="about-bio"><p class="text-dim">Učitavanje...</p></div>
 
       <div class="row g-3 mt-3">
         <div class="col-4">
           <div class="card-panel p-3 text-center h-100">
-            <div class="step-num fs-1">—</div>
+            <div class="step-num fs-1" id="about-years">—</div>
             <span class="mono text-dim">godina iskustva</span>
           </div>
         </div>
         <div class="col-4">
           <div class="card-panel p-3 text-center h-100">
-            <div class="step-num fs-1">—</div>
+            <div class="step-num fs-1" id="about-events">—</div>
             <span class="mono text-dim">događaja</span>
           </div>
         </div>
         <div class="col-4">
           <div class="card-panel p-3 text-center h-100">
-            <div class="step-num fs-1">—</div>
+            <div class="step-num fs-1" id="about-clients">—</div>
             <span class="mono text-dim">klijenata</span>
           </div>
         </div>
@@ -51,37 +46,8 @@
 <section class="section">
   <div class="container">
     <span class="kicker">Šta snima</span>
-    <h2 class="display-title fs-1 mt-2 mb-4">Četiri oblasti</h2>
-    <div class="row g-3">
-      <div class="col-sm-6 col-lg-3">
-        <a class="card-panel p-4 h-100 d-block text-decoration-none" href="#galleries/koncerti">
-          <i class="bi bi-music-note-beamed fs-2" style="color: #a78bfa"></i>
-          <h3 class="fs-4 mt-3 text-white">Koncerti</h3>
-          <p class="text-soft mb-0">Svjetla, dim i energija scene.</p>
-        </a>
-      </div>
-      <div class="col-sm-6 col-lg-3">
-        <a class="card-panel p-4 h-100 d-block text-decoration-none" href="#galleries/sport">
-          <i class="bi bi-trophy fs-2" style="color: #7ddb5a"></i>
-          <h3 class="fs-4 mt-3 text-white">Sport</h3>
-          <p class="text-soft mb-0">Trenutak odluke na terenu.</p>
-        </a>
-      </div>
-      <div class="col-sm-6 col-lg-3">
-        <a class="card-panel p-4 h-100 d-block text-decoration-none" href="#galleries/portreti">
-          <i class="bi bi-person-bounding-box fs-2" style="color: #ffb454"></i>
-          <h3 class="fs-4 mt-3 text-white">Portreti</h3>
-          <p class="text-soft mb-0">Ljudi u svom svjetlu, na otvorenom.</p>
-        </a>
-      </div>
-      <div class="col-sm-6 col-lg-3">
-        <a class="card-panel p-4 h-100 d-block text-decoration-none" href="#galleries/dogadjaji">
-          <i class="bi bi-calendar-event fs-2" style="color: #44d3d0"></i>
-          <h3 class="fs-4 mt-3 text-white">Događaji</h3>
-          <p class="text-soft mb-0">Konferencije, predstavljanja i proslave.</p>
-        </a>
-      </div>
-    </div>
+    <h2 class="display-title fs-1 mt-2 mb-4">Oblasti</h2>
+    <div class="row g-3" id="about-themes"></div>
   </div>
 </section>
 

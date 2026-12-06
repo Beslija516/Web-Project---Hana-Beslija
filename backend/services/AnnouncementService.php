@@ -21,10 +21,16 @@ class AnnouncementService extends BaseService
 
     public function getActive(): array
     {
-        return array_values(array_filter(
-            $this->announcementDao->getAllWithAuthor(),
-            fn(array $a): bool => (int) $a['is_active'] === 1
-        ));
+        return $this->announcementDao->getActiveWithAuthor();
+    }
+
+    public function getById(int $id): array
+    {
+        $announcement = $id > 0 ? $this->announcementDao->getByIdWithAuthor($id) : null;
+        if ($announcement === null) {
+            throw new NotFoundException($this->notFoundMessage);
+        }
+        return $announcement;
     }
 
     public function create(array $data, array $currentUser): array
@@ -44,23 +50,12 @@ class AnnouncementService extends BaseService
 
     private function validate(array $data): array
     {
-        $title = trim($data['title'] ?? '');
-        if ($title === '') {
-            throw new ValidationException('Naslov je obavezan');
-        }
-        if (mb_strlen($title) > 150) {
-            throw new ValidationException('Naslov je predug (max 150 znakova)');
-        }
-
-        $content = trim($data['content'] ?? '');
-        if ($content === '') {
-            throw new ValidationException('Tekst najave je obavezan');
-        }
-
+        Validator::required($data, ['title' => 'Naslov', 'content' => 'Tekst najave']);
+        $active = $data['is_active'] ?? false;
         return [
-            'title'     => $title,
-            'content'   => $content,
-            'is_active' => !empty($data['is_active']) ? 1 : 0,
+            'title'     => Validator::text($data['title'], 'Naslov', 2, 150),
+            'content'   => Validator::text($data['content'], 'Tekst najave', 2, 2000),
+            'is_active' => ($active === true || $active === 1 || $active === '1' || $active === 'true' || $active === 'on') ? 1 : 0,
         ];
     }
 }

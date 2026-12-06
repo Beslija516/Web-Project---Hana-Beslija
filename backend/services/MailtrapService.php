@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../config/config.php';
 require_once __DIR__ . '/../utils/exceptions.php';
 require_once __DIR__ . '/../utils/Logger.php';
 
@@ -6,7 +7,7 @@ class MailtrapService
 {
     private const UNAVAILABLE = 'Email trenutno nije moguće poslati. Pokušajte ponovo kasnije.';
 
-    public function send(string $toEmail, string $toName, string $subject, string $text): array
+    public function send(string $toEmail, string $toName, string $subject, string $text, string $category = 'Booking'): array
     {
         if (Config::MAILTRAP_API_KEY() === '' || Config::MAILTRAP_INBOX_ID() === '') {
             Logger::error('EXTERNAL Mailtrap FAILED API key or inbox id missing in config.php');
@@ -18,7 +19,7 @@ class MailtrapService
             'to'       => [['email' => $toEmail, 'name' => $toName]],
             'subject'  => $subject,
             'text'     => $text,
-            'category' => 'Booking',
+            'category' => $category,
         ]);
 
         $curl = curl_init(Config::MAILTRAP_URL() . Config::MAILTRAP_INBOX_ID());

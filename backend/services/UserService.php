@@ -1,12 +1,12 @@
 <?php
 require_once __DIR__ . '/BaseService.php';
 require_once __DIR__ . '/../dao/UserDao.php';
+require_once __DIR__ . '/../utils/ImageUpload.php';
 
 class UserService extends BaseService
 {
     private const STATUSES = ['active', 'banned'];
     private const CHANGEABLE_ROLES = [Roles::CLIENT, Roles::PHOTOGRAPHER];
-    private const PASSWORD_MIN = 8;
 
     protected string $notFoundMessage = 'Korisnik nije pronađen';
 
@@ -23,8 +23,8 @@ class UserService extends BaseService
         if ($currentUser['role'] === Roles::PHOTOGRAPHER) {
             $role = Roles::CLIENT;
         }
-        if ($role !== null && !in_array($role, Roles::all(), true)) {
-            throw new ValidationException('Uloga mora biti client, photographer ili admin');
+        if ($role !== null) {
+            Validator::oneOf($role, 'Uloga', Roles::all());
         }
         $users = $role !== null ? $this->userDao->getByRole($role) : $this->dao->getAll();
         return array_map(fn(array $u): array => $this->hidePassword($u), $users);
@@ -45,10 +45,19 @@ class UserService extends BaseService
     public function create(array $data): array
     {
         $clean = $this->validate($data, null);
-        $this->validatePassword($data['password'] ?? '');
-
-        $clean['password_hash'] = password_hash($data['password'], PASSWORD_DEFAULT);
+        $clean['password_hash'] = password_hash(Validator::password($data['password'] ?? null), PASSWORD_DEFAULT);
         $clean['role'] = Roles::CLIENT;
+        $clean['status'] = 'active';
+
+        $created = $this->dao->insert($clean);
+        return $this->getById($created['id']);
+    }
+
+    public function createByAdmin(array $data): array
+    {
+        $clean = $this->validate($data, null);
+        $clean['password_hash'] = password_hash(Validator::password($data['password'] ?? null), PASSWORD_DEFAULT);
+        $clean['role'] = Validator::oneOf($data['role'] ?? Roles::CLIENT, 'Uloga', self::CHANGEABLE_ROLES);
         $clean['status'] = 'active';
 
         $created = $this->dao->insert($clean);
@@ -65,26 +74,36 @@ class UserService extends BaseService
 
     public function changePassword(int $id, array $data): void
     {
-        $user = $this->userDao->getById($id);
-        if ($user === null) {
-            throw new NotFoundException($this->notFoundMessage);
-        }
+        $user = parent::getById($id);
         if (!password_verify((string) ($data['current_password'] ?? ''), $user['password_hash'])) {
             throw new ValidationException('Trenutna lozinka nije tačna');
         }
-        $this->validatePassword($data['password'] ?? '');
-        if (($data['password_repeat'] ?? null) !== $data['password']) {
-            throw new ValidationException('Lozinke se ne poklapaju');
-        }
-        $this->dao->update($id, ['password_hash' => password_hash($data['password'], PASSWORD_DEFAULT)]);
+        $this->setPassword($id, $data);
     }
 
-    public function changeStatus(int $id, string $status, array $currentUser): array
+    public function setPassword(int $id, array $data): void
+    {
+        $password = Validator::password($data['password'] ?? null);
+        if (($data['password_repeat'] ?? null) !== $password) {
+            throw new ValidationException('Lozinke se ne poklapaju');
+        }
+        $this->dao->update($id, ['password_hash' => password_hash($password, PASSWORD_DEFAULT)]);
+    }
+
+    public function uploadAvatar(int $id, mixed $file, array $currentUser): array
     {
         $user = $this->getById($id);
-        if (!in_array($status, self::STATUSES, true)) {
-            throw new ValidationException('Status mora biti active ili banned');
-        }
+        $this->checkSelfOrAdmin($id, $currentUser);
+        $path = ImageUpload::store($file);
+        $this->dao->update($id, ['avatar_path' => $path]);
+        ImageUpload::remove($user['avatar_path']);
+        return $this->getById($id);
+    }
+
+    public function changeStatus(int $id, mixed $status, array $currentUser): array
+    {
+        $user = $this->getById($id);
+        $status = Validator::oneOf($status, 'Status', self::STATUSES);
         if ($user['role'] === Roles::ADMIN) {
             throw new ValidationException('Admin se ne može blokirati');
         }
@@ -95,12 +114,10 @@ class UserService extends BaseService
         return $this->getById($id);
     }
 
-    public function changeRole(int $id, string $role): array
+    public function changeRole(int $id, mixed $role): array
     {
         $user = $this->getById($id);
-        if (!in_array($role, self::CHANGEABLE_ROLES, true)) {
-            throw new ValidationException('Uloga može biti samo client ili photographer');
-        }
+        $role = Validator::oneOf($role, 'Uloga', self::CHANGEABLE_ROLES);
         if ($user['role'] === Roles::ADMIN) {
             throw new ValidationException('Ulogu admina nije moguće promijeniti');
         }
@@ -116,6 +133,7 @@ class UserService extends BaseService
             throw new ValidationException('Admin se ne može obrisati');
         }
         $this->dao->delete($id);
+        ImageUpload::remove($user['avatar_path']);
     }
 
     private function checkSelfOrAdmin(int $id, array $currentUser): void
@@ -141,41 +159,21 @@ class UserService extends BaseService
         return $user;
     }
 
-    private function validatePassword(mixed $password): void
-    {
-        if (!is_string($password) || mb_strlen($password) < self::PASSWORD_MIN) {
-            throw new ValidationException('Lozinka mora imati najmanje ' . self::PASSWORD_MIN . ' znakova');
-        }
-    }
-
     private function validate(array $data, ?int $id): array
     {
-        $name = trim($data['name'] ?? '');
-        if ($name === '') {
-            throw new ValidationException('Ime i prezime je obavezno');
-        }
-        if (mb_strlen($name) > 100) {
-            throw new ValidationException('Ime je predugo (max 100 znakova)');
-        }
+        Validator::required($data, ['name' => 'Ime i prezime', 'email' => 'Email']);
+        $name = Validator::text($data['name'], 'Ime i prezime', 2, 100);
+        $email = Validator::email($data['email']);
 
-        $email = strtolower(trim($data['email'] ?? ''));
-        if (filter_var($email, FILTER_VALIDATE_EMAIL) === false || mb_strlen($email) > 150) {
-            throw new ValidationException('Email nije ispravan');
-        }
         $existing = $this->userDao->getByEmail($email);
         if ($existing !== null && (int) $existing['id'] !== $id) {
             throw new ValidationException('Račun s ovim emailom već postoji');
         }
 
-        $phone = trim($data['phone'] ?? '');
-        if ($phone !== '' && !preg_match('/^[0-9 +\/-]{6,30}$/', $phone)) {
-            throw new ValidationException('Broj telefona nije ispravan');
-        }
-
         return [
             'name'  => $name,
             'email' => $email,
-            'phone' => $phone ?: null,
+            'phone' => Validator::phone($data['phone'] ?? null),
         ];
     }
 }

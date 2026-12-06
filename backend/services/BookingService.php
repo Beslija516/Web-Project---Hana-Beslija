@@ -25,16 +25,30 @@ class BookingService extends BaseService
         $this->mailtrapService = new MailtrapService();
     }
 
-    public function getAllFor(array $currentUser, ?string $status): array
+    public function getById(int $id): array
+    {
+        $booking = $id > 0 ? $this->bookingDao->getByIdWithDetails($id) : null;
+        if ($booking === null) {
+            throw new NotFoundException($this->notFoundMessage);
+        }
+        return $booking;
+    }
+
+    public function getAllFor(array $currentUser, mixed $status): array
     {
         if ($currentUser['role'] === Roles::CLIENT) {
             return $this->bookingDao->getByUserIdWithDetails((int) $currentUser['id']);
         }
-        if ($status !== null) {
-            $this->checkStatus($status);
-            return $this->bookingDao->getByStatusWithDetails($status);
+        if ($status !== null && $status !== '') {
+            return $this->bookingDao->getByStatusWithDetails(Validator::oneOf($status, 'Status', self::STATUSES));
         }
         return $this->bookingDao->getAllWithDetails();
+    }
+
+    public function getBusyDays(): array
+    {
+        $days = array_map(fn(array $b): string => substr($b['event_datetime'], 0, 10), $this->bookingDao->getAcceptedFrom(date('Y-m-d')));
+        return array_values(array_unique($days));
     }
 
     public function getByIdFor(int $id, array $currentUser): array
@@ -48,21 +62,16 @@ class BookingService extends BaseService
 
     public function create(array $data, array $currentUser): array
     {
-        $userId = (int) $currentUser['id'];
-        $user = $this->userDao->getById($userId);
-        if ($user === null || $user['status'] === 'banned') {
-            throw new ForbiddenException('Blokirani korisnik ne može slati zahtjeve');
-        }
-
         $clean = $this->validate($data);
         $this->checkDayIsFree($clean['event_datetime'], null);
 
-        $clean['user_id'] = $userId;
+        $clean['user_id'] = (int) $currentUser['id'];
         $clean['status'] = 'pending';
 
         $created = $this->dao->insert($clean);
         $booking = $this->getById($created['id']);
         $booking['email_sent'] = $this->trySendEmail((int) $booking['id']);
+        $this->notifyPhotographers($booking);
         return $booking;
     }
 
@@ -89,10 +98,10 @@ class BookingService extends BaseService
         $this->dao->delete($id);
     }
 
-    public function changeStatus(int $id, string $status): array
+    public function changeStatus(int $id, mixed $status): array
     {
         $booking = $this->getById($id);
-        $this->checkStatus($status);
+        $status = Validator::oneOf($status, 'Status', self::STATUSES);
         if ($status === 'accepted') {
             $this->checkDayIsFree($booking['event_datetime'], $id);
         }
@@ -128,7 +137,7 @@ class BookingService extends BaseService
         };
         $text = "Zdravo {$user['name']},\n\n$message\n\nEmir Sijerčić Photography";
 
-        $result = $this->mailtrapService->send($user['email'], $user['name'], $subject, $text);
+        $result = $this->mailtrapService->send($user['email'], $user['name'], $subject, $text, 'Booking');
         $result['booking_status'] = $booking['status'];
         return $result;
     }
@@ -143,20 +152,31 @@ class BookingService extends BaseService
         }
     }
 
-    private function checkDayIsFree(string $datetime, ?int $bookingId): void
+    private function notifyPhotographers(array $booking): void
     {
-        $day = substr($datetime, 0, 10);
-        foreach ($this->bookingDao->getByStatus('accepted') as $accepted) {
-            if ((int) $accepted['id'] !== $bookingId && substr($accepted['event_datetime'], 0, 10) === $day) {
-                throw new ValidationException('Emir je već zauzet tog dana');
+        $date = new DateTime($booking['event_datetime']);
+        $text = "Novi zahtjev za termin:\n\nKlijent: {$booking['client_name']} ({$booking['client_email']}, " . ($booking['client_phone'] ?? '-') . ")\n"
+            . 'Datum: ' . $date->format('d.m.Y. H:i') . "\nLokacija: {$booking['location']}\nPaket: " . ($booking['service_name'] ?? 'nije izabran')
+            . "\n\nZahtjev možete prihvatiti ili odbiti u kontrolnoj ploči.";
+        foreach ($this->userDao->getByRole(Roles::PHOTOGRAPHER) as $photographer) {
+            if ($photographer['status'] !== 'active') {
+                continue;
+            }
+            try {
+                $this->mailtrapService->send($photographer['email'], $photographer['name'], 'Novi zahtjev za termin', $text, 'New booking');
+            } catch (ExternalServiceException $e) {
             }
         }
     }
 
-    private function checkStatus(string $status): void
+    private function checkDayIsFree(string $datetime, ?int $bookingId): void
     {
-        if (!in_array($status, self::STATUSES, true)) {
-            throw new ValidationException('Status mora biti pending, accepted ili rejected');
+        $day = substr($datetime, 0, 10);
+        $nextDay = date('Y-m-d', strtotime($day . ' +1 day'));
+        foreach ($this->bookingDao->getAcceptedOnDay($day . ' 00:00:00', $nextDay . ' 00:00:00') as $accepted) {
+            if ((int) $accepted['id'] !== $bookingId) {
+                throw new ValidationException('Emir je već zauzet tog dana');
+            }
         }
     }
 
@@ -166,49 +186,23 @@ class BookingService extends BaseService
         if ($pricingId === '' || $pricingId === null) {
             $pricingId = null;
         } else {
-            $pricingId = (int) $pricingId;
+            $pricingId = Validator::integer($pricingId, 'Paket', 1, PHP_INT_MAX);
             if ($this->pricingListDao->getById($pricingId) === null) {
                 throw new ValidationException('Paket ne postoji');
             }
         }
 
-        $location = trim($data['location'] ?? '');
-        if ($location === '') {
-            throw new ValidationException('Lokacija je obavezna');
-        }
-        if (mb_strlen($location) > 150) {
-            throw new ValidationException('Lokacija je preduga (max 150 znakova)');
-        }
-
-        $raw = trim($data['event_datetime'] ?? '');
-        $date = DateTime::createFromFormat('Y-m-d\TH:i', $raw) ?: DateTime::createFromFormat('Y-m-d H:i:s', $raw);
-        if ($date === false) {
-            throw new ValidationException('Datum i vrijeme nisu ispravni');
-        }
-        if ($date <= new DateTime()) {
-            throw new ValidationException('Datum mora biti u budućnosti');
-        }
+        Validator::required($data, ['location' => 'Lokacija', 'event_datetime' => 'Datum i vrijeme']);
 
         $budget = $data['budget'] ?? null;
-        if ($budget === '' || $budget === null) {
-            $budget = null;
-        } elseif (!is_numeric($budget) || $budget < 0 || $budget > 999999.99) {
-            throw new ValidationException('Budžet mora biti pozitivan broj');
-        } else {
-            $budget = round((float) $budget, 2);
-        }
-
-        $requirements = trim($data['requirements'] ?? '');
-        if (mb_strlen($requirements) > 2000) {
-            throw new ValidationException('Opis je predug (max 2000 znakova)');
-        }
+        $budget = ($budget === '' || $budget === null) ? null : Validator::money($budget, 'Budžet', 0, 999999.99);
 
         return [
             'pricing_id'     => $pricingId,
-            'location'       => $location,
-            'event_datetime' => $date->format('Y-m-d H:i:s'),
+            'location'       => Validator::text($data['location'], 'Lokacija', 2, 150),
+            'event_datetime' => Validator::futureDatetime($data['event_datetime'], 'Datum i vrijeme'),
             'budget'         => $budget,
-            'requirements'   => $requirements ?: null,
+            'requirements'   => Validator::optionalText($data['requirements'] ?? null, 'Opis', 2000),
         ];
     }
 }

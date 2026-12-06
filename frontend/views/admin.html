@@ -3,11 +3,10 @@
 <section class="container page-head pb-3 panel">
   <div class="d-flex flex-wrap justify-content-between align-items-end gap-2">
     <h1 class="display-title fs-1 mb-0">Admin Panel</h1>
-    <span class="mono text-dim">Korisnika: <span id="stat-users">—</span> · Recenzija: <span id="stat-reviews">—</span></span>
+    <span class="mono text-dim">Korisnika: <span id="stat-users">—</span> · Recenzija na čekanju: <span id="stat-reviews">—</span></span>
   </div>
 </section>
 
-<!-- tabovi: bootstrap ih sam prebacuje (data-bs-toggle), nije potreban nas javascript -->
 <section class="container pb-5 panel">
   <ul class="nav nav-pills panel-tabs gap-2 mb-3" role="tablist">
     <li class="nav-item" role="presentation"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#ad-users" type="button" role="tab">Korisnici</button></li>
@@ -17,13 +16,39 @@
 
   <div class="tab-content">
 
-    <!-- KORISNICI (entity: Users). korisnici se sami registruju. u svakom redu: uloga (klijent/fotograf), ban, reset lozinke, brisanje -->
+    <!-- KORISNICI (entity: Users). admin dodaje korisnike ili se oni sami registruju. u svakom redu: uloga (klijent/fotograf), ban, brisanje -->
     <!-- admin se postavlja samo u bazi, nikad kroz aplikaciju -->
     <div class="tab-pane fade show active" id="ad-users" role="tabpanel">
+      <form class="card-panel p-3 mb-3" id="admin-user-form" novalidate>
+        <div class="row g-2 align-items-end">
+          <div class="col-md-3">
+            <label class="form-label" for="au-name">Ime i prezime *</label>
+            <input class="form-control" id="au-name" name="name" type="text" required minlength="2" maxlength="100">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label" for="au-email">Email *</label>
+            <input class="form-control" id="au-email" name="email" type="email" required maxlength="150">
+          </div>
+          <div class="col-md-2">
+            <label class="form-label" for="au-pass">Lozinka *</label>
+            <input class="form-control" id="au-pass" name="password" type="password" required minlength="8" maxlength="72" autocomplete="new-password">
+          </div>
+          <div class="col-md-2">
+            <label class="form-label" for="au-role">Uloga</label>
+            <select class="form-select" id="au-role" name="role">
+              <option value="client">Klijent</option>
+              <option value="photographer">Fotograf</option>
+            </select>
+          </div>
+          <div class="col-md-2">
+            <button class="btn btn-accent rounded-pill w-100" type="submit">Dodaj korisnika</button>
+          </div>
+        </div>
+      </form>
       <div class="card-panel p-2 table-wrap">
         <table class="table align-middle mb-0">
           <thead><tr><th>Ime</th><th>Email</th><th>Uloga</th><th>Registrovan</th><th>Status</th><th></th></tr></thead>
-          <tbody></tbody>
+          <tbody id="admin-users"></tbody>
         </table>
       </div>
     </div>
@@ -33,7 +58,7 @@
       <div class="card-panel p-2 table-wrap">
         <table class="table align-middle mb-0">
           <thead><tr><th>Korisnik</th><th>Ocjena</th><th>Komentar</th><th>Status</th><th>Datum</th><th></th></tr></thead>
-          <tbody></tbody>
+          <tbody id="admin-reviews"></tbody>
         </table>
       </div>
     </div>
@@ -48,11 +73,12 @@
             <option value="error">error.log</option>
           </select>
         </div>
+        <button class="btn btn-ghost rounded-pill" type="button" id="log-refresh"><i class="bi bi-arrow-clockwise me-1"></i>Osvježi</button>
       </div>
       <div class="card-panel p-2 table-wrap">
         <table class="table align-middle mb-0 log-table">
           <thead><tr><th>Vrijeme</th><th>Nivo</th><th>Metoda</th><th>Ruta</th><th>Status</th><th>Korisnik</th><th>Poruka</th></tr></thead>
-          <tbody></tbody>
+          <tbody id="admin-logs"></tbody>
         </table>
       </div>
     </div>

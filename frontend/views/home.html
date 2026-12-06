@@ -1,13 +1,5 @@
-<!-- views/home.html : home page. This file is only a piece of HTML, router.js puts it inside <main id="app"> -->
-
-<!-- hero: background slike se mijenjaju (see Pages.home in js/pages.js) -->
 <section class="hero" aria-label="Uvod">
-  <div class="hero-media" aria-hidden="true">
-    <img class="hero-slide active" data-theme="koncerti" src="assets/img/koncerti-6-l.jpg" alt="" style="object-position: 60% 40%">
-    <img class="hero-slide" data-theme="sport" src="assets/img/sport-4-l.jpg" alt="" style="object-position: 72% 50%">
-    <img class="hero-slide" data-theme="portreti" src="assets/img/portreti-6-l.jpg" alt="" style="object-position: 62% 36%">
-    <img class="hero-slide" data-theme="dogadjaji" src="assets/img/dogadjaji-4-l.jpg" alt="" style="object-position: 60% 40%">
-  </div>
+  <div class="hero-media" id="hero-media" aria-hidden="true"></div>
   <div class="hero-scrim"></div>
 
   <div class="container hero-inner">
@@ -22,12 +14,7 @@
 
   <div class="hero-dock">
     <div class="container">
-      <div class="row g-2 g-md-3">
-        <div class="col-6 col-md-3"><button type="button" data-slide="0" class="mono active">01 Koncerti</button></div>
-        <div class="col-6 col-md-3"><button type="button" data-slide="1" class="mono">02 Sport</button></div>
-        <div class="col-6 col-md-3"><button type="button" data-slide="2" class="mono">03 Portreti</button></div>
-        <div class="col-6 col-md-3"><button type="button" data-slide="3" class="mono">04 Događaji</button></div>
-      </div>
+      <div class="row g-2 g-md-3" id="hero-dock"></div>
     </div>
   </div>
 </section>
@@ -40,31 +27,8 @@
         <span class="kicker">Najave</span>
         <h2 class="display-title fs-1 mt-2 mb-0">Šta je novo</h2>
       </div>
-      <span class="badge badge-sample rounded-pill">Primjer sadržaja</span>
     </div>
-    <div class="row g-3">
-      <div class="col-md-4">
-        <article class="card-panel p-4 h-100">
-          <span class="mono text-dim">Novembar 2026</span>
-          <h3 class="fs-4 mt-2">Slobodni termini</h3>
-          <p class="text-soft mb-0">[Emir ovdje objavljuje obavijesti, na primjer o slobodnim terminima.]</p>
-        </article>
-      </div>
-      <div class="col-md-4">
-        <article class="card-panel p-4 h-100">
-          <span class="mono text-dim">Novo u galeriji</span>
-          <h3 class="fs-4 mt-2">Nove fotografije</h3>
-          <p class="text-soft mb-0">[Obavijest o novim fotografijama u galerijama Sport i Koncerti.]</p>
-        </article>
-      </div>
-      <div class="col-md-4">
-        <article class="card-panel p-4 h-100">
-          <span class="mono text-dim">Obavijest</span>
-          <h3 class="fs-4 mt-2">Neradni dani</h3>
-          <p class="text-soft mb-0">[Obavijest o praznicima ili danima kada Emir ne radi.]</p>
-        </article>
-      </div>
-    </div>
+    <div class="row g-3" id="home-news"></div>
   </div>
 </section>
 
@@ -74,40 +38,11 @@
     <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
       <div>
         <span class="kicker">Galerije</span>
-        <h2 class="display-title fs-1 mt-2 mb-0">Četiri svijeta svjetla</h2>
+        <h2 class="display-title fs-1 mt-2 mb-0">Svjetovi svjetla</h2>
       </div>
       <a class="btn btn-ghost rounded-pill" href="#galleries">Sve fotografije <i class="bi bi-arrow-right ms-1"></i></a>
     </div>
-    <div class="row g-3">
-      <div class="col-6 col-lg-3">
-        <a class="theme-card t-koncerti" href="#galleries/koncerti">
-          <span class="bar"></span>
-          <img src="assets/img/koncerti-1-s.jpg" alt="Pjevač u skoku na sceni" loading="lazy">
-          <span class="label"><strong>Koncerti</strong><span class="mono">06</span></span>
-        </a>
-      </div>
-      <div class="col-6 col-lg-3">
-        <a class="theme-card t-sport" href="#galleries/sport">
-          <span class="bar"></span>
-          <img src="assets/img/sport-1-s.jpg" alt="Golmanka izbija loptu" loading="lazy">
-          <span class="label"><strong>Sport</strong><span class="mono">04</span></span>
-        </a>
-      </div>
-      <div class="col-6 col-lg-3">
-        <a class="theme-card t-portreti" href="#galleries/portreti">
-          <span class="bar"></span>
-          <img src="assets/img/portreti-1-s.jpg" alt="Mladić u dresu na zidu" loading="lazy">
-          <span class="label"><strong>Portreti</strong><span class="mono">06</span></span>
-        </a>
-      </div>
-      <div class="col-6 col-lg-3">
-        <a class="theme-card t-dogadjaji" href="#galleries/dogadjaji">
-          <span class="bar"></span>
-          <img src="assets/img/dogadjaji-1-s.jpg" alt="Govornik na sceni" loading="lazy">
-          <span class="label"><strong>Događaji</strong><span class="mono">04</span></span>
-        </a>
-      </div>
-    </div>
+    <div class="row g-3" id="home-themes"></div>
   </div>
 </section>
 
@@ -144,11 +79,11 @@
     <div class="card-panel p-4 p-md-5 d-flex flex-wrap justify-content-between align-items-center gap-4">
       <div>
         <span class="kicker">Recenzije</span>
-        <h2 class="display-title fs-2 mt-2 mb-2">Još nema recenzija.</h2>
-        <p class="text-soft mb-0">Klijenti ocjenjuju Emirov rad iz svog profila.</p>
+        <h2 class="display-title fs-2 mt-2 mb-2" id="home-rev-title">Recenzije klijenata</h2>
+        <p class="text-soft mb-0" id="home-rev-text">Klijenti ocjenjuju Emirov rad iz svog profila.</p>
       </div>
       <div class="d-flex flex-column align-items-start gap-2">
-        <span class="stars fs-4" aria-hidden="true"><i class="bi bi-star"></i><i class="bi bi-star"></i><i class="bi bi-star"></i><i class="bi bi-star"></i><i class="bi bi-star"></i></span>
+        <span class="stars fs-4" id="home-rev-stars" aria-hidden="true"></span>
         <a class="btn btn-ghost rounded-pill" href="#reviews">Pogledaj recenzije</a>
       </div>
     </div>

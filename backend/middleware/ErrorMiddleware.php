@@ -9,7 +9,7 @@ class ErrorMiddleware
         if ($e instanceof HttpException) {
             $status = $e->getStatus();
             $message = $e->getMessage();
-            if (in_array($status, [401, 403], true)) {
+            if (in_array($status, [401, 403, 429, 503], true)) {
                 $this->log($status, $message);
             }
         } else {
@@ -23,7 +23,7 @@ class ErrorMiddleware
 
     public function notFound(): void
     {
-        Flight::json(['error' => 'Ruta ne postoji'], 404);
+        Flight::jsonHalt(['error' => 'Ruta ne postoji'], 404);
     }
 
     private function log(int $status, string $message): void

@@ -1,0 +1,239 @@
+const Utils = {
+  escape: function (value) {
+    return String(value === null || value === undefined ? '' : value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  },
+
+  imagePath: function (path) {
+    return /^assets\/[A-Za-z0-9_\/.-]+\.(jpe?g|png|webp)$/.test(path || '') && path.indexOf('..') === -1 ? path : 'assets/img/portreti-1-s.jpg';
+  },
+
+  thumbPath: function (path) {
+    return Utils.imagePath(path).replace(/-l\.jpg$/, '-s.jpg');
+  },
+
+  toast: function (message) {
+    const box = document.getElementById('toasts');
+    const el = document.createElement('div');
+    el.className = 'toast align-items-center border-0';
+    el.setAttribute('role', 'status');
+    el.innerHTML = '<div class="d-flex"><div class="toast-body"></div>' +
+      '<button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="Zatvori"></button></div>';
+    el.querySelector('.toast-body').textContent = message;
+    box.appendChild(el);
+    el.addEventListener('hidden.bs.toast', function () { el.remove(); });
+    new bootstrap.Toast(el, { delay: 4000 }).show();
+  },
+
+  confirm: function (message, onYes) {
+    const modalEl = document.getElementById('confirm-modal');
+    const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+    document.getElementById('confirm-text').textContent = message;
+    const oldButton = document.getElementById('confirm-yes');
+    const button = oldButton.cloneNode(true);
+    oldButton.replaceWith(button);
+    button.addEventListener('click', function () {
+      modal.hide();
+      onYes();
+    });
+    modal.show();
+  },
+
+  formData: function (form) {
+    const data = {};
+    new FormData(form).forEach(function (value, key) {
+      if (!(value instanceof File)) data[key] = value;
+    });
+    form.querySelectorAll('input[type=checkbox][name]').forEach(function (box) {
+      data[box.name] = box.checked ? 1 : 0;
+    });
+    return data;
+  },
+
+  fillForm: function (form, data) {
+    Object.keys(data).forEach(function (key) {
+      const field = form.querySelector('[name="' + key + '"]');
+      if (!field) return;
+      if (field.type === 'checkbox') field.checked = Number(data[key]) === 1;
+      else if (field.type !== 'file') field.value = data[key] === null || data[key] === undefined ? '' : data[key];
+    });
+  },
+
+  validate: function (form) {
+    form.classList.add('was-validated');
+    if (!form.checkValidity()) {
+      form.reportValidity();
+      return false;
+    }
+    return true;
+  },
+
+  busy: function (button, isBusy) {
+    if (!button) return;
+    button.disabled = isBusy;
+    if (isBusy) {
+      button.dataset.label = button.innerHTML;
+      button.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>';
+    } else if (button.dataset.label) {
+      button.innerHTML = button.dataset.label;
+    }
+  },
+
+  checkImage: function (input) {
+    const file = input.files[0];
+    if (!file) return true;
+    if (['image/jpeg', 'image/png', 'image/webp'].indexOf(file.type) === -1) {
+      Utils.toast('Fotografija mora biti JPG, PNG ili WEBP.');
+      return false;
+    }
+    if (file.size > 8 * 1024 * 1024) {
+      Utils.toast('Fotografija je prevelika (max 8 MB).');
+      return false;
+    }
+    return true;
+  },
+
+  linkPasswordFields: function (first, second) {
+    function check() {
+      second.setCustomValidity(first.value === second.value ? '' : 'Lozinke se ne poklapaju.');
+    }
+    first.addEventListener('input', check);
+    second.addEventListener('input', check);
+  },
+
+  strongPassword: function (input) {
+    input.addEventListener('input', function () {
+      const ok = /[A-Za-z]/.test(input.value) && /\d/.test(input.value) && input.value.length >= 8;
+      input.setCustomValidity(ok ? '' : 'Lozinka mora imati najmanje 8 znakova, barem jedno slovo i jedan broj.');
+    });
+  },
+
+  toDate: function (value) {
+    return new Date(String(value).replace(' ', 'T'));
+  },
+
+  pad: function (n) {
+    return String(n).padStart(2, '0');
+  },
+
+  formatDate: function (value) {
+    if (!value) return '—';
+    const d = Utils.toDate(String(value).length === 10 ? value + ' 00:00:00' : value);
+    return Utils.pad(d.getDate()) + '.' + Utils.pad(d.getMonth() + 1) + '.' + d.getFullYear() + '.';
+  },
+
+  formatDateTime: function (value) {
+    if (!value) return '—';
+    const d = Utils.toDate(value);
+    return Utils.formatDate(value) + ' u ' + Utils.pad(d.getHours()) + ':' + Utils.pad(d.getMinutes());
+  },
+
+  toInputDateTime: function (value) {
+    return value ? String(value).substring(0, 16).replace(' ', 'T') : '';
+  },
+
+  nowInputValue: function () {
+    const now = new Date(Date.now() - new Date().getTimezoneOffset() * 60000 + 60000);
+    return now.toISOString().substring(0, 16);
+  },
+
+  money: function (value) {
+    return value === null || value === undefined || value === '' ? '—' : Utils.number(value) + ' KM';
+  },
+
+  number: function (value) {
+    const n = Number(value);
+    return (Number.isInteger(n) ? String(n) : n.toFixed(2).replace('.', ',')).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  },
+
+  stars: function (rating) {
+    let html = '';
+    for (let i = 1; i <= 5; i++) {
+      if (rating >= i) html += '<i class="bi bi-star-fill"></i>';
+      else if (rating >= i - 0.5) html += '<i class="bi bi-star-half"></i>';
+      else html += '<i class="bi bi-star"></i>';
+    }
+    return html;
+  },
+
+  initials: function (name) {
+    return String(name || '?').split(' ').map(function (p) { return p.charAt(0); }).join('').substring(0, 2).toUpperCase();
+  },
+
+  avatar: function (name, path, size) {
+    const style = size ? ' style="width: ' + size + 'px; height: ' + size + 'px; font-size: ' + Math.round(size / 2.6) + 'px;"' : '';
+    if (path) {
+      return '<img class="avatar object-fit-cover"' + style + ' src="' + Utils.escape(Utils.imagePath(path)) + '" alt="">';
+    }
+    return '<div class="avatar"' + style + '>' + Utils.escape(Utils.initials(name)) + '</div>';
+  },
+
+  STATUS: {
+    pending: ['Na čekanju', 'status-wait'],
+    accepted: ['Prihvaćen', 'status-ok'],
+    rejected: ['Odbijen', 'status-bad'],
+    approved: ['Objavljena', 'status-ok'],
+    hidden: ['Sakrivena', 'status-bad'],
+    active: ['Aktivan', 'status-ok'],
+    banned: ['Blokiran', 'status-bad']
+  },
+
+  statusBadge: function (status) {
+    const s = Utils.STATUS[status] || [status, 'badge-soft'];
+    return '<span class="badge rounded-pill ' + s[1] + '">' + Utils.escape(s[0]) + '</span>';
+  },
+
+  ROLE_NAMES: { admin: 'Admin', photographer: 'Fotograf', client: 'Klijent' },
+
+  KNOWN_THEMES: ['koncerti', 'sport', 'portreti', 'dogadjaji', 'studio', 'emir', 'admin'],
+
+  applyTheme: function (slug, color) {
+    const known = Utils.KNOWN_THEMES.indexOf(slug) !== -1;
+    document.body.dataset.theme = known ? slug : 'studio';
+    if (!known && /^#[0-9a-fA-F]{6}$/.test(color || '')) {
+      document.body.style.setProperty('--accent', color);
+    } else {
+      document.body.style.removeProperty('--accent');
+    }
+  },
+
+  paragraphs: function (text) {
+    return String(text || '').split(/\n\s*\n/).filter(function (p) { return p.trim() !== ''; })
+      .map(function (p) { return '<p class="text-soft">' + Utils.escape(p.trim()) + '</p>'; }).join('');
+  },
+
+  pricingCards: function (items, pickButton) {
+    const e = Utils.escape;
+    return items.map(function (p) {
+      const features = (p.included_features || '').split(',').filter(function (f) { return f.trim() !== ''; });
+      return '<div class="col-sm-6 col-lg-3"><div class="card-panel plan">' +
+        '<span class="kicker">' + e(p.service_name) + '</span>' +
+        '<div class="price">' + e(Utils.number(p.price)) + '<small>KM</small></div>' +
+        (p.description ? '<p class="text-soft mb-0">' + e(p.description) + '</p>' : '') +
+        '<ul>' + features.map(function (f) { return '<li>' + e(f.trim()) + '</li>'; }).join('') + '</ul>' +
+        (pickButton
+          ? '<button type="button" class="btn btn-ghost rounded-pill mt-auto" data-pick="' + e(p.id) + '">Izaberi</button>'
+          : '<a class="btn btn-ghost rounded-pill mt-auto" href="#booking/' + e(p.id) + '">Naruči ovaj paket</a>') +
+        '</div></div>';
+    }).join('') || '<p class="text-dim">Cjenovnik još nije unesen.</p>';
+  },
+
+  fillCollage: function (root) {
+    const images = root.querySelectorAll('.auth-collage img');
+    if (images.length === 0) return;
+    RestClient.get('photos', function (photos) {
+      const shuffled = photos.slice().sort(function () { return Math.random() - 0.5; });
+      images.forEach(function (img, i) {
+        if (shuffled[i] && img.isConnected) img.src = Utils.thumbPath(shuffled[i].path);
+      });
+    });
+  },
+
+  empty: function (colspan, text) {
+    return '<tr><td colspan="' + colspan + '" class="text-dim text-center py-4">' + Utils.escape(text) + '</td></tr>';
+  }
+};

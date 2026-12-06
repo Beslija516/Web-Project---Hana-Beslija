@@ -25,11 +25,16 @@ class Config
 
     public static function JWT_SECRET()
     {
-        return self::get_env('JWT_SECRET', '');
+        return self::get_env('JWT_SECRET', 'paste-a-random-string-of-at-least-64-characters-here-and-never-commit-it');
     }
     public static function JWT_EXPIRATION()
     {
         return self::get_env('JWT_EXPIRATION', 60 * 60 * 24);
+    }
+
+    public static function APP_URL()
+    {
+        return self::get_env('APP_URL', 'http://localhost/Web-Project---Hana-Beslija/frontend/');
     }
 
     public static function MAILTRAP_URL()

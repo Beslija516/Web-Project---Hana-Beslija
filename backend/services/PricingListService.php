@@ -34,24 +34,12 @@ class PricingListService extends BaseService
 
     private function validate(array $data): array
     {
-        $name = trim($data['service_name'] ?? '');
-        if ($name === '') {
-            throw new ValidationException('Naziv usluge je obavezan');
-        }
-        if (mb_strlen($name) > 100) {
-            throw new ValidationException('Naziv usluge je predug (max 100 znakova)');
-        }
-
-        $price = $data['price'] ?? null;
-        if (!is_numeric($price) || $price <= 0 || $price > 999999.99) {
-            throw new ValidationException('Cijena mora biti broj veći od 0');
-        }
-
+        Validator::required($data, ['service_name' => 'Naziv usluge', 'price' => 'Cijena']);
         return [
-            'service_name'      => $name,
-            'price'             => round((float) $price, 2),
-            'description'       => trim($data['description'] ?? '') ?: null,
-            'included_features' => trim($data['included_features'] ?? '') ?: null,
+            'service_name'      => Validator::text($data['service_name'], 'Naziv usluge', 2, 100),
+            'price'             => Validator::money($data['price'], 'Cijena', 0.01, 999999.99),
+            'description'       => Validator::optionalText($data['description'] ?? null, 'Opis', 1000),
+            'included_features' => Validator::optionalText($data['included_features'] ?? null, 'Uključeno', 1000),
         ];
     }
 }
