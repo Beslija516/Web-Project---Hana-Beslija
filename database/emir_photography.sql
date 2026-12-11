@@ -717,8 +717,14 @@ CREATE TABLE `about` (
   `updated_at` datetime DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   PRIMARY KEY (`id`)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
-
-INSERT INTO `about` (`id`, `bio`, `years_experience`, `events_count`, `clients_count`, `photo_path`)
+INSERT INTO `about` (
+    `id`,
+    `bio`,
+    `years_experience`,
+    `events_count`,
+    `clients_count`,
+    `photo_path`
+  )
 VALUES (
     1,
     'Emir Sijerčić je fotograf iz Sarajeva. Fotografijom se bavi od srednje škole, a danas snima koncerte, sportske događaje, portrete i proslave širom Bosne i Hercegovine.\n\nNajviše voli trenutke koji se ne mogu ponoviti: skok pjevača na sceni, gol u zadnjoj minuti ili osmijeh na rođendanu.',
@@ -727,7 +733,6 @@ VALUES (
     200,
     'assets/img/portreti-2-l.jpg'
   );
-
 --
 -- Table structure for table `login_attempts` (Milestone 4: failed logins, for blocking brute force)
 --
@@ -740,7 +745,6 @@ CREATE TABLE `login_attempts` (
   PRIMARY KEY (`id`),
   KEY `email_time` (`email`, `attempted_at`)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
-
 --
 -- Table structure for table `password_resets` (Milestone 4: only the SHA-256 hash of the token is stored)
 --
@@ -756,37 +760,15 @@ CREATE TABLE `password_resets` (
   KEY `user_id` (`user_id`),
   CONSTRAINT `password_resets_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
-
---
--- Table structure for table `photo_comments` (Milestone 4: comments under gallery photos)
---
-
-CREATE TABLE `photo_comments` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `photo_id` int(11) NOT NULL,
-  `user_id` int(11) NOT NULL,
-  `comment` varchar(500) NOT NULL,
-  `created_at` datetime DEFAULT current_timestamp(),
-  PRIMARY KEY (`id`),
-  KEY `photo_id` (`photo_id`),
-  KEY `user_id` (`user_id`),
-  CONSTRAINT `photo_comments_ibfk_1` FOREIGN KEY (`photo_id`) REFERENCES `photos` (`id`) ON DELETE CASCADE,
-  CONSTRAINT `photo_comments_ibfk_2` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
-
-INSERT INTO `photo_comments` (`id`, `photo_id`, `user_id`, `comment`, `created_at`)
-VALUES (1, 6, 3, 'Atmosfera sa ovog koncerta je savršeno uhvaćena!', '2026-11-02 18:10:00'),
-  (2, 6, 4, 'Bio sam tamo, svjetla su izgledala baš ovako.', '2026-11-03 09:45:00'),
-  (3, 13, 3, 'Prelijep portret, svjetlo je fantastično.', '2026-11-05 12:30:00');
-
 --
 -- Database-level rules for reviews (Milestone 4): one review per user, rating 1 to 5
 --
 
 ALTER TABLE `reviews`
-  ADD UNIQUE KEY `one_review_per_user` (`user_id`),
-  ADD CONSTRAINT `rating_1_to_5` CHECK (`rating` BETWEEN 1 AND 5);
-
+ADD UNIQUE KEY `one_review_per_user` (`user_id`),
+  ADD CONSTRAINT `rating_1_to_5` CHECK (
+    `rating` BETWEEN 1 AND 5
+  );
 COMMIT;
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */
 ;
