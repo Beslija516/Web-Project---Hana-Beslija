@@ -197,7 +197,7 @@ backend/
   .htaccess     sends every request to index.php, blocks the internal folders
 frontend/  assets (img, uploads), css, js, views, index.html
 database/  emir_photography.sql
-docs/      ScreenShots/ERD-EmirPhotography.png, AI_LOG.md, postman/
+docs/      ScreenShots/ERD-EmirPhotography.png, AI_LOG.md
 AGENTS.md
 ```
 
@@ -216,7 +216,6 @@ The frontend calls the API on the same server (`.../backend/`), so both must be 
 
 ## Testing
 
-- **Postman:** import `docs/postman/EmirPhotography.postman_collection.json` and `EmirPhotography.postman_environment.json`, set `base_url` to your backend url, and run the collection (re-import the SQL file first). 111 requests: it logs in as every role and checks 200, 201, 400, 401, 403, 404 and 503 answers, IDOR and mass assignment cases. For the upload request choose a JPG in the `photo` field. 429: send a wrong password 6 times for the same email.
 - **500:** stop MySQL in XAMPP and open `GET /themes`. The answer is `{"error":"Greška na serveru. Pokušajte ponovo."}` with status 500, and `error.log` gets the `PDOException` with file and line.
 
 ## Links
