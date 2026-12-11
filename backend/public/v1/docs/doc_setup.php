@@ -191,16 +191,4 @@ use OpenApi\Attributes as OA;
     new OA\Property(property: 'password', type: 'string', format: 'password', example: 'tajna1234'),
     new OA\Property(property: 'role', type: 'string', enum: ['client', 'photographer'], example: 'photographer'),
 ])]
-#[OA\Schema(schema: 'PhotoCommentInput', required: ['comment'], properties: [
-    new OA\Property(property: 'comment', type: 'string', minLength: 2, maxLength: 500, example: 'Prelijepa fotografija!'),
-])]
-#[OA\Schema(schema: 'PhotoComment', allOf: [new OA\Schema(ref: '#/components/schemas/PhotoCommentInput')], properties: [
-    new OA\Property(property: 'id', type: 'integer', example: 1),
-    new OA\Property(property: 'photo_id', type: 'integer', example: 6),
-    new OA\Property(property: 'user_id', type: 'integer', example: 3, description: 'Uzima se iz JWT tokena'),
-    new OA\Property(property: 'user_name', type: 'string', example: 'Amra Hodžić'),
-    new OA\Property(property: 'user_avatar', type: 'string', nullable: true, example: null),
-    new OA\Property(property: 'photo_title', type: 'string', example: 'Koncert 6'),
-    new OA\Property(property: 'created_at', type: 'string', format: 'date-time', example: '2026-11-02 18:10:00'),
-])]
 class OpenApiSpec {}

@@ -12,9 +12,9 @@ Milestone 1 covered the static frontend, folder structure and the draft ERD. Mil
 
 ## What the site does
 
-- **Visitors:** browse galleries by theme and read photo comments, read about Emir, see the price list (Cjenovnik) and the availability calendar, read reviews.
-- **Clients:** register, log in, pick a free day in the calendar and send a booking request, edit or cancel it while it is pending, comment on gallery photos, follow its status in the profile, leave one rating with a comment, edit their profile and profile picture, change or reset the password, delete the account.
-- **Photographer (Emir):** gets an email for every new request, dashboard with all booking requests (accept, reject, resend the email), comment moderation, upload, edit and delete photos and pick up to 4 for the home page slideshow, manage themes, prices and announcements, edit the "O Emiru" page, ban or unban clients.
+- **Visitors:** browse galleries by theme, read about Emir, see the price list (Cjenovnik) and the availability calendar, read reviews.
+- **Clients:** register, log in, pick a free day in the calendar and send a booking request, edit or cancel it while it is pending, follow its status in the profile, leave one rating with a comment, edit their profile and profile picture, change or reset the password, delete the account.
+- **Photographer (Emir):** gets an email for every new request, dashboard with all booking requests (accept, reject, resend the email), upload, edit and delete photos and pick up to 4 for the home page slideshow, manage themes, prices and announcements, edit the "O Emiru" page, ban or unban clients.
 - **Admin:** everything the photographer can do, plus all users (add a client or photographer, change role, ban, delete), deleting any booking, review moderation (publish, hide, delete) and the info and error logs.
 
 ## Stack
@@ -32,16 +32,15 @@ PHP 8.2+ with FlightPHP (REST API) and PDO, MySQL, JWT (firebase/php-jwt) for au
 | Bookings        | A client's request for a session, linked to a user and a package |
 | Reviews         | Rating and comment from a user                                   |
 | Announcements   | Public notices posted by the photographer                        |
-| Photo_Comments  | Comments under gallery photos (M4)                               |
 | About           | The text, numbers and photo on the "O Emiru" page (one row)      |
 | Login_Attempts  | Failed logins, used to block password guessing (M4)              |
 | Password_Resets | Hashed one-time tokens for "Zaboravljena lozinka" (M4)           |
 
-Relationships: a theme has many photos; a photo has many comments; a user has many bookings, comments, announcements and password reset tokens, and at most one review; a pricing package can be chosen in many bookings.
+Relationships: a theme has many photos; a user has many bookings, announcements and password reset tokens, and at most one review; a pricing package can be chosen in many bookings.
 
 I kept bookings as their own entity instead of folding them into the calendar, because a request has a status (pending, accepted, rejected) and the calendar is just a view of the accepted ones. A booking is always sent by a logged-in user, so the client's name, email and phone come from the `users` table and are not repeated in `bookings`.
 
-The ERD is in `docs/ScreenShots/ERD-EmirPhotography.png` (Lucid document "Emir Photography ERD (Milestone 4)": https://lucid.app/lucidchart/124e67e8-da9d-496b-a6b2-e79eb83aff04/edit).
+The ERD is in `docs/ScreenShots/ERD-EmirPhotography.png` (Lucid document "Emir Photography ERD (Milestone 4)": https://lucid.app/lucidchart/37074127-c7c9-4332-99e6-52df130b5623/edit).
 
 ## Database
 
@@ -55,8 +54,6 @@ MySQL database `emir_photography`, schema and sample data in `database/emir_phot
 | `reviews.user_id`         | `users.id`        | the user's reviews are deleted too (CASCADE)  |
 | `announcements.author_id` | `users.id`        | the announcements are deleted too (CASCADE)   |
 | `password_resets.user_id` | `users.id`        | the tokens are deleted too (CASCADE)          |
-| `photo_comments.photo_id` | `photos.id`       | the comments are deleted too (CASCADE)        |
-| `photo_comments.user_id`  | `users.id`        | the comments are deleted too (CASCADE)        |
 
 Database-level rules: `users.email`, `themes.slug` and `reviews.user_id` are UNIQUE (one review per user), `reviews.rating` has a CHECK for 1 to 5.
 
@@ -91,36 +88,34 @@ request → middleware (security headers, request log, JWT auth, role check) →
 
 Business rules in the services:
 
-| Entity        | Rules                                                                                                                                                                                                                                      |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Entity        | Rules                                                                                                                                                                                                                                       |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Users         | valid and unique email, password 8–72 characters with at least one letter and one number, hashed with `password_hash`; new accounts are always `client`; the admin can't be banned, deleted or changed; the password hash is never returned |
-| Auth          | 5 failed logins for the same email in 15 minutes → 429; same message for unknown email and wrong password; reset links are random 64-character tokens, stored only as SHA-256 hashes, valid 60 minutes, one use                           |
-| Themes        | slug made from the name (č→c, đ→dj...), unique; color in `#RRGGBB`; a theme with photos can't be deleted                                                                                                                                  |
-| Photos        | the theme must exist; JPG, PNG or WEBP only, max 8 MB; at most 4 photos in the home page slideshow; the file is deleted together with the row                                                                                             |
-| Pricing_List  | name required, price greater than 0                                                                                                                                                                                                        |
-| Bookings      | date in the future; the package must exist; Emir can't be booked twice on the same day; only pending requests can be edited or cancelled by the client; the client gets an email on a new request and when it is accepted or rejected      |
-| Reviews       | rating 1 to 5, comment 10 to 500 characters; one review per client; new and edited reviews are `pending` until the admin publishes them                                                                                                   |
-| Announcements | title and text required, author taken from the token                                                                                                                                                                                       |
-| About         | numbers are whole numbers ≥ 0, bio up to 5000 characters                                                                                                                                                                                  |
-| Comments      | 2 to 500 characters, the photo must exist, the author edits their own comment, the author, the photographer or the admin can delete it                                                                                                    |
+| Auth          | 5 failed logins for the same email in 15 minutes → 429; same message for unknown email and wrong password; reset links are random 64-character tokens, stored only as SHA-256 hashes, valid 60 minutes, one use                             |
+| Themes        | slug made from the name (č→c, đ→dj...), unique; color in `#RRGGBB`; a theme with photos can't be deleted                                                                                                                                    |
+| Photos        | the theme must exist; JPG, PNG or WEBP only, max 8 MB; at most 4 photos in the home page slideshow; the file is deleted together with the row                                                                                               |
+| Pricing_List  | name required, price greater than 0                                                                                                                                                                                                         |
+| Bookings      | date in the future; the package must exist; Emir can't be booked twice on the same day; only pending requests can be edited or cancelled by the client; the client gets an email on a new request and when it is accepted or rejected       |
+| Reviews       | rating 1 to 5, comment 10 to 500 characters; one review per client; new and edited reviews are `pending` until the admin publishes them                                                                                                     |
+| Announcements | title and text required, author taken from the token                                                                                                                                                                                        |
+| About         | numbers are whole numbers ≥ 0, bio up to 5000 characters                                                                                                                                                                                    |
 
 ## API
 
 Base URL locally: `http://localhost/<project-folder>/backend`
 
-| Resource      | Endpoints                                                                                                                                                           | Who                                                     |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| Auth          | `POST /auth/register`, `POST /auth/login`, `POST /auth/forgot-password`, `POST /auth/reset-password`, `GET /auth/me`, `PUT /auth/password`                         | public / logged in                                      |
-| Themes        | `GET /themes`, `GET /themes/{id}`, `POST`, `PUT /themes/{id}`, `DELETE /themes/{id}`                                                                                | read public, write photographer + admin                 |
-| Pricing list  | `GET /pricing-list`, `GET /pricing-list/{id}`, `POST`, `PUT`, `DELETE`                                                                                              | read public, write photographer + admin                 |
-| Announcements | `GET /announcements` (active), `GET /announcements/all`, `GET/PUT/DELETE /announcements/{id}`, `POST /announcements`                                                | read public, rest photographer + admin                  |
-| Photos        | `GET /photos`, `?theme=sport`, `?featured=1`, `GET /photos/{id}`, `POST /photos` (multipart upload), `PUT`, `DELETE`                                                | read public, write photographer + admin                 |
-| Reviews       | `GET /reviews`, `GET /reviews/summary`, `GET /reviews/all`, `GET /reviews/mine`, `GET/PUT/DELETE /reviews/{id}`, `POST /reviews`, `PATCH /reviews/{id}/status`     | write client or admin (own only), moderation admin      |
-| Users         | `GET /users`, `?role=client`, `POST /users` (admin), `GET/PUT/DELETE /users/{id}`, `POST /users/{id}/avatar`, `PATCH /users/{id}/status`, `PATCH /users/{id}/role`                        | self or admin; photographer sees and bans clients only |
-| Bookings      | `GET /bookings/busy-days`, `GET /bookings`, `?status=pending`, `GET/PUT/DELETE /bookings/{id}`, `POST /bookings`, `PATCH /bookings/{id}/status`, `POST /bookings/{id}/email` | client (own only), photographer + admin all             |
-| Comments      | `GET /photos/{id}/comments`, `POST /photos/{id}/comments`, `GET /comments`, `GET/PUT/DELETE /comments/{id}`                                                        | read public, write logged in, moderation photographer + admin |
-| About         | `GET /about`, `PUT /about`, `POST /about/photo`                                                                                                                     | read public, write photographer + admin                 |
-| Logs          | `GET /logs?file=info` or `?file=error`                                                                                                                              | admin                                                   |
+| Resource      | Endpoints                                                                                                                                                                    | Who                                                    |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| Auth          | `POST /auth/register`, `POST /auth/login`, `POST /auth/forgot-password`, `POST /auth/reset-password`, `GET /auth/me`, `PUT /auth/password`                                   | public / logged in                                     |
+| Themes        | `GET /themes`, `GET /themes/{id}`, `POST`, `PUT /themes/{id}`, `DELETE /themes/{id}`                                                                                         | read public, write photographer + admin                |
+| Pricing list  | `GET /pricing-list`, `GET /pricing-list/{id}`, `POST`, `PUT`, `DELETE`                                                                                                       | read public, write photographer + admin                |
+| Announcements | `GET /announcements` (active), `GET /announcements/all`, `GET/PUT/DELETE /announcements/{id}`, `POST /announcements`                                                         | read public, rest photographer + admin                 |
+| Photos        | `GET /photos`, `?theme=sport`, `?featured=1`, `GET /photos/{id}`, `POST /photos` (multipart upload), `PUT`, `DELETE`                                                         | read public, write photographer + admin                |
+| Reviews       | `GET /reviews`, `GET /reviews/summary`, `GET /reviews/all`, `GET /reviews/mine`, `GET/PUT/DELETE /reviews/{id}`, `POST /reviews`, `PATCH /reviews/{id}/status`               | write client or admin (own only), moderation admin     |
+| Users         | `GET /users`, `?role=client`, `POST /users` (admin), `GET/PUT/DELETE /users/{id}`, `POST /users/{id}/avatar`, `PATCH /users/{id}/status`, `PATCH /users/{id}/role`           | self or admin; photographer sees and bans clients only |
+| Bookings      | `GET /bookings/busy-days`, `GET /bookings`, `?status=pending`, `GET/PUT/DELETE /bookings/{id}`, `POST /bookings`, `PATCH /bookings/{id}/status`, `POST /bookings/{id}/email` | client (own only), photographer + admin all            |
+| About         | `GET /about`, `PUT /about`, `POST /about/photo`                                                                                                                              | read public, write photographer + admin                |
+| Logs          | `GET /logs?file=info` or `?file=error`                                                                                                                                       | admin                                                  |
 
 Every endpoint, with its parameters, request body and all possible responses, is documented in Swagger. Log in with `POST /auth/login`, copy the token and click **Authorize**.
 
@@ -128,12 +123,12 @@ Status codes: `200` OK, `201` created, `400` invalid data or a broken business r
 
 ## Roles and test accounts
 
-| Role         | Test account                  |
-| ------------ | ----------------------------- |
-| Admin        | admin@photo.ba / admin123     |
-| Photographer | emir@photo.ba / emir1234      |
-| Client       | amra@example.com / klijent123 |
-| Client       | tarik@example.com / klijent123 |
+| Role         | Test account                                     |
+| ------------ | ------------------------------------------------ |
+| Admin        | admin@photo.ba / admin123                        |
+| Photographer | emir@photo.ba / emir1234                         |
+| Client       | amra@example.com / klijent123                    |
+| Client       | tarik@example.com / klijent123                   |
 | Banned       | lejla@example.com / klijent123 (login gives 403) |
 
 The UI follows the role: the "Kontrolna ploča" link is only shown to the photographer and the admin, "Admin Panel" only to the admin, and the router sends users away from pages their role can't open. The backend checks everything again, so hiding a button is never the only protection.
@@ -152,21 +147,21 @@ I picked email over a calendar API because Google Calendar needs OAuth and that 
 
 ## Security
 
-| Attack                     | Protection                                                                                                                                                                                                     |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| SQL injection              | every query uses PDO prepared statements with placeholders, emulated prepares off; table and column names are never taken from the request (column whitelist in `BaseDao`)                                    |
-| XSS                        | every value from the API is escaped with `Utils.escape()` before it goes into HTML (or set with `textContent`); Content-Security-Policy without `unsafe-inline` scripts; image paths are checked before use     |
-| IDOR                       | services check ownership (`checkOwner`, `checkSelfOrAdmin`): a client can only read and change their own bookings, review and profile; the user id comes from the token                                     |
-| CSRF                       | the JWT is sent in the `Authorization` header from `localStorage`, never as a cookie, so another site can't make the browser send it; no CORS headers, so other origins can't read answers                     |
-| SSRF                       | the only outgoing request goes to the Mailtrap URL from the config; no endpoint accepts a URL                                                                                                                |
-| Command injection          | no `exec`, `system`, `shell_exec` or similar anywhere                                                                                                                                                        |
-| Broken authentication      | bcrypt hashes, strong JWT secret (64 random characters) and expiry, algorithm fixed to HS256 (`alg: none` is rejected), role and ban checked in the database on every request, login throttling (429), the same error for unknown email and wrong password, one-time hashed reset tokens |
-| Mass assignment            | services build a new array with only the allowed fields; `role`, `status`, `user_id`, `author_id`, `path` and `password_hash` are set by the server; `BaseDao` ignores any column that is not whitelisted        |
-| Insecure deserialization   | no `unserialize`; input is only `json_decode`d into arrays and type-checked                                                                                                                                  |
-| Unrestricted file upload   | size limit 8 MB, type checked from the file content (`finfo` + `getimagesize`, must agree), only JPG/PNG/WEBP, random file name with an extension chosen by the server, `assets/uploads/.htaccess` turns off PHP and blocks scripts |
-| Open redirect              | after login the app only goes back to a known route the user's role may open; the reset link is built from `APP_URL` in the config, not from the request                                                      |
-| Clickjacking               | `X-Frame-Options: DENY` and `frame-ancestors 'none'` (API and `frontend/.htaccess`), plus a small check in `config.js`                                                                                        |
-| Information disclosure     | `display_errors` off, generic 500 message; `.htaccess` blocks direct access to `backend/config`, `logs`, `vendor`, `dao`, `services`..., and to `.git` and `database` in the project root                     |
+| Attack                   | Protection                                                                                                                                                                                                                                                                               |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| SQL injection            | every query uses PDO prepared statements with placeholders, emulated prepares off; table and column names are never taken from the request (column whitelist in `BaseDao`)                                                                                                               |
+| XSS                      | every value from the API is escaped with `Utils.escape()` before it goes into HTML (or set with `textContent`); Content-Security-Policy without `unsafe-inline` scripts; image paths are checked before use                                                                              |
+| IDOR                     | services check ownership (`checkOwner`, `checkSelfOrAdmin`): a client can only read and change their own bookings, review and profile; the user id comes from the token                                                                                                                  |
+| CSRF                     | the JWT is sent in the `Authorization` header from `localStorage`, never as a cookie, so another site can't make the browser send it; no CORS headers, so other origins can't read answers                                                                                               |
+| SSRF                     | the only outgoing request goes to the Mailtrap URL from the config; no endpoint accepts a URL                                                                                                                                                                                            |
+| Command injection        | no `exec`, `system`, `shell_exec` or similar anywhere                                                                                                                                                                                                                                    |
+| Broken authentication    | bcrypt hashes, strong JWT secret (64 random characters) and expiry, algorithm fixed to HS256 (`alg: none` is rejected), role and ban checked in the database on every request, login throttling (429), the same error for unknown email and wrong password, one-time hashed reset tokens |
+| Mass assignment          | services build a new array with only the allowed fields; `role`, `status`, `user_id`, `author_id`, `path` and `password_hash` are set by the server; `BaseDao` ignores any column that is not whitelisted                                                                                |
+| Insecure deserialization | no `unserialize`; input is only `json_decode`d into arrays and type-checked                                                                                                                                                                                                              |
+| Unrestricted file upload | size limit 8 MB, type checked from the file content (`finfo` + `getimagesize`, must agree), only JPG/PNG/WEBP, random file name with an extension chosen by the server, `assets/uploads/.htaccess` turns off PHP and blocks scripts                                                      |
+| Open redirect            | after login the app only goes back to a known route the user's role may open; the reset link is built from `APP_URL` in the config, not from the request                                                                                                                                 |
+| Clickjacking             | `X-Frame-Options: DENY` and `frame-ancestors 'none'` (API and `frontend/.htaccess`), plus a small check in `config.js`                                                                                                                                                                   |
+| Information disclosure   | `display_errors` off, generic 500 message; `.htaccess` blocks direct access to `backend/config`, `logs`, `vendor`, `dao`, `services`..., and to `.git` and `database` in the project root                                                                                                |
 
 ## Frontend
 
@@ -179,7 +174,7 @@ frontend/
   js/rest-client.js   the ONLY place that calls $.ajax: JSON, Bearer token, 401 → login, 403 → message
   js/utils.js         escaping, toasts, confirm dialog, forms, dates, badges
   js/pages/*-page.js  one script per view: loads data, renders it, handles the forms
-                      (home, about, galleries + comments, pricing, booking + calendar, reviews,
+                      (home, about, galleries, pricing, booking + calendar, reviews,
                        login, register, reset-password, profile, dashboard, admin)
   js/router.js        hash router with guards (login required, roles, guest-only pages)
 ```

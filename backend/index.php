@@ -22,7 +22,6 @@ require_once __DIR__ . '/services/UserService.php';
 require_once __DIR__ . '/services/BookingService.php';
 require_once __DIR__ . '/services/AuthService.php';
 require_once __DIR__ . '/services/AboutService.php';
-require_once __DIR__ . '/services/PhotoCommentService.php';
 require_once __DIR__ . '/services/LogService.php';
 
 require_once __DIR__ . '/middleware/SecurityHeadersMiddleware.php';
@@ -40,7 +39,6 @@ Flight::register('userService', 'UserService');
 Flight::register('bookingService', 'BookingService');
 Flight::register('authService', 'AuthService');
 Flight::register('aboutService', 'AboutService');
-Flight::register('photoCommentService', 'PhotoCommentService');
 Flight::register('logService', 'LogService');
 
 $securityHeaders = new SecurityHeadersMiddleware();
@@ -63,7 +61,6 @@ require_once __DIR__ . '/routes/ThemeRoutes.php';
 require_once __DIR__ . '/routes/PricingListRoutes.php';
 require_once __DIR__ . '/routes/AnnouncementRoutes.php';
 require_once __DIR__ . '/routes/PhotoRoutes.php';
-require_once __DIR__ . '/routes/PhotoCommentRoutes.php';
 require_once __DIR__ . '/routes/ReviewRoutes.php';
 require_once __DIR__ . '/routes/UserRoutes.php';
 require_once __DIR__ . '/routes/BookingRoutes.php';

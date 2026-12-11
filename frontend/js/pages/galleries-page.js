@@ -37,74 +37,11 @@ const GalleriesPage = {
       history.replaceState(null, '', slug === 'all' ? '#galleries' : '#galleries/' + encodeURIComponent(slug));
     }
 
-    const commentList = modalEl.querySelector('#lb-comments');
-    const commentForm = modalEl.querySelector('#lb-comment-form');
-    const me = Auth.getUser();
-    let comments = [];
-    commentForm.classList.toggle('d-none', !me);
-    modalEl.querySelector('#lb-comment-login').classList.toggle('d-none', !!me);
-
-    function renderComments() {
-      commentList.innerHTML = comments.map(function (c) {
-        const mine = me && Number(c.user_id) === Number(me.id);
-        const canDelete = mine || (me && Constants.STAFF.indexOf(me.role) !== -1);
-        return '<li class="d-flex gap-3">' + Utils.avatar(c.user_name, c.user_avatar, 36) +
-          '<div class="flex-grow-1"><div class="small"><strong>' + e(c.user_name) + '</strong> <span class="text-dim">' + e(Utils.formatDate(c.created_at)) + '</span></div>' +
-          '<div class="text-soft">' + e(c.comment) + '</div></div>' +
-          '<div class="text-nowrap">' +
-          (mine ? '<button type="button" class="btn btn-sm btn-ghost rounded-pill" data-edit-comment="' + e(c.id) + '" aria-label="Uredi"><i class="bi bi-pencil"></i></button> ' : '') +
-          (canDelete ? '<button type="button" class="btn btn-sm btn-danger-soft rounded-pill" data-delete-comment="' + e(c.id) + '" aria-label="Obriši"><i class="bi bi-trash"></i></button>' : '') +
-          '</div></li>';
-      }).join('') || '<li class="text-dim small">Još nema komentara.</li>';
-    }
-
-    function loadComments() {
-      const photoId = visible[current].id;
-      RestClient.get('photos/' + photoId + '/comments', function (list) {
-        if (!alive || visible[current].id !== photoId) return;
-        comments = list;
-        renderComments();
-      });
-    }
-
-    commentForm.addEventListener('submit', function (ev) {
-      ev.preventDefault();
-      if (!Utils.validate(commentForm)) return;
-      const data = Utils.formData(commentForm);
-      const done = function () {
-        commentForm.reset();
-        commentForm.classList.remove('was-validated');
-        loadComments();
-      };
-      if (data.id) RestClient.put('comments/' + data.id, { comment: data.comment }, done);
-      else RestClient.post('photos/' + visible[current].id + '/comments', { comment: data.comment }, done);
-    });
-
-    commentList.addEventListener('click', function (ev) {
-      const edit = ev.target.closest('[data-edit-comment]');
-      const del = ev.target.closest('[data-delete-comment]');
-      if (edit) {
-        const c = comments.find(function (x) { return String(x.id) === edit.getAttribute('data-edit-comment'); });
-        Utils.fillForm(commentForm, { id: c.id, comment: c.comment });
-        commentForm.querySelector('#lb-comment').focus();
-      }
-      if (del) {
-        RestClient.delete('comments/' + del.getAttribute('data-delete-comment'), function () {
-          Utils.toast('Komentar je obrisan.');
-          loadComments();
-        });
-      }
-    });
-
     function showPhoto() {
       const p = visible[current];
       lbImg.src = Utils.imagePath(p.path);
       lbImg.alt = p.title;
       lbMeta.textContent = p.category_name + '  ·  ' + p.title + (p.description ? ' – ' + p.description : '') + '  ·  ' + (current + 1) + ' / ' + visible.length;
-      commentForm.reset();
-      commentForm.querySelector('[name=id]').value = '';
-      commentList.innerHTML = '';
-      loadComments();
     }
 
     function step(delta) {

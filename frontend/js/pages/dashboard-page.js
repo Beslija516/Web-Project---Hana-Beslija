@@ -408,28 +408,6 @@ const DashboardPage = {
       });
     });
 
-    function loadComments() {
-      RestClient.get('comments', function (list) {
-        if (!alive) return;
-        root.querySelector('#dash-comments').innerHTML = list.map(function (c) {
-          return '<tr><td>' + e(c.user_name) + '</td><td>' + e(c.photo_title) + '</td><td>' + e(c.comment) + '</td>' +
-            '<td class="text-nowrap">' + e(Utils.formatDate(c.created_at)) + '</td>' +
-            '<td class="text-end"><button class="btn btn-sm btn-danger-soft rounded-pill" data-delete-comment="' + e(c.id) + '"><i class="bi bi-trash"></i></button></td></tr>';
-        }).join('') || Utils.empty(5, 'Nema komentara.');
-      });
-    }
-
-    root.querySelector('#dash-comments').addEventListener('click', function (ev) {
-      const del = ev.target.closest('[data-delete-comment]');
-      if (!del) return;
-      Utils.confirm('Obrisati ovaj komentar?', function () {
-        RestClient.delete('comments/' + del.getAttribute('data-delete-comment'), function (res) {
-          Utils.toast(res.message);
-          loadComments();
-        });
-      });
-    });
-
     function loadUsers() {
       RestClient.get('users?role=client', function (list) {
         if (!alive) return;
@@ -467,7 +445,6 @@ const DashboardPage = {
     loadPricing();
     loadNews();
     loadAbout();
-    loadComments();
     loadUsers();
 
     return function () { alive = false; };

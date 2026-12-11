@@ -88,5 +88,5 @@
 -no exec, system, eval, unserialize or user supplied urls in the backend.
 -frontend: the token is in localStorage and sent only in the Authorization header (no cookies). on 401 the user goes to #login, on 403 a toast shows the message. pages and buttons are hidden by role with data-role and data-auth attributes and by the guards in router.js, but the backend always checks again.
 -every form is validated in the browser (html attributes and small checks in the page script) and again in the service.
--entities: users, themes, photos, photo_comments, pricing_list, bookings, reviews, announcements, about (one row), plus the internal tables login_attempts and password_resets. when a table changes, update the sql file, the Lucid ERD ("Emir Photography ERD (Milestone 4)") and the README together.
--pages: home, about, galleries (lightbox with comments), pricing, booking (with the availability calendar from GET /bookings/busy-days), reviews, login, register, reset-password, profile, dashboard (photographer + admin), admin (admin only).
+-entities: users, themes, photos, pricing_list, bookings, reviews, announcements, about (one row), plus the internal tables login_attempts and password_resets. when a table changes, update the sql file, the Lucid ERD ("Emir Photography ERD (Milestone 4)") and the README together.
+-pages: home, about, galleries (lightbox), pricing, booking (with the availability calendar from GET /bookings/busy-days), reviews, login, register, reset-password, profile, dashboard (photographer + admin), admin (admin only).
