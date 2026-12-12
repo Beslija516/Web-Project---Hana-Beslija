@@ -29,26 +29,24 @@ const AdminPage = {
     }
 
     function loadReviews() {
-      RestClient.get('reviews/all', function (reviews) {
+      RestClient.get('reviews', function (reviews) {
         if (!alive) return;
-        root.querySelector('#stat-reviews').textContent = reviews.filter(function (r) { return r.status === 'pending'; }).length;
+        root.querySelector('#stat-reviews').textContent = reviews.length;
         root.querySelector('#admin-reviews').innerHTML = reviews.map(function (r) {
           return '<tr><td>' + e(r.user_name) + '</td>' +
             '<td class="text-nowrap"><span class="stars">' + Utils.stars(r.rating) + '</span></td>' +
-            '<td>' + e(r.comment) + '</td><td>' + Utils.statusBadge(r.status) + '</td>' +
+            '<td>' + e(r.comment) + '</td>' +
             '<td class="text-nowrap">' + e(Utils.formatDate(r.created_at)) + '</td>' +
             '<td class="text-end text-nowrap">' +
-            (r.status !== 'approved' ? '<button class="btn btn-sm btn-accent rounded-pill" data-review="' + e(r.id) + '" data-to="approved">Objavi</button> ' : '') +
-            (r.status !== 'hidden' ? '<button class="btn btn-sm btn-ghost rounded-pill" data-review="' + e(r.id) + '" data-to="hidden">Sakrij</button> ' : '') +
             '<button class="btn btn-sm btn-danger-soft rounded-pill" data-delete-review="' + e(r.id) + '"><i class="bi bi-trash"></i></button>' +
             '</td></tr>';
-        }).join('') || Utils.empty(6, 'Nema recenzija.');
+        }).join('') || Utils.empty(5, 'Nema recenzija.');
       });
     }
 
     function loadLogs() {
       const file = root.querySelector('#log-file').value;
-      RestClient.get('logs?file=' + encodeURIComponent(file), function (entries) {
+      RestClient.get('log-entries?file=' + encodeURIComponent(file), function (entries) {
         if (!alive) return;
         root.querySelector('#admin-logs').innerHTML = entries.map(function (entry) {
           const m = entry.message.match(/^(GET|POST|PUT|PATCH|DELETE|OPTIONS|HEAD) (\S+) (\d{3}) user=(\S+) role=(\S+) ?(.*)$/);
@@ -93,14 +91,7 @@ const AdminPage = {
     });
 
     root.querySelector('#admin-reviews').addEventListener('click', function (ev) {
-      const status = ev.target.closest('[data-review]');
       const del = ev.target.closest('[data-delete-review]');
-      if (status) {
-        RestClient.patch('reviews/' + status.getAttribute('data-review') + '/status', { status: status.getAttribute('data-to') }, function () {
-          Utils.toast('Status recenzije je promijenjen.');
-          loadReviews();
-        });
-      }
       if (del) {
         Utils.confirm('Obrisati ovu recenziju?', function () {
           RestClient.delete('reviews/' + del.getAttribute('data-delete-review'), function (res) {

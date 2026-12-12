@@ -4,7 +4,6 @@ require_once __DIR__ . '/../dao/ReviewDao.php';
 
 class ReviewService extends BaseService
 {
-    private const STATUSES = ['pending', 'approved', 'hidden'];
     private const COMMENT_MIN = 10;
     private const COMMENT_MAX = 500;
 
@@ -23,20 +22,15 @@ class ReviewService extends BaseService
         return $this->reviewDao->getAllWithUser();
     }
 
-    public function getApproved(): array
-    {
-        return $this->reviewDao->getByStatusWithUser('approved');
-    }
-
     public function getSummary(): array
     {
-        $approved = $this->getApproved();
-        $count = count($approved);
+        $reviews = $this->getAll();
+        $count = count($reviews);
         $distribution = [5 => 0, 4 => 0, 3 => 0, 2 => 0, 1 => 0];
-        foreach ($approved as $review) {
+        foreach ($reviews as $review) {
             $distribution[(int) $review['rating']]++;
         }
-        $sum = array_sum(array_column($approved, 'rating'));
+        $sum = array_sum(array_column($reviews, 'rating'));
         return [
             'count'        => $count,
             'average'      => $count > 0 ? round($sum / $count, 1) : 0,
@@ -65,7 +59,6 @@ class ReviewService extends BaseService
 
         $clean = $this->validate($data);
         $clean['user_id'] = $userId;
-        $clean['status'] = 'pending';
 
         $created = $this->dao->insert($clean);
         return $this->getById($created['id']);
@@ -76,9 +69,6 @@ class ReviewService extends BaseService
         $review = $this->getById($id);
         $this->checkOwner($review, $currentUser);
         $clean = $this->validate($data);
-        if ($currentUser['role'] !== Roles::ADMIN) {
-            $clean['status'] = 'pending';
-        }
         $this->dao->update($id, $clean);
         return $this->getById($id);
     }
@@ -88,13 +78,6 @@ class ReviewService extends BaseService
         $review = $this->getById($id);
         $this->checkOwner($review, $currentUser);
         $this->dao->delete($id);
-    }
-
-    public function changeStatus(int $id, mixed $status): array
-    {
-        $this->getById($id);
-        $this->dao->update($id, ['status' => Validator::oneOf($status, 'Status', self::STATUSES)]);
-        return $this->getById($id);
     }
 
     private function validate(array $data): array

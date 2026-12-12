@@ -7,10 +7,10 @@ class ReviewPaths
     #[OA\Get(
         path: '/reviews',
         tags: ['reviews'],
-        summary: 'Odobrene recenzije',
+        summary: 'Sve recenzije',
         security: [],
         responses: [
-            new OA\Response(response: 200, description: 'Odobrene recenzije', content: new OA\JsonContent(type: 'array', items: new OA\Items(ref: '#/components/schemas/Review')))
+            new OA\Response(response: 200, description: 'Sve recenzije', content: new OA\JsonContent(type: 'array', items: new OA\Items(ref: '#/components/schemas/Review')))
         ]
     )]
     public function getReviews() {}
@@ -25,18 +25,6 @@ class ReviewPaths
         ]
     )]
     public function getReviewsSummary() {}
-
-    #[OA\Get(
-        path: '/reviews/all',
-        tags: ['reviews'],
-        summary: 'Sve recenzije, za moderaciju (admin)',
-        responses: [
-            new OA\Response(response: 200, description: 'Sve recenzije', content: new OA\JsonContent(type: 'array', items: new OA\Items(ref: '#/components/schemas/Review'))),
-            new OA\Response(response: 401, ref: '#/components/responses/Unauthorized'),
-            new OA\Response(response: 403, ref: '#/components/responses/Forbidden')
-        ]
-    )]
-    public function getReviewsAll() {}
 
     #[OA\Get(
         path: '/reviews/mine',
@@ -72,7 +60,7 @@ class ReviewPaths
         summary: 'Nova recenzija (klijent ili admin, jedna po korisniku)',
         requestBody: new OA\RequestBody(required: true, content: new OA\JsonContent(ref: '#/components/schemas/ReviewInput')),
         responses: [
-            new OA\Response(response: 201, description: 'Kreirano, status pending', content: new OA\JsonContent(ref: '#/components/schemas/Review')),
+            new OA\Response(response: 201, description: 'Kreirano', content: new OA\JsonContent(ref: '#/components/schemas/Review')),
             new OA\Response(response: 400, ref: '#/components/responses/BadRequest'),
             new OA\Response(response: 401, ref: '#/components/responses/Unauthorized'),
             new OA\Response(response: 403, ref: '#/components/responses/Forbidden')
@@ -97,24 +85,6 @@ class ReviewPaths
         ]
     )]
     public function putReviewsById() {}
-
-    #[OA\Patch(
-        path: '/reviews/{id}/status',
-        tags: ['reviews'],
-        summary: 'Odobri ili sakrij recenziju (admin)',
-        parameters: [
-            new OA\Parameter(name: 'id', in: 'path', required: true, example: 1, schema: new OA\Schema(type: 'integer'))
-        ],
-        requestBody: new OA\RequestBody(required: true, content: new OA\JsonContent(ref: '#/components/schemas/ReviewStatusInput')),
-        responses: [
-            new OA\Response(response: 200, description: 'Izmijenjeno', content: new OA\JsonContent(ref: '#/components/schemas/Review')),
-            new OA\Response(response: 400, ref: '#/components/responses/BadRequest'),
-            new OA\Response(response: 401, ref: '#/components/responses/Unauthorized'),
-            new OA\Response(response: 403, ref: '#/components/responses/Forbidden'),
-            new OA\Response(response: 404, ref: '#/components/responses/NotFound')
-        ]
-    )]
-    public function patchReviewsStatus() {}
 
     #[OA\Delete(
         path: '/reviews/{id}',

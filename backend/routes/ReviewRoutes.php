@@ -1,7 +1,7 @@
 <?php
 
 Flight::route('GET /reviews', function () {
-    Flight::json(Flight::reviewService()->getApproved());
+    Flight::json(Flight::reviewService()->getAll());
 });
 
 Flight::route('GET /reviews/summary', function () {
@@ -9,10 +9,6 @@ Flight::route('GET /reviews/summary', function () {
 });
 
 Flight::group('', function () {
-    Flight::route('GET /reviews/all', function () {
-        Flight::json(Flight::reviewService()->getAll());
-    })->addMiddleware(new RoleMiddleware([Roles::ADMIN]));
-
     Flight::route('GET /reviews/mine', function () {
         Flight::json(Flight::reviewService()->getMine(Flight::get('user')));
     });
@@ -30,11 +26,6 @@ Flight::group('', function () {
         $data = Flight::request()->data->getData();
         Flight::json(Flight::reviewService()->update((int) $id, $data, Flight::get('user')));
     })->addMiddleware(new RoleMiddleware([Roles::CLIENT, Roles::ADMIN]));
-
-    Flight::route('PATCH /reviews/@id:[0-9]+/status', function ($id) {
-        $status = Flight::request()->data->status;
-        Flight::json(Flight::reviewService()->changeStatus((int) $id, $status));
-    })->addMiddleware(new RoleMiddleware([Roles::ADMIN]));
 
     Flight::route('DELETE /reviews/@id:[0-9]+', function ($id) {
         Flight::reviewService()->deleteFor((int) $id, Flight::get('user'));

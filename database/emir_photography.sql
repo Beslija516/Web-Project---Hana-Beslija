@@ -20,7 +20,6 @@ SET time_zone = "+00:00";
 --
 -- Database: `emir_photography`
 --
-
 DROP DATABASE IF EXISTS `emir_photography`;
 CREATE DATABASE IF NOT EXISTS `emir_photography` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE `emir_photography`;
@@ -28,7 +27,6 @@ USE `emir_photography`;
 --
 -- Table structure for table `announcements`
 --
-
 CREATE TABLE `announcements` (
   `id` int(11) NOT NULL,
   `author_id` int(11) NOT NULL,
@@ -40,7 +38,6 @@ CREATE TABLE `announcements` (
 --
 -- Dumping data for table `announcements`
 --
-
 INSERT INTO `announcements` (
     `id`,
     `author_id`,
@@ -69,7 +66,6 @@ VALUES (
 --
 -- Table structure for table `bookings`
 --
-
 CREATE TABLE `bookings` (
   `id` int(11) NOT NULL,
   `user_id` int(11) NOT NULL,
@@ -78,13 +74,11 @@ CREATE TABLE `bookings` (
   `event_datetime` datetime NOT NULL,
   `budget` decimal(8, 2) DEFAULT NULL,
   `requirements` text DEFAULT NULL,
-  `status` varchar(20) NOT NULL DEFAULT 'pending',
   `created_at` datetime DEFAULT current_timestamp()
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
 --
 -- Dumping data for table `bookings`
 --
-
 INSERT INTO `bookings` (
     `id`,
     `user_id`,
@@ -144,7 +138,6 @@ VALUES (
 --
 -- Table structure for table `photos`
 --
-
 CREATE TABLE `photos` (
   `id` int(11) NOT NULL,
   `theme_id` int(11) NOT NULL,
@@ -157,7 +150,6 @@ CREATE TABLE `photos` (
 --
 -- Dumping data for table `photos`
 --
-
 INSERT INTO `photos` (
     `id`,
     `theme_id`,
@@ -351,7 +343,6 @@ VALUES (
 --
 -- Table structure for table `pricing_list`
 --
-
 CREATE TABLE `pricing_list` (
   `id` int(11) NOT NULL,
   `service_name` varchar(100) NOT NULL,
@@ -362,7 +353,6 @@ CREATE TABLE `pricing_list` (
 --
 -- Dumping data for table `pricing_list`
 --
-
 INSERT INTO `pricing_list` (
     `id`,
     `service_name`,
@@ -402,7 +392,6 @@ VALUES (
 --
 -- Table structure for table `reviews`
 --
-
 CREATE TABLE `reviews` (
   `id` int(11) NOT NULL,
   `user_id` int(11) NOT NULL,
@@ -414,7 +403,6 @@ CREATE TABLE `reviews` (
 --
 -- Dumping data for table `reviews`
 --
-
 INSERT INTO `reviews` (
     `id`,
     `user_id`,
@@ -451,7 +439,6 @@ VALUES (
 --
 -- Table structure for table `themes`
 --
-
 CREATE TABLE `themes` (
   `id` int(11) NOT NULL,
   `category_name` varchar(100) NOT NULL,
@@ -462,7 +449,6 @@ CREATE TABLE `themes` (
 --
 -- Dumping data for table `themes`
 --
-
 INSERT INTO `themes` (
     `id`,
     `category_name`,
@@ -502,7 +488,6 @@ VALUES (
 --
 -- Table structure for table `users`
 --
-
 CREATE TABLE `users` (
   `id` int(11) NOT NULL,
   `name` varchar(100) NOT NULL,
@@ -517,7 +502,6 @@ CREATE TABLE `users` (
 --
 -- Dumping data for table `users`
 --
-
 INSERT INTO `users` (
     `id`,
     `name`,
@@ -587,7 +571,6 @@ VALUES (
 --
 -- Indexes for dumped tables
 --
-
 --
 -- Indexes for table `announcements`
 --
@@ -634,7 +617,6 @@ ADD PRIMARY KEY (`id`),
 --
 -- AUTO_INCREMENT for dumped tables
 --
-
 --
 -- AUTO_INCREMENT for table `announcements`
 --
@@ -680,7 +662,6 @@ MODIFY `id` int(11) NOT NULL AUTO_INCREMENT,
 --
 -- Constraints for dumped tables
 --
-
 --
 -- Constraints for table `announcements`
 --
@@ -706,7 +687,6 @@ ADD CONSTRAINT `reviews_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`
 --
 -- Table structure for table `about` (Milestone 4: the "O Emiru" page, one row)
 --
-
 CREATE TABLE `about` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `bio` text DEFAULT NULL,
@@ -736,7 +716,6 @@ VALUES (
 --
 -- Table structure for table `login_attempts` (Milestone 4: failed logins, for blocking brute force)
 --
-
 CREATE TABLE `login_attempts` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `email` varchar(150) NOT NULL,
@@ -748,7 +727,6 @@ CREATE TABLE `login_attempts` (
 --
 -- Table structure for table `password_resets` (Milestone 4: only the SHA-256 hash of the token is stored)
 --
-
 CREATE TABLE `password_resets` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `user_id` int(11) NOT NULL,
@@ -763,7 +741,6 @@ CREATE TABLE `password_resets` (
 --
 -- Database-level rules for reviews (Milestone 4): one review per user, rating 1 to 5
 --
-
 ALTER TABLE `reviews`
 ADD UNIQUE KEY `one_review_per_user` (`user_id`),
   ADD CONSTRAINT `rating_1_to_5` CHECK (

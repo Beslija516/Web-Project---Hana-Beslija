@@ -9,17 +9,12 @@ class ReviewDao extends BaseDao
 
     public function __construct()
     {
-        parent::__construct('reviews', ['user_id', 'rating', 'comment', 'status']);
+        parent::__construct('reviews', ['user_id', 'rating', 'comment']);
     }
 
     public function getAllWithUser(): array
     {
         return $this->query(self::SELECT . ' ORDER BY r.created_at DESC, r.id DESC');
-    }
-
-    public function getByStatusWithUser(string $status): array
-    {
-        return $this->query(self::SELECT . ' WHERE r.status = :status ORDER BY r.created_at DESC, r.id DESC', ['status' => $status]);
     }
 
     public function getByUserId(int $userId): ?array

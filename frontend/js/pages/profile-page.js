@@ -62,7 +62,6 @@ const ProfilePage = {
         reviewForm.querySelector('[name=id]').value = '';
         if (mine) {
           root.querySelector('#pf-review-stars').innerHTML = Utils.stars(mine.rating);
-          root.querySelector('#pf-review-status').innerHTML = Utils.statusBadge(mine.status);
           root.querySelector('#pf-review-text').textContent = mine.comment;
         }
       });

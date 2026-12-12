@@ -30,18 +30,21 @@ const ReviewsPage = {
       });
     }
 
-    RestClient.get('reviews', function (reviews) {
-      if (!alive) return;
-      root.querySelector('#rev-list').innerHTML = reviews.map(function (r) {
-        return '<div class="col-md-6 col-lg-4"><article class="card-panel rev-card">' +
-          '<div class="quote" aria-hidden="true">“</div>' +
-          '<span class="stars" aria-label="Ocjena ' + e(r.rating) + ' od 5">' + Utils.stars(r.rating) + '</span>' +
-          '<p class="text-soft mb-0">' + e(r.comment) + '</p>' +
-          '<div class="who">' + Utils.avatar(r.user_name, r.user_avatar, 44) +
-          '<div><div class="fw-bold">' + e(r.user_name) + '</div><span class="mono text-dim">' + e(Utils.formatDate(r.created_at)) + '</span></div></div>' +
-          '</article></div>';
-      }).join('') || '<p class="text-dim">Još nema objavljenih recenzija.</p>';
-    });
+    function loadList() {
+      RestClient.get('reviews', function (reviews) {
+        if (!alive) return;
+        root.querySelector('#rev-list').innerHTML = reviews.map(function (r) {
+          return '<div class="col-md-6 col-lg-4"><article class="card-panel rev-card">' +
+            '<div class="quote" aria-hidden="true">“</div>' +
+            '<span class="stars" aria-label="Ocjena ' + e(r.rating) + ' od 5">' + Utils.stars(r.rating) + '</span>' +
+            '<p class="text-soft mb-0">' + e(r.comment) + '</p>' +
+            '<div class="who">' + Utils.avatar(r.user_name, r.user_avatar, 44) +
+            '<div><div class="fw-bold">' + e(r.user_name) + '</div><span class="mono text-dim">' + e(Utils.formatDate(r.created_at)) + '</span></div></div>' +
+            '</article></div>';
+        }).join('') || '<p class="text-dim">Još nema recenzija.</p>';
+      });
+    }
+    loadList();
     loadSummary();
 
     if (!Auth.isLoggedIn()) {
@@ -66,8 +69,10 @@ const ReviewsPage = {
       Utils.busy(button, true);
       RestClient.post('reviews', Utils.formData(form), function () {
         Utils.busy(button, false);
-        Utils.toast('Hvala! Recenzija je poslana na provjeru.');
-        showNote('Hvala! Recenzija je poslana na provjeru i bit će objavljena nakon odobrenja.');
+        Utils.toast('Hvala! Recenzija je objavljena.');
+        showNote('Hvala! Recenzija je objavljena. Možete je urediti ili obrisati u svom <a href="#profile">profilu</a>.');
+        loadSummary();
+        loadList();
       }, function (message) {
         Utils.busy(button, false);
         Utils.toast(message);

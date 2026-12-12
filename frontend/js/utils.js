@@ -176,8 +176,6 @@ const Utils = {
     pending: ['Na čekanju', 'status-wait'],
     accepted: ['Prihvaćen', 'status-ok'],
     rejected: ['Odbijen', 'status-bad'],
-    approved: ['Objavljena', 'status-ok'],
-    hidden: ['Sakrivena', 'status-bad'],
     active: ['Aktivan', 'status-ok'],
     banned: ['Blokiran', 'status-bad']
   },

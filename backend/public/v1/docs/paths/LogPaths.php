@@ -5,7 +5,7 @@ use OpenApi\Attributes as OA;
 class LogPaths
 {
     #[OA\Get(
-        path: '/logs',
+        path: '/log-entries',
         tags: ['logs'],
         summary: 'Zadnjih 200 linija info ili error loga (admin)',
         parameters: [

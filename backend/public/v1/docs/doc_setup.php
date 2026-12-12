@@ -108,7 +108,6 @@ use OpenApi\Attributes as OA;
 #[OA\Schema(schema: 'Review', allOf: [new OA\Schema(ref: '#/components/schemas/ReviewInput')], properties: [
     new OA\Property(property: 'id', type: 'integer', example: 1),
     new OA\Property(property: 'user_id', type: 'integer', example: 3, description: 'Uzima se iz JWT tokena'),
-    new OA\Property(property: 'status', type: 'string', enum: ['pending', 'approved', 'hidden'], example: 'pending'),
     new OA\Property(property: 'created_at', type: 'string', format: 'date-time', example: '2026-10-29 14:28:04'),
     new OA\Property(property: 'user_name', type: 'string', example: 'Amra Hodžić'),
 ])]
@@ -175,9 +174,7 @@ use OpenApi\Attributes as OA;
 #[OA\Schema(schema: 'BookingStatusInput', required: ['status'], properties: [
     new OA\Property(property: 'status', type: 'string', enum: ['pending', 'accepted', 'rejected'], example: 'accepted'),
 ])]
-#[OA\Schema(schema: 'ReviewStatusInput', required: ['status'], properties: [
-    new OA\Property(property: 'status', type: 'string', enum: ['pending', 'approved', 'hidden'], example: 'approved'),
-])]
+
 #[OA\Schema(schema: 'UserStatusInput', required: ['status'], properties: [
     new OA\Property(property: 'status', type: 'string', enum: ['active', 'banned'], example: 'banned'),
 ])]
