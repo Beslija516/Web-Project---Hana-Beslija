@@ -71,6 +71,7 @@
 
 -one route file per entity. a route reads the input, calls one service method and answers with Flight::json and the right status code.
 -urls are plural nouns with no verbs. filters go in the query string, like /bookings?status=pending.
+-a url must never have the same name as a real folder in backend/ (config, dao, services, routes, middleware, utils, logs, vendor). apache serves or blocks the folder before index.php runs, so the route never gets the request. that is why the logs endpoint is /log-entries, not /logs.
 -GET 200, POST 201, PUT and PATCH 200 with the updated row, DELETE 200 with a message. null from the service is 404.
 -PUT changes the whole object, PATCH changes one field, like /bookings/@id/status.
 -errors are handled in one place, ErrorMiddleware registered with Flight::map('error') in index.php. it uses Flight::jsonHalt, not Flight::json, because in our flight version the answer from Flight::json is never sent after an exception. HttpException subclasses keep their status and message, everything else becomes 500 with a general message and the details go to error.log.
