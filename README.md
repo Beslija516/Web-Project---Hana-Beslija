@@ -12,8 +12,8 @@ Milestone 1 covered the static frontend, folder structure and the draft ERD. Mil
 
 ## What the site does
 
-- **Visitors:** browse galleries by theme, read about Emir, see the price list (Cjenovnik) and the availability calendar, read reviews.
-- **Clients:** register, log in, pick a free day in the calendar and send a booking request, edit or cancel it while it is pending, follow its status in the profile, leave one rating with a comment, edit their profile and profile picture, change or reset the password, delete the account.
+- **Visitors:** browse galleries by theme, read about Emir, see the price list (Cjenovnik), read reviews.
+- **Clients:** register, log in, pick a package, date and time and send a booking request, edit or cancel it while it is pending, follow its status in the profile, leave one rating with a comment, edit their profile and profile picture, change or reset the password, delete the account.
 - **Photographer (Emir):** gets an email for every new request, dashboard with all booking requests (accept, reject, resend the email), upload, edit and delete photos and pick up to 4 for the home page slideshow, manage themes, prices and announcements, edit the "O Emiru" page, ban or unban clients.
 - **Admin:** everything the photographer can do, plus all users (add a client or photographer, change role, ban, delete), deleting any booking, review moderation (publish, hide, delete) and the info and error logs.
 
@@ -23,28 +23,28 @@ PHP 8.2+ with FlightPHP (REST API) and PDO, MySQL, JWT (firebase/php-jwt) for au
 
 ## Entities
 
-| Entity          | What it is                                                       |
-| --------------- | ---------------------------------------------------------------- |
-| Users           | Accounts for all three roles                                     |
-| Themes          | Gallery categories                                               |
-| Photos          | Portfolio images, each belongs to one theme                      |
-| Pricing_List    | Packages and rates                                               |
-| Bookings        | A client's request for a session, linked to a user and a package |
-| Reviews         | Rating and comment from a user                                   |
-| Announcements   | Public notices posted by the photographer                        |
-| About           | The text, numbers and photo on the "O Emiru" page (one row)      |
-| Login_Attempts  | Failed logins, used to block password guessing (M4)              |
-| Password_Resets | Hashed one-time tokens for "Zaboravljena lozinka" (M4)           |
+| Entity          | What it is                                                         |
+| --------------- | ------------------------------------------------------------------ |
+| Users           | Accounts for all three roles                                       |
+| Themes          | Gallery categories                                                 |
+| Photos          | Portfolio images, each belongs to one theme                        |
+| Pricing_List    | Packages and rates                                                 |
+| Bookings        | A client's request for a session, linked to a user and a package   |
+| Reviews         | Rating and comment from a user                                     |
+| Announcements   | Public notices posted by the photographer                          |
+| About           | Bio, years of experience and photo on the "O Emiru" page (one row) |
+| Login_Attempts  | Failed logins, used to block password guessing (M4)                |
+| Password_Resets | Hashed one-time tokens for "Zaboravljena lozinka" (M4)             |
 
 Relationships: a theme has many photos; a user has many bookings, announcements and password reset tokens, and at most one review; a pricing package can be chosen in many bookings.
 
-I kept bookings as their own entity instead of folding them into the calendar, because a request has a status (pending, accepted, rejected) and the calendar is just a view of the accepted ones. A booking is always sent by a logged-in user, so the client's name, email and phone come from the `users` table and are not repeated in `bookings`.
+A booking is always sent by a logged-in user, so the client's name, email and phone come from the `users` table and are not repeated in `bookings`.
 
-The ERD is in `docs/ScreenShots/ERD-EmirPhotography.png` (Lucid document "Emir Photography ERD (Milestone 4)": https://lucid.app/lucidchart/37074127-c7c9-4332-99e6-52df130b5623/edit).
+The ERD is in `docs/ScreenShots/ERD-EmirPhotography.png` (Lucid document "Emir Photography ERD (Milestone 4, final)": https://lucid.app/lucidchart/bb5b7a6d-c34d-4ac9-ab25-17e9e3782c56/edit).
 
 ## Database
 
-MySQL database `emir_photography`, schema and sample data in `database/emir_photography.sql`. Every table has an `id` primary key.
+MySQL database `emir_photography`, schema and starting data in `database/emir_photography.sql` (the two accounts, themes, photos, prices and the "O Emiru" page; no test bookings, reviews or announcements). Every table has an `id` primary key.
 
 | Foreign key               | Points to         | When the parent row is deleted                |
 | ------------------------- | ----------------- | --------------------------------------------- |
@@ -98,24 +98,24 @@ Business rules in the services:
 | Bookings      | date in the future; the package must exist; Emir can't be booked twice on the same day; only pending requests can be edited or cancelled by the client; the client gets an email on a new request and when it is accepted or rejected       |
 | Reviews       | rating 1 to 5, comment 10 to 500 characters; one review per client; new and edited reviews are `pending` until the admin publishes them                                                                                                     |
 | Announcements | title and text required, author taken from the token                                                                                                                                                                                        |
-| About         | numbers are whole numbers ≥ 0, bio up to 5000 characters                                                                                                                                                                                    |
+| About         | years of experience is a whole number from 0 to 100, bio up to 5000 characters                                                                                                                                                              |
 
 ## API
 
 Base URL locally: `http://localhost/<project-folder>/backend`
 
-| Resource      | Endpoints                                                                                                                                                                    | Who                                                    |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| Auth          | `POST /auth/register`, `POST /auth/login`, `POST /auth/forgot-password`, `POST /auth/reset-password`, `GET /auth/me`, `PUT /auth/password`                                   | public / logged in                                     |
-| Themes        | `GET /themes`, `GET /themes/{id}`, `POST`, `PUT /themes/{id}`, `DELETE /themes/{id}`                                                                                         | read public, write photographer + admin                |
-| Pricing list  | `GET /pricing-list`, `GET /pricing-list/{id}`, `POST`, `PUT`, `DELETE`                                                                                                       | read public, write photographer + admin                |
-| Announcements | `GET /announcements` (active), `GET /announcements/all`, `GET/PUT/DELETE /announcements/{id}`, `POST /announcements`                                                         | read public, rest photographer + admin                 |
-| Photos        | `GET /photos`, `?theme=sport`, `?featured=1`, `GET /photos/{id}`, `POST /photos` (multipart upload), `PUT`, `DELETE`                                                         | read public, write photographer + admin                |
-| Reviews       | `GET /reviews`, `GET /reviews/summary`, `GET /reviews/all`, `GET /reviews/mine`, `GET/PUT/DELETE /reviews/{id}`, `POST /reviews`, `PATCH /reviews/{id}/status`               | write client or admin (own only), moderation admin     |
-| Users         | `GET /users`, `?role=client`, `POST /users` (admin), `GET/PUT/DELETE /users/{id}`, `POST /users/{id}/avatar`, `PATCH /users/{id}/status`, `PATCH /users/{id}/role`           | self or admin; photographer sees and bans clients only |
-| Bookings      | `GET /bookings/busy-days`, `GET /bookings`, `?status=pending`, `GET/PUT/DELETE /bookings/{id}`, `POST /bookings`, `PATCH /bookings/{id}/status`, `POST /bookings/{id}/email` | client (own only), photographer + admin all            |
-| About         | `GET /about`, `PUT /about`, `POST /about/photo`                                                                                                                              | read public, write photographer + admin                |
-| Logs          | `GET /logs?file=info` or `?file=error`                                                                                                                                       | admin                                                  |
+| Resource      | Endpoints                                                                                                                                                          | Who                                                    |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------ |
+| Auth          | `POST /auth/register`, `POST /auth/login`, `POST /auth/forgot-password`, `POST /auth/reset-password`, `GET /auth/me`, `PUT /auth/password`                         | public / logged in                                     |
+| Themes        | `GET /themes`, `GET /themes/{id}`, `POST`, `PUT /themes/{id}`, `DELETE /themes/{id}`                                                                               | read public, write photographer + admin                |
+| Pricing list  | `GET /pricing-list`, `GET /pricing-list/{id}`, `POST`, `PUT`, `DELETE`                                                                                             | read public, write photographer + admin                |
+| Announcements | `GET /announcements` (active), `GET /announcements/all`, `GET/PUT/DELETE /announcements/{id}`, `POST /announcements`                                               | read public, rest photographer + admin                 |
+| Photos        | `GET /photos`, `?theme=sport`, `?featured=1`, `GET /photos/{id}`, `POST /photos` (multipart upload), `PUT`, `DELETE`                                               | read public, write photographer + admin                |
+| Reviews       | `GET /reviews`, `GET /reviews/summary`, `GET /reviews/all`, `GET /reviews/mine`, `GET/PUT/DELETE /reviews/{id}`, `POST /reviews`, `PATCH /reviews/{id}/status`     | write client or admin (own only), moderation admin     |
+| Users         | `GET /users`, `?role=client`, `POST /users` (admin), `GET/PUT/DELETE /users/{id}`, `POST /users/{id}/avatar`, `PATCH /users/{id}/status`, `PATCH /users/{id}/role` | self or admin; photographer sees and bans clients only |
+| Bookings      | `GET /bookings`, `?status=pending`, `GET/PUT/DELETE /bookings/{id}`, `POST /bookings`, `PATCH /bookings/{id}/status`, `POST /bookings/{id}/email`                  | client (own only), photographer + admin all            |
+| About         | `GET /about`, `PUT /about`, `POST /about/photo`                                                                                                                    | read public, write photographer + admin                |
+| Logs          | `GET /logs?file=info` or `?file=error`                                                                                                                             | admin                                                  |
 
 Every endpoint, with its parameters, request body and all possible responses, is documented in Swagger. Log in with `POST /auth/login`, copy the token and click **Authorize**.
 
@@ -123,13 +123,11 @@ Status codes: `200` OK, `201` created, `400` invalid data or a broken business r
 
 ## Roles and test accounts
 
-| Role         | Test account                                     |
-| ------------ | ------------------------------------------------ |
-| Admin        | admin@photo.ba / admin123                        |
-| Photographer | emir@photo.ba / emir1234                         |
-| Client       | amra@example.com / klijent123                    |
-| Client       | tarik@example.com / klijent123                   |
-| Banned       | lejla@example.com / klijent123 (login gives 403) |
+| Role         | Test account                                                      |
+| ------------ | ----------------------------------------------------------------- |
+| Admin        | admin@photo.ba / admin123                                         |
+| Photographer | emir@photo.ba / emir1234                                          |
+| Client       | register on the Registracija page (every new account is a client) |
 
 The UI follows the role: the "Kontrolna ploča" link is only shown to the photographer and the admin, "Admin Panel" only to the admin, and the router sends users away from pages their role can't open. The backend checks everything again, so hiding a button is never the only protection.
 
@@ -174,12 +172,12 @@ frontend/
   js/rest-client.js   the ONLY place that calls $.ajax: JSON, Bearer token, 401 → login, 403 → message
   js/utils.js         escaping, toasts, confirm dialog, forms, dates, badges
   js/pages/*-page.js  one script per view: loads data, renders it, handles the forms
-                      (home, about, galleries, pricing, booking + calendar, reviews,
+                      (home, about, galleries, pricing, booking, reviews,
                        login, register, reset-password, profile, dashboard, admin)
   js/router.js        hash router with guards (login required, roles, guest-only pages)
 ```
 
-Forms are validated in the browser first (required, email, lengths, ranges, password strength, matching passwords, busy days, image type and size) and always again on the server.
+Forms are validated in the browser first (required, email, lengths, ranges, password strength, matching passwords, image type and size) and always again on the server.
 
 ## Folder structure
 
@@ -207,7 +205,7 @@ You need XAMPP (Apache with mod_rewrite and mod_headers, PHP 8.2 or newer, MySQL
 
 1. Put the project folder in `C:\xampp\htdocs` and start Apache and MySQL in the XAMPP control panel.
 2. Make sure these extensions are on in `C:\xampp\php\php.ini` (no `;` at the start): `extension=zip`, `extension=curl`, `extension=fileinfo`. Restart Apache after changing it.
-3. In phpMyAdmin, open the **Import** tab and import `database/emir_photography.sql`. The file drops and recreates the `emir_photography` database, so the sample data is always fresh.
+3. In phpMyAdmin, open the **Import** tab and import `database/emir_photography.sql`. The file drops and recreates the `emir_photography` database, so you always start from a clean database.
 4. Copy `backend/config/config.example.php` to `backend/config/config.php` and fill in your values: database user and password (XAMPP default: `root`, empty password), a long random `JWT_SECRET` (at least 32 characters, e.g. the output of `php -r "echo bin2hex(random_bytes(32));"`), `APP_URL` (the address of the frontend, used in the reset password email), and for emails the inbox id and API token from your free Mailtrap account.
 5. In a terminal in the `backend` folder run `composer install`.
 6. Open `http://localhost/<project-folder>/frontend/` and log in with one of the test accounts.

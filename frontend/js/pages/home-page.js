@@ -77,13 +77,10 @@ const HomePage = {
 
     RestClient.get('reviews/summary', function (summary) {
       if (!state.alive) return;
-      if (summary.count > 0) {
-        root.querySelector('#home-rev-title').textContent = 'Prosječna ocjena ' + String(summary.average).replace('.', ',') + ' / 5';
-        root.querySelector('#home-rev-text').textContent = 'Na osnovu ' + summary.count + ' objavljenih recenzija klijenata.';
-      } else {
-        root.querySelector('#home-rev-title').textContent = 'Još nema recenzija.';
-      }
       root.querySelector('#home-rev-stars').innerHTML = Utils.stars(summary.average);
+      root.querySelector('#home-rev-score').textContent = summary.count > 0
+        ? String(summary.average).replace('.', ',') + ' / 5 (' + summary.count + ')'
+        : 'još nema ocjena';
     });
 
     return function () {

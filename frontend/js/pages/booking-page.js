@@ -2,9 +2,10 @@ const BookingPage = {
   init: function (root, param) {
     const e = Utils.escape;
     const form = root.querySelector('#booking-form');
-    const dateInput = root.querySelector('#b-datetime');
+    const packageSelect = root.querySelector('#b-package');
+    const budgetInput = root.querySelector('#b-budget');
     const result = root.querySelector('#booking-result');
-    let busyDays = [];
+    let prices = {};
     let alive = true;
 
     const canBook = Auth.hasRole([Constants.ROLES.CLIENT, Constants.ROLES.ADMIN]);
@@ -12,85 +13,25 @@ const BookingPage = {
     root.querySelector('#booking-staff').classList.toggle('d-none', Auth.role() !== Constants.ROLES.PHOTOGRAPHER);
     form.querySelectorAll('input, select, textarea, button').forEach(function (el) { el.disabled = !canBook; });
 
-    dateInput.min = Utils.nowInputValue();
-    dateInput.addEventListener('input', function () {
-      const day = dateInput.value.substring(0, 10);
-      dateInput.setCustomValidity(busyDays.indexOf(day) !== -1 ? 'Emir je već zauzet tog dana.' : '');
-    });
+    root.querySelector('#b-datetime').min = Utils.nowInputValue();
+
+    function fillBudget() {
+      const price = prices[packageSelect.value];
+      budgetInput.value = price !== undefined ? Math.round(Number(price)) : '';
+    }
+    packageSelect.addEventListener('change', fillBudget);
 
     RestClient.get('pricing-list', function (items) {
       if (!alive) return;
-      root.querySelector('#booking-prices').innerHTML = Utils.pricingCards(items, true);
-      root.querySelector('#b-package').insertAdjacentHTML('beforeend', items.map(function (p) {
+      items.forEach(function (p) { prices[p.id] = p.price; });
+      packageSelect.insertAdjacentHTML('beforeend', items.map(function (p) {
         return '<option value="' + e(p.id) + '">' + e(p.service_name) + ' (' + e(Utils.money(p.price)) + ')</option>';
       }).join(''));
-      if (param && items.some(function (p) { return String(p.id) === param; })) {
-        root.querySelector('#b-package').value = param;
+      if (param && prices[param] !== undefined) {
+        packageSelect.value = param;
+        fillBudget();
       }
     });
-
-    root.querySelector('#booking-prices').addEventListener('click', function (ev) {
-      const button = ev.target.closest('[data-pick]');
-      if (!button) return;
-      root.querySelector('#b-package').value = button.getAttribute('data-pick');
-      form.scrollIntoView({ behavior: 'smooth' });
-    });
-
-    const MONTHS = ['Januar', 'Februar', 'Mart', 'April', 'Maj', 'Juni', 'Juli', 'August', 'Septembar', 'Oktobar', 'Novembar', 'Decembar'];
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    let shown = new Date(today.getFullYear(), today.getMonth(), 1);
-
-    function isoDay(d) {
-      return d.getFullYear() + '-' + Utils.pad(d.getMonth() + 1) + '-' + Utils.pad(d.getDate());
-    }
-
-    function renderCalendar() {
-      const selected = dateInput.value.substring(0, 10);
-      root.querySelector('#cal-title').textContent = MONTHS[shown.getMonth()] + ' ' + shown.getFullYear();
-      root.querySelector('#cal-prev').disabled = shown <= new Date(today.getFullYear(), today.getMonth(), 1);
-      const offset = (shown.getDay() + 6) % 7;
-      const daysInMonth = new Date(shown.getFullYear(), shown.getMonth() + 1, 0).getDate();
-      let html = '';
-      for (let i = 0; i < offset; i++) html += '<span></span>';
-      for (let n = 1; n <= daysInMonth; n++) {
-        const d = new Date(shown.getFullYear(), shown.getMonth(), n);
-        const iso = isoDay(d);
-        const past = d <= today;
-        const taken = busyDays.indexOf(iso) !== -1;
-        const cls = ['cal-day', taken ? 'taken' : (!past ? 'free' : ''), iso === selected ? 'sel' : '', d.getTime() === today.getTime() ? 'today' : ''].join(' ');
-        html += '<button type="button" class="' + cls + '" data-day="' + iso + '"' + (past || taken || !canBook ? ' disabled' : '') +
-          ' aria-label="' + n + '. ' + MONTHS[shown.getMonth()] + (taken ? ', zauzeto' : '') + '">' + n + '</button>';
-      }
-      root.querySelector('#cal-days').innerHTML = html;
-    }
-
-    root.querySelector('#cal-prev').addEventListener('click', function () {
-      shown = new Date(shown.getFullYear(), shown.getMonth() - 1, 1);
-      renderCalendar();
-    });
-    root.querySelector('#cal-next').addEventListener('click', function () {
-      shown = new Date(shown.getFullYear(), shown.getMonth() + 1, 1);
-      renderCalendar();
-    });
-    root.querySelector('#cal-days').addEventListener('click', function (ev) {
-      const day = ev.target.closest('[data-day]');
-      if (!day) return;
-      const time = dateInput.value.length === 16 ? dateInput.value.substring(11) : '10:00';
-      dateInput.value = day.getAttribute('data-day') + 'T' + time;
-      dateInput.dispatchEvent(new Event('input'));
-      renderCalendar();
-    });
-    dateInput.addEventListener('change', renderCalendar);
-
-    function loadBusyDays() {
-      RestClient.get('bookings/busy-days', function (days) {
-        if (!alive) return;
-        busyDays = days;
-        renderCalendar();
-      });
-    }
-    loadBusyDays();
 
     form.addEventListener('submit', function (ev) {
       ev.preventDefault();

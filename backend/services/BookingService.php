@@ -45,12 +45,6 @@ class BookingService extends BaseService
         return $this->bookingDao->getAllWithDetails();
     }
 
-    public function getBusyDays(): array
-    {
-        $days = array_map(fn(array $b): string => substr($b['event_datetime'], 0, 10), $this->bookingDao->getAcceptedFrom(date('Y-m-d')));
-        return array_values(array_unique($days));
-    }
-
     public function getByIdFor(int $id, array $currentUser): array
     {
         $booking = $this->getById($id);

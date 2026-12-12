@@ -6,9 +6,14 @@
     <span class="kicker d-block mb-3">Fotograf, Sarajevo</span>
     <h1 class="display-title hero-title">Trenuci koje ne možeš <em>ponoviti.</em></h1>
     <p class="hero-lead mt-4">Koncerti, sport, portreti i događaji. Emir Sijerčić snima ono što se desi jednom i čuva ga u jednoj fotografiji.</p>
-    <div class="d-flex flex-wrap gap-2 mt-4">
+    <div class="d-flex flex-wrap align-items-center gap-2 mt-4">
       <a class="btn btn-accent rounded-pill px-4 py-2" href="#booking">Naruči se</a>
       <a class="btn btn-ghost rounded-pill px-4 py-2" href="#galleries">Pogledaj galerije</a>
+      <a class="hero-rating" href="#reviews">
+        <span class="stars" id="home-rev-stars" aria-hidden="true"></span>
+        <span class="fw-bold" id="home-rev-score"></span>
+        <span>Provjereno pouzdan</span>
+      </a>
     </div>
   </div>
 
@@ -46,45 +51,30 @@
   </div>
 </section>
 
-<!-- bukiranje. external API (Mailtrap email)-->
 <section class="section">
   <div class="container">
-    <span class="kicker">Kako do termina</span>
-    <h2 class="display-title fs-1 mt-2 mb-5">Tri koraka</h2>
-    <div class="row g-4">
-      <div class="col-md-4">
-        <div class="step-num">1</div>
-        <h3 class="fs-4 mt-3">Izaberi termin</h3>
-        <p class="text-soft">Upiši datum i vrijeme koje ti odgovara, a Emir ti javi da li je slobodan.</p>
-        <a href="#booking">Naruči se <i class="bi bi-arrow-right"></i></a>
-      </div>
-      <div class="col-md-4">
-        <div class="step-num">2</div>
-        <h3 class="fs-4 mt-3">Pošalji zahtjev</h3>
-        <p class="text-soft">Upiši lokaciju, budžet i želje. Emir prihvata ili odbija zahtjev u svojoj kontrolnoj ploči.</p>
-      </div>
-      <div class="col-md-4" data-api="mailtrap">
-        <div class="step-num">3</div>
-        <h3 class="fs-4 mt-3">Potvrda na email</h3>
-        <p class="text-soft">Čim pošalješ zahtjev, stiže potvrda. Isto tako stiže i odgovor kad Emir odluči.</p>
-        <span class="badge badge-soft rounded-pill"><i class="bi bi-envelope-check me-1"></i>Vanjski API: Mailtrap</span>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- (entity: Reviews) -->
-<section class="section">
-  <div class="container">
-    <div class="card-panel p-4 p-md-5 d-flex flex-wrap justify-content-between align-items-center gap-4">
-      <div>
-        <span class="kicker">Recenzije</span>
-        <h2 class="display-title fs-2 mt-2 mb-2" id="home-rev-title">Recenzije klijenata</h2>
-        <p class="text-soft mb-0" id="home-rev-text">Klijenti ocjenjuju Emirov rad iz svog profila.</p>
-      </div>
-      <div class="d-flex flex-column align-items-start gap-2">
-        <span class="stars fs-4" id="home-rev-stars" aria-hidden="true"></span>
-        <a class="btn btn-ghost rounded-pill" href="#reviews">Pogledaj recenzije</a>
+    <div class="card-panel cta-band p-4 p-md-5">
+      <div class="row g-4 align-items-center">
+        <div class="col-lg-8">
+          <h2 class="display-title fs-1 mb-4">Kako doći do termina? Samo 3 koraka!</h2>
+          <div class="row g-3">
+            <div class="col-md-4 d-flex align-items-center gap-3">
+              <span class="step-num fs-1">1</span>
+              <span>Izaberi paket, datum i vrijeme</span>
+            </div>
+            <div class="col-md-4 d-flex align-items-center gap-3">
+              <span class="step-num fs-1">2</span>
+              <span>Pošalji zahtjev</span>
+            </div>
+            <div class="col-md-4 d-flex align-items-center gap-3">
+              <span class="step-num fs-1">3</span>
+              <span>Potvrda stiže na email</span>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-4 text-lg-end">
+          <a class="btn btn-accent btn-lg rounded-pill px-5 py-3" href="#booking">Naruči se</a>
+        </div>
       </div>
     </div>
   </div>

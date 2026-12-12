@@ -1,9 +1,5 @@
 <?php
 
-Flight::route('GET /bookings/busy-days', function () {
-    Flight::json(Flight::bookingService()->getBusyDays());
-});
-
 Flight::group('', function () {
     Flight::route('GET /bookings', function () {
         $status = Flight::request()->query['status'] ?? null;

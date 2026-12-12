@@ -2,7 +2,7 @@
 
 # PROJECT DESXRIPTION
 
-# This is a single page web application for photographer Emir Sijercic. it will include a portfolio, galleries, availability calender, booking requests, and announcments. its a university course project. keep the project simple and straight forward
+# This is a single page web application for photographer Emir Sijercic. it will include a portfolio, galleries, booking requests, and announcments. its a university course project. keep the project simple and straight forward
 
 # Stack:
 
@@ -18,7 +18,7 @@
 
 -backend and frontend code never get mixed. backend only returns JSON, frontend is just html, css and js.
 -the backend has 3 layers: routes, then services, then dao. routes only handle the http stuff. services have the business logic and validation and are the only ones allowed to call a dao. dao is the only layer that talks to the database. all daos extend a BaseDao.
--middleware has to be reusable and registered in flightphp, never copy pasted into routes. we need authentication (401 if the token is missing, wrong or expired), authorization by role (403), request logging and error handling.
+-middleware has to be reusable and registered in flightphp, never copy pasted into routes. we need authentication (401 if the token is missing, wrong or expired), authorization by role (403), request logging and error handling. SecurityHeadersMiddleware also adds security headers (nosniff, X-Frame-Options, CSP, Referrer-Policy, Cache-Control) to every api answer.
 -views in the frontend have no AJAX calls inside them. js/rest-client.js is the only file that calls $.ajax, the page scripts call RestClient.get/post/put/patch/delete/upload.
 -no javascript inside the view files. every view has its own script in js/pages/<view>-page.js with an init(root, param) function that router.js calls. scripts inside a view dont run when the router puts the page in.
 -every value that comes from the api goes through Utils.escape() before it is put into html, or is set with textContent. never build html from api data without escaping.
@@ -38,7 +38,8 @@
 
 # Database rules:
 
--the schema and sample data are in database/emir_photography.sql. if a table or column changes, update the sql file, the readme and the erd too.
+-the schema and starting data are in database/emir_photography.sql. if a table or column changes, update the sql file, the readme and the erd too.
+-no fake or test data in the sql file: only the two real accounts (admin, photographer), themes, photos, the price list and the about row. no made up clients, bookings, reviews, announcements or comments.
 -config.php is the Config class from the course reading. config.example.php is the same class with empty values.
 -BaseDao: one shared PDO connection and getAll, getById, insert, update, delete, plus query/queryUnique/execute helpers. every child dao passes its table and its list of writable columns to the parent constructor, columns that are not in the list are ignored. a child dao only adds the queries special for its table.
 -dates and times for comparisons are computed in php and passed as parameters, not with NOW() in sql.
@@ -88,5 +89,5 @@
 -no exec, system, eval, unserialize or user supplied urls in the backend.
 -frontend: the token is in localStorage and sent only in the Authorization header (no cookies). on 401 the user goes to #login, on 403 a toast shows the message. pages and buttons are hidden by role with data-role and data-auth attributes and by the guards in router.js, but the backend always checks again.
 -every form is validated in the browser (html attributes and small checks in the page script) and again in the service.
--entities: users, themes, photos, pricing_list, bookings, reviews, announcements, about (one row), plus the internal tables login_attempts and password_resets. when a table changes, update the sql file, the Lucid ERD ("Emir Photography ERD (Milestone 4)") and the README together.
--pages: home, about, galleries (lightbox), pricing, booking (with the availability calendar from GET /bookings/busy-days), reviews, login, register, reset-password, profile, dashboard (photographer + admin), admin (admin only).
+-entities: users, themes, photos, pricing_list, bookings, reviews, announcements, about (one row), plus the internal tables login_attempts and password_resets. when a table changes, update the sql file, the Lucid ERD ("Emir Photography ERD (Milestone 4, final)") and the README together.
+-pages: home, about, galleries (lightbox), pricing, booking, reviews, login, register, reset-password, profile, dashboard (photographer + admin), admin (admin only).

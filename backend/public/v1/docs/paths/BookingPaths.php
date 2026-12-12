@@ -5,17 +5,6 @@ use OpenApi\Attributes as OA;
 class BookingPaths
 {
     #[OA\Get(
-        path: '/bookings/busy-days',
-        tags: ['bookings'],
-        summary: 'Zauzeti dani (prihvaćeni termini), bez ličnih podataka',
-        security: [],
-        responses: [
-            new OA\Response(response: 200, description: 'Datumi', content: new OA\JsonContent(type: 'array', items: new OA\Items(type: 'string', format: 'date'), example: ['2026-12-12']))
-        ]
-    )]
-    public function getBookingsBusyDays() {}
-
-    #[OA\Get(
         path: '/bookings',
         tags: ['bookings'],
         summary: 'Zahtjevi (klijent samo svoje, fotograf i admin sve)',

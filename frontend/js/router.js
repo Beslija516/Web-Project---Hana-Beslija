@@ -8,7 +8,7 @@
     about:            { view: 'about',          title: 'O Emiru',           theme: 'portreti', page: AboutPage },
     galleries:        { view: 'galleries',      title: 'Galerije',          theme: 'koncerti', page: GalleriesPage },
     pricing:          { view: 'pricing',        title: 'Cjenovnik',         theme: 'dogadjaji', page: PricingPage },
-    booking:          { view: 'booking',        title: 'Naruči se',         theme: 'studio',   page: BookingPage },
+    booking:          { view: 'booking',        title: 'Naruči se',         theme: 'sport',    page: BookingPage },
     reviews:          { view: 'reviews',        title: 'Recenzije',         theme: 'portreti', page: ReviewsPage },
     login:            { view: 'login',          title: 'Prijava',           theme: 'studio',   page: LoginPage, guest: true },
     register:         { view: 'register',       title: 'Registracija',      theme: 'studio',   page: RegisterPage, guest: true },

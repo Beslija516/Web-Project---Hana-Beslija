@@ -1,17 +1,10 @@
-<section class="container page-head">
-  <span class="kicker">Naruči se</span>
-  <h1 class="display-title mt-2 mb-3">Pošalji zahtjev za termin</h1>
-  <p class="text-soft mb-0">Izaberi paket, popuni formu, a Emir ti se javlja s odgovorom. Polja označena zvjezdicom su obavezna.</p>
-</section>
-
-<section class="container pb-5">
-  <a class="kicker text-decoration-none" href="#pricing">Cjenovnik</a>
-  <div class="row g-3 mt-1" id="booking-prices"></div>
+<section class="container page-head text-center">
+  <h1 class="display-title mb-0">Pošalji zahtjev za termin</h1>
 </section>
 
 <section class="container pb-5 mb-lg-5">
-  <div class="row g-4">
-    <div class="col-lg-8 col-xl-7">
+  <div class="row justify-content-center">
+    <div class="col-lg-10 col-xl-8">
       <div class="alert alert-secondary d-none" id="booking-guest" role="note">
         <i class="bi bi-person-check me-1"></i>
         Za slanje zahtjeva trebaš biti <a href="#login">prijavljen</a>. Ime, email i telefon uzimamo iz tvog profila.
@@ -21,57 +14,46 @@
         <i class="bi bi-info-circle me-1"></i>Zahtjeve šalju klijenti. Zahtjeve vidiš u <a href="#dashboard">kontrolnoj ploči</a>.
       </div>
 
-      <form class="card-panel p-4 p-md-5" id="booking-form" novalidate>
-        <div class="row g-3">
+      <form class="card-panel booking-card p-4 p-md-5" id="booking-form" novalidate>
+        <div class="row g-4">
           <div class="col-12">
             <label class="form-label" for="b-package">Paket</label>
-            <select class="form-select" id="b-package" name="pricing_id">
-              <option value="">Nisam siguran/na, dogovorit ćemo se</option>
-            </select>
+            <div class="d-flex flex-column flex-sm-row gap-2">
+              <select class="form-select form-select-lg" id="b-package" name="pricing_id">
+                <option value="">Nisam siguran/na, dogovorit ćemo se</option>
+              </select>
+              <a class="btn btn-ghost btn-lg rounded-pill px-4 text-nowrap" href="#pricing">Pogledaj pakete <i class="bi bi-arrow-right ms-1"></i></a>
+            </div>
           </div>
           <div class="col-md-6">
             <label class="form-label" for="b-datetime">Datum i vrijeme *</label>
-            <input class="form-control" id="b-datetime" name="event_datetime" type="datetime-local" required>
-            <div class="invalid-feedback">Izaberi slobodan datum u budućnosti.</div>
+            <input class="form-control form-control-lg" id="b-datetime" name="event_datetime" type="datetime-local" required>
+            <div class="invalid-feedback">Izaberi datum i vrijeme u budućnosti.</div>
           </div>
           <div class="col-md-6">
             <label class="form-label" for="b-budget">Budžet (KM)</label>
-            <input class="form-control" id="b-budget" name="budget" type="number" min="0" max="999999" step="1">
+            <input class="form-control form-control-lg" id="b-budget" name="budget" type="number" min="0" max="999999" step="1">
+            <div class="form-text">Upisuje se cijena paketa, možeš je promijeniti.</div>
             <div class="invalid-feedback">Budžet mora biti broj od 0 do 999999.</div>
           </div>
           <div class="col-12">
             <label class="form-label" for="b-location">Lokacija *</label>
-            <input class="form-control" id="b-location" name="location" type="text" required minlength="2" maxlength="150" placeholder="Grad, mjesto ili adresa">
+            <input class="form-control form-control-lg" id="b-location" name="location" type="text" required minlength="2" maxlength="150" placeholder="Grad, mjesto ili adresa">
             <div class="invalid-feedback">Lokacija je obavezna (2 do 150 znakova).</div>
           </div>
           <div class="col-12">
             <label class="form-label" for="b-notes">Opis i želje</label>
-            <textarea class="form-control" id="b-notes" name="requirements" rows="4" maxlength="2000" placeholder="Šta želiš da se snimi, koliko ljudi, koliko traje..."></textarea>
+            <textarea class="form-control" id="b-notes" name="requirements" rows="5" maxlength="2000" placeholder="Šta želiš da se snimi, koliko ljudi, koliko traje..."></textarea>
           </div>
         </div>
 
-        <button class="btn btn-accent rounded-pill px-4 py-2 mt-4" type="submit">Pošalji zahtjev</button>
-        <p class="text-dim small mt-3 mb-0"><i class="bi bi-envelope-check me-1"></i>Potvrda stiže na email (vanjski API: Mailtrap).</p>
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mt-4">
+          <p class="text-dim small mb-0"><i class="bi bi-envelope-check me-1"></i>Potvrda stiže na email.</p>
+          <button class="btn btn-accent btn-lg rounded-pill px-5" type="submit">Pošalji zahtjev</button>
+        </div>
       </form>
 
       <div class="email-status mt-4 d-none" id="booking-result" aria-live="polite"></div>
-    </div>
-
-    <div class="col-lg-4 col-xl-5">
-      <div class="card-panel p-4">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-          <button type="button" class="btn btn-ghost btn-sm rounded-circle" id="cal-prev" aria-label="Prethodni mjesec"><i class="bi bi-chevron-left"></i></button>
-          <h2 class="fs-5 mb-0" id="cal-title" aria-live="polite"></h2>
-          <button type="button" class="btn btn-ghost btn-sm rounded-circle" id="cal-next" aria-label="Sljedeći mjesec"><i class="bi bi-chevron-right"></i></button>
-        </div>
-        <div class="cal-dow mono"><span>Pon</span><span>Uto</span><span>Sri</span><span>Čet</span><span>Pet</span><span>Sub</span><span>Ned</span></div>
-        <div class="cal-days" id="cal-days"></div>
-        <div class="d-flex flex-wrap gap-3 small text-soft mt-3">
-          <span><span class="legend-dot cal-legend-free"></span> slobodno</span>
-          <span><span class="legend-dot cal-legend-taken"></span> zauzeto</span>
-        </div>
-        <p class="text-dim small mt-2 mb-0">Klikni na slobodan dan da ga izabereš u formi.</p>
-      </div>
     </div>
   </div>
 </section>

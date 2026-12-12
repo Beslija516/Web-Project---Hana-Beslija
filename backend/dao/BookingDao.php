@@ -41,12 +41,4 @@ class BookingDao extends BaseDao
             ['day_start' => $dayStart, 'day_end' => $dayEnd]
         );
     }
-
-    public function getAcceptedFrom(string $from): array
-    {
-        return $this->query(
-            "SELECT event_datetime FROM bookings WHERE status = 'accepted' AND event_datetime >= :from ORDER BY event_datetime",
-            ['from' => $from]
-        );
-    }
 }

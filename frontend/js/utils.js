@@ -206,7 +206,7 @@ const Utils = {
       .map(function (p) { return '<p class="text-soft">' + Utils.escape(p.trim()) + '</p>'; }).join('');
   },
 
-  pricingCards: function (items, pickButton) {
+  pricingCards: function (items) {
     const e = Utils.escape;
     return items.map(function (p) {
       const features = (p.included_features || '').split(',').filter(function (f) { return f.trim() !== ''; });
@@ -215,9 +215,7 @@ const Utils = {
         '<div class="price">' + e(Utils.number(p.price)) + '<small>KM</small></div>' +
         (p.description ? '<p class="text-soft mb-0">' + e(p.description) + '</p>' : '') +
         '<ul>' + features.map(function (f) { return '<li>' + e(f.trim()) + '</li>'; }).join('') + '</ul>' +
-        (pickButton
-          ? '<button type="button" class="btn btn-ghost rounded-pill mt-auto" data-pick="' + e(p.id) + '">Izaberi</button>'
-          : '<a class="btn btn-ghost rounded-pill mt-auto" href="#booking/' + e(p.id) + '">Naruči ovaj paket</a>') +
+        '<a class="btn btn-ghost rounded-pill mt-auto" href="#booking/' + e(p.id) + '">Naruči ovaj paket</a>' +
         '</div></div>';
     }).join('') || '<p class="text-dim">Cjenovnik još nije unesen.</p>';
   },

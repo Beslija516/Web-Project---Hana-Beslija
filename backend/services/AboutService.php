@@ -25,8 +25,6 @@ class AboutService extends BaseService
         $this->dao->update(self::ABOUT_ID, [
             'bio'              => Validator::optionalText($data['bio'] ?? null, 'Biografija', 5000),
             'years_experience' => Validator::integer($data['years_experience'] ?? 0, 'Godine iskustva', 0, 100),
-            'events_count'     => Validator::integer($data['events_count'] ?? 0, 'Broj događaja', 0, 1000000),
-            'clients_count'    => Validator::integer($data['clients_count'] ?? 0, 'Broj klijenata', 0, 1000000),
         ]);
         return $this->get();
     }
