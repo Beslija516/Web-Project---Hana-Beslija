@@ -89,3 +89,30 @@ the next cases came from the check of the whole project before submitting:
 5.  the readme told me to open the frontend with php -S localhost:8000 (or live server) while the backend runs on apache. those are two different origins, so in milestone 4 the browser would block the ajax calls to the backend. the fix was to open the frontend through the same apache
 
 6.  the readme claude with my instructions said the sql file creates the database itself, but there was no CREATE DATABASE in it, so the import failed if no database was selected first. i added CREATE DATABASE IF NOT EXISTS and USE at the top. the ERD was also still the milestone 1 draft and was missing the columns we added in milestone 2 (themes.slug, themes.color, photos.is_featured, users.avatar_path, announcements.is_active), so I made a new one in lucidchart from the current schema.
+
+## Milestone 4: authentication, middleware, logging, connected frontend
+
+**AI tools used:** Claude (agent with a terminal)
+
+**What i used it for:** i gave Claude the course repo up to week 10 and readings 09 to 12, then my project. it wrote JWT login, the middleware (auth, role, request log, error, security headers), info and error logs, connected the whole frontend with AJAX following week 10 (rest-client.js as the only place with $.ajax, one page script per view) and added the security protections from the lectures. at the end i went through the app page by page with Claude and removed what didn't fit: photo comments, the booking calendar, the Postman collection, fake data in the sql file, and the event/client counters on the about page. i also redesigned the booking, about, pricing and home pages.
+
+**Main prompts:**
+
+- do everything that needs to be done for milestone 4, use the structure from the course repo, if something isnt in the repo make it as simple as possible
+- add security features so that sql injection, xss, idor, csrf, ssrf, broken authentication, mass assignment, unrestricted file upload, open redirect and clickjacking are not possible
+- remove comments on single photos and the calendar on the booking page completely, no fake data in the database
+- redo the erd diagram now that we removed some functionalities
+
+**Where the AI was wrong:**
+
+1. photo upload didn't work in the browser even though the API test passed. info.log showed `POST /photos 400` "Fotografija je obavezna".the file input had no `name`, so `new FormData(form)` never sent the file. the file is added with data.append('photo', file).
+
+2. AboutPaths.php was a copy of `AuthPaths.php` (`class AuthPaths`). comparing paths files with route files. swagger.php loads all paths files, so PHP stopped with "cannot redeclare class" and Swagger broke. a real `AboutPaths` class for the /about routes.
+
+3. the AI filled the sql file with made up clients, bookings, reviews and comments. deleted photo comments still showed up in the dashboard. a new sql file without fake data, re-imported, and a "no fake data" rule in AGENTS.md.
+
+4. after the booking page rewrite the form did nothing and put the data into the url. the url had `?pricing_id=&event_datetime=...`. Chrome used the old booking-page.js from cache, which crashed looking for the removed calendar. cleared the cache, and while working i keep F12 open with "Disable cache".
+
+5. generally the biggest problem i had this milestone was removing all the unnessesary things claude added in the process. there are still lots of weird texts, redundant buttons and weird style choices on some parts of the app which i have to go over again.
+
+**How it was tested:** every route was called with correct data, wrong data, no token and the wrong role (200, 201, 400, 401, 403, 404, 500), and i clicked through the app as admin, photographer and client. i checked every single button, request, even forgotten password through the API. Swagger was generated and checked after the last changes to About php.

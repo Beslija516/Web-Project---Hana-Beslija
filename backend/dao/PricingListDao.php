@@ -5,12 +5,11 @@ class PricingListDao extends BaseDao
 {
     public function __construct()
     {
-        parent::__construct('pricing_list');
+        parent::__construct('pricing_list', ['service_name', 'price', 'description', 'included_features']);
     }
 
     public function getAllByPrice(): array
     {
-        $stmt = $this->connection->query('SELECT * FROM pricing_list ORDER BY price');
-        return $stmt->fetchAll();
+        return $this->query('SELECT * FROM pricing_list ORDER BY price, id');
     }
 }

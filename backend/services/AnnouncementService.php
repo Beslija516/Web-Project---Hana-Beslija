@@ -1,18 +1,17 @@
 <?php
 require_once __DIR__ . '/BaseService.php';
 require_once __DIR__ . '/../dao/AnnouncementDao.php';
-require_once __DIR__ . '/../dao/UserDao.php';
 
 class AnnouncementService extends BaseService
 {
+    protected string $notFoundMessage = 'Najava nije pronađena';
+
     private AnnouncementDao $announcementDao;
-    private UserDao $userDao;
 
     public function __construct()
     {
         $this->announcementDao = new AnnouncementDao();
         parent::__construct($this->announcementDao);
-        $this->userDao = new UserDao();
     }
 
     public function getAll(): array
@@ -22,57 +21,41 @@ class AnnouncementService extends BaseService
 
     public function getActive(): array
     {
-        return array_values(array_filter(
-            $this->announcementDao->getAllWithAuthor(),
-            fn(array $a): bool => (int) $a['is_active'] === 1
-        ));
+        return $this->announcementDao->getActiveWithAuthor();
     }
 
-    public function create(array $data): array
+    public function getById(int $id): array
+    {
+        $announcement = $id > 0 ? $this->announcementDao->getByIdWithAuthor($id) : null;
+        if ($announcement === null) {
+            throw new NotFoundException($this->notFoundMessage);
+        }
+        return $announcement;
+    }
+
+    public function create(array $data, array $currentUser): array
     {
         $clean = $this->validate($data);
-
-        $authorId = (int) ($data['author_id'] ?? 0);
-        $author = $this->userDao->getById($authorId);
-        if ($author === null) {
-            throw new InvalidArgumentException('Autor ne postoji');
-        }
-        if (!in_array($author['role'], ['photographer', 'admin'], true)) {
-            throw new DomainException('Samo fotograf ili admin mogu objavljivati najave');
-        }
-        $clean['author_id'] = $authorId;
-
-        return $this->dao->insert($clean);
+        $clean['author_id'] = (int) $currentUser['id'];
+        $created = $this->dao->insert($clean);
+        return $this->getById($created['id']);
     }
 
-    public function update(int $id, array $data): ?array
+    public function update(int $id, array $data): array
     {
-        if ($this->getById($id) === null) {
-            return null;
-        }
+        $this->getById($id);
         $this->dao->update($id, $this->validate($data));
-        return $this->dao->getById($id);
+        return $this->getById($id);
     }
 
     private function validate(array $data): array
     {
-        $title = trim($data['title'] ?? '');
-        if ($title === '') {
-            throw new InvalidArgumentException('Naslov je obavezan');
-        }
-        if (mb_strlen($title) > 150) {
-            throw new InvalidArgumentException('Naslov je predug (max 150 znakova)');
-        }
-
-        $content = trim($data['content'] ?? '');
-        if ($content === '') {
-            throw new InvalidArgumentException('Tekst najave je obavezan');
-        }
-
+        Validator::required($data, ['title' => 'Naslov', 'content' => 'Tekst najave']);
+        $active = $data['is_active'] ?? false;
         return [
-            'title'     => $title,
-            'content'   => $content,
-            'is_active' => !empty($data['is_active']) ? 1 : 0,
+            'title'     => Validator::text($data['title'], 'Naslov', 2, 150),
+            'content'   => Validator::text($data['content'], 'Tekst najave', 2, 2000),
+            'is_active' => ($active === true || $active === 1 || $active === '1' || $active === 'true' || $active === 'on') ? 1 : 0,
         ];
     }
 }

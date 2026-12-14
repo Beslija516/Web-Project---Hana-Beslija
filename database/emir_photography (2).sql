@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Oct 30, 2026 at 06:12 PM
+-- Generation Time: Dec 12, 2026 at 02:33 PM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
@@ -20,9 +20,39 @@ SET time_zone = "+00:00";
 --
 -- Database: `emir_photography`
 --
-
+DROP DATABASE IF EXISTS `emir_photography`;
 CREATE DATABASE IF NOT EXISTS `emir_photography` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE `emir_photography`;
+-- --------------------------------------------------------
+--
+-- Table structure for table `about`
+--
+
+CREATE TABLE `about` (
+  `id` int(11) NOT NULL,
+  `bio` text DEFAULT NULL,
+  `years_experience` int(11) NOT NULL DEFAULT 0,
+  `photo_path` varchar(255) DEFAULT NULL,
+  `updated_at` datetime DEFAULT current_timestamp() ON UPDATE current_timestamp()
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
+--
+-- Dumping data for table `about`
+--
+
+INSERT INTO `about` (
+    `id`,
+    `bio`,
+    `years_experience`,
+    `photo_path`,
+    `updated_at`
+  )
+VALUES (
+    1,
+    'Student International University of Sarajevo, 2. godina Visual Arts and Design studija. Od opreme imam....',
+    3,
+    'assets/uploads/5f7330622c0e1d61a1da1b6d7453fd46.png',
+    '2026-12-11 23:27:07'
+  );
 -- --------------------------------------------------------
 --
 -- Table structure for table `announcements`
@@ -50,19 +80,11 @@ INSERT INTO `announcements` (
   )
 VALUES (
     1,
-    2,
-    'Slobodni termini u novembru',
-    'Još ima slobodnih vikend termina u novembru. Pošaljite upit kroz formu Naruči se.',
+    3,
+    'Slikanje na ferhadiji',
+    'Dodjite na grupni termin, 13.12.2026. u 13:00',
     1,
-    '2026-10-29 14:28:04'
-  ),
-  (
-    2,
-    2,
-    'Nova galerija: koncerti',
-    'Dodane su nove fotografije sa koncerata u galeriju Koncerti.',
-    1,
-    '2026-10-29 14:28:04'
+    '2026-12-12 14:29:20'
   );
 -- --------------------------------------------------------
 --
@@ -97,48 +119,60 @@ INSERT INTO `bookings` (
   )
 VALUES (
     1,
-    3,
-    2,
-    'Ilidža, Sarajevo',
-    '2026-11-14 17:00:00',
-    250.00,
-    'Rođendan za 30 osoba, fotografije i vani i unutra.',
-    'accepted',
-    '2026-10-29 14:28:04'
-  ),
-  (
-    2,
-    3,
     1,
-    'Vrelo Bosne',
-    '2026-11-21 10:00:00',
-    150.00,
-    'Porodični portret, četiri osobe.',
+    NULL,
+    'Ilidža, Sarajevo',
+    '2026-12-18 18:00:00',
+    333.00,
+    'Porodično okupljanje, oko 2 sata slikanja u zatvorenom.',
     'pending',
-    '2026-10-29 14:28:04'
+    '2026-12-11 23:11:45'
+  ),
+  (
+    2,
+    1,
+    1,
+    'Sarajevo',
+    '2026-12-25 13:52:00',
+    90.00,
+    NULL,
+    'accepted',
+    '2026-12-12 13:48:50'
   ),
   (
     3,
-    4,
-    3,
-    'Zetra, Sarajevo',
-    '2026-12-05 20:00:00',
-    300.00,
-    'Koncert lokalnog benda.',
-    'pending',
-    '2026-10-29 14:28:04'
-  ),
-  (
-    4,
     4,
     NULL,
-    'Baščaršija, Sarajevo',
-    '2026-11-08 12:00:00',
-    100.00,
-    'Kratko fotografisanje za Instagram.',
-    'rejected',
-    '2026-10-29 14:28:04'
+    'Sarajevo',
+    '2026-12-15 17:00:00',
+    20.00,
+    'Jednu sliku za story',
+    'pending',
+    '2026-12-12 13:49:49'
   );
+-- --------------------------------------------------------
+--
+-- Table structure for table `login_attempts`
+--
+
+CREATE TABLE `login_attempts` (
+  `id` int(11) NOT NULL,
+  `email` varchar(150) NOT NULL,
+  `ip_address` varchar(45) NOT NULL,
+  `attempted_at` datetime NOT NULL
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
+-- --------------------------------------------------------
+--
+-- Table structure for table `password_resets`
+--
+
+CREATE TABLE `password_resets` (
+  `id` int(11) NOT NULL,
+  `user_id` int(11) NOT NULL,
+  `token_hash` char(64) NOT NULL,
+  `expires_at` datetime NOT NULL,
+  `used_at` datetime DEFAULT NULL
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
 -- --------------------------------------------------------
 --
 -- Table structure for table `photos`
@@ -372,7 +406,7 @@ INSERT INTO `pricing_list` (
 VALUES (
     1,
     'Portret paket',
-    150.00,
+    90.00,
     'Portretno fotografisanje na lokaciji po izboru.',
     '1 sat snimanja, 20 obrađenih fotografija'
   ),
@@ -407,8 +441,10 @@ CREATE TABLE `reviews` (
   `user_id` int(11) NOT NULL,
   `rating` int(11) NOT NULL,
   `comment` text DEFAULT NULL,
-  `status` varchar(20) NOT NULL DEFAULT 'pending',
-  `created_at` datetime DEFAULT current_timestamp()
+  `created_at` datetime DEFAULT current_timestamp(),
+  CONSTRAINT `rating_1_to_5` CHECK (
+    `rating` BETWEEN 1 AND 5
+  )
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
 --
 -- Dumping data for table `reviews`
@@ -419,32 +455,21 @@ INSERT INTO `reviews` (
     `user_id`,
     `rating`,
     `comment`,
-    `status`,
     `created_at`
   )
 VALUES (
     1,
-    3,
+    1,
     5,
-    'Odlične fotografije sa rođendana, sve preporuke!',
-    'approved',
-    '2026-10-29 14:28:04'
+    'Prijatan, profesionalan i saradljiv.',
+    '2026-12-11 23:56:48'
   ),
   (
     2,
     4,
-    4,
-    'Brz i profesionalan, fotografije stigle za tri dana.',
-    'approved',
-    '2026-10-29 14:28:04'
-  ),
-  (
-    3,
     5,
-    1,
-    'Neprikladan komentar.',
-    'hidden',
-    '2026-10-29 14:28:04'
+    'slike su fenomenalne',
+    '2026-12-12 13:31:32'
   );
 -- --------------------------------------------------------
 --
@@ -531,62 +556,45 @@ INSERT INTO `users` (
 VALUES (
     1,
     'Hana Bešlija',
-    'admin@photo.ba',
-    '$2y$10$adVKglXJ5JWwKg.By1KY.eW0PQC89InuBkUuY27A50vIgWnbtX/ka',
+    'beslijahana@gmail.com',
+    '$2y$10$/Y44x5XRGjP/jYERFswv9e18AZPaqbqHsaQCCmC4aZXTsILc9Cqpe',
     'admin',
-    '061 111 111',
-    NULL,
-    'active',
-    '2026-10-29 14:28:04'
-  ),
-  (
-    2,
-    'Emir Sijerčić',
-    'emir@photo.ba',
-    '$2y$10$gN20vB1VFHcD/FIbqhowjeduO9mpUcBTIWXovmNTssLDwjFVW4GpK',
-    'photographer',
-    '061 222 222',
-    NULL,
+    '061 807 454',
+    'assets/uploads/bff03ffd54ed7be47faa2c3faa8d2ffa.png',
     'active',
     '2026-10-29 14:28:04'
   ),
   (
     3,
-    'Amra Hodžić',
-    'amra@example.com',
-    '$2y$10$F3HDMi513ukT/izr/QzY9OhempzwoE3FIcng7zo9brXn1059F.5by',
-    'client',
-    '062 333 333',
+    'Emir',
+    'emirsijercic88@gmail.com',
+    '$2y$10$jQI/apKGPkUQUkGJWbP6R.Fl1JcHtUT5rIK8r9Tpyl0esdRpgiy7G',
+    'photographer',
+    '061 000 000',
     NULL,
     'active',
-    '2026-10-29 14:28:04'
+    '2026-12-12 13:25:03'
   ),
   (
     4,
-    'Tarik Mujić',
-    'tarik@example.com',
-    '$2y$10$F3HDMi513ukT/izr/QzY9OhempzwoE3FIcng7zo9brXn1059F.5by',
+    'Ilan Beslija',
+    'ilanbeslija@stu.ibu.edu.ba',
+    '$2y$10$Gb9935RB6Qq9vcYawjZYhu1dStV953VAUlX5YI/2Vhg0wfm56E8KS',
     'client',
-    '063 444 444',
+    '062 366 165',
     NULL,
     'active',
-    '2026-10-29 14:28:04'
-  ),
-  (
-    5,
-    'Lejla Kovačević',
-    'lejla@example.com',
-    '$2y$10$F3HDMi513ukT/izr/QzY9OhempzwoE3FIcng7zo9brXn1059F.5by',
-    'client',
-    NULL,
-    NULL,
-    'banned',
-    '2026-10-29 14:28:04'
+    '2026-12-12 13:31:13'
   );
 --
 -- Indexes for dumped tables
 --
 
+--
+-- Indexes for table `about`
+--
+ALTER TABLE `about`
+ADD PRIMARY KEY (`id`);
 --
 -- Indexes for table `announcements`
 --
@@ -600,6 +608,19 @@ ALTER TABLE `bookings`
 ADD PRIMARY KEY (`id`),
   ADD KEY `user_id` (`user_id`),
   ADD KEY `pricing_id` (`pricing_id`);
+--
+-- Indexes for table `login_attempts`
+--
+ALTER TABLE `login_attempts`
+ADD PRIMARY KEY (`id`),
+  ADD KEY `email_time` (`email`, `attempted_at`);
+--
+-- Indexes for table `password_resets`
+--
+ALTER TABLE `password_resets`
+ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `token_hash` (`token_hash`),
+  ADD KEY `user_id` (`user_id`);
 --
 -- Indexes for table `photos`
 --
@@ -616,6 +637,7 @@ ADD PRIMARY KEY (`id`);
 --
 ALTER TABLE `reviews`
 ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `one_review_per_user` (`user_id`),
   ADD KEY `user_id` (`user_id`);
 --
 -- Indexes for table `themes`
@@ -635,23 +657,39 @@ ADD PRIMARY KEY (`id`),
 --
 
 --
+-- AUTO_INCREMENT for table `about`
+--
+ALTER TABLE `about`
+MODIFY `id` int(11) NOT NULL AUTO_INCREMENT,
+  AUTO_INCREMENT = 2;
+--
 -- AUTO_INCREMENT for table `announcements`
 --
 ALTER TABLE `announcements`
 MODIFY `id` int(11) NOT NULL AUTO_INCREMENT,
-  AUTO_INCREMENT = 3;
+  AUTO_INCREMENT = 2;
 --
 -- AUTO_INCREMENT for table `bookings`
 --
 ALTER TABLE `bookings`
 MODIFY `id` int(11) NOT NULL AUTO_INCREMENT,
-  AUTO_INCREMENT = 5;
+  AUTO_INCREMENT = 4;
+--
+-- AUTO_INCREMENT for table `login_attempts`
+--
+ALTER TABLE `login_attempts`
+MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+--
+-- AUTO_INCREMENT for table `password_resets`
+--
+ALTER TABLE `password_resets`
+MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 --
 -- AUTO_INCREMENT for table `photos`
 --
 ALTER TABLE `photos`
 MODIFY `id` int(11) NOT NULL AUTO_INCREMENT,
-  AUTO_INCREMENT = 21;
+  AUTO_INCREMENT = 33;
 --
 -- AUTO_INCREMENT for table `pricing_list`
 --
@@ -663,7 +701,7 @@ MODIFY `id` int(11) NOT NULL AUTO_INCREMENT,
 --
 ALTER TABLE `reviews`
 MODIFY `id` int(11) NOT NULL AUTO_INCREMENT,
-  AUTO_INCREMENT = 4;
+  AUTO_INCREMENT = 3;
 --
 -- AUTO_INCREMENT for table `themes`
 --
@@ -675,7 +713,7 @@ MODIFY `id` int(11) NOT NULL AUTO_INCREMENT,
 --
 ALTER TABLE `users`
 MODIFY `id` int(11) NOT NULL AUTO_INCREMENT,
-  AUTO_INCREMENT = 6;
+  AUTO_INCREMENT = 5;
 --
 -- Constraints for dumped tables
 --
@@ -692,6 +730,11 @@ ALTER TABLE `bookings`
 ADD CONSTRAINT `bookings_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
   ADD CONSTRAINT `bookings_ibfk_2` FOREIGN KEY (`pricing_id`) REFERENCES `pricing_list` (`id`) ON DELETE
 SET NULL;
+--
+-- Constraints for table `password_resets`
+--
+ALTER TABLE `password_resets`
+ADD CONSTRAINT `password_resets_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
 --
 -- Constraints for table `photos`
 --

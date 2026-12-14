@@ -7,9 +7,10 @@ class ThemePaths
     #[OA\Get(
         path: '/themes',
         tags: ['themes'],
-        summary: 'Sve teme',
+        summary: 'Svi zapisi (themes)',
+        security: [],
         responses: [
-            new OA\Response(response: 200, description: 'Sve teme, sortirane po nazivu', content: new OA\JsonContent(type: 'array', items: new OA\Items(ref: '#/components/schemas/Theme')))
+            new OA\Response(response: 200, description: 'Lista', content: new OA\JsonContent(type: 'array', items: new OA\Items(ref: '#/components/schemas/Theme')))
         ]
     )]
     public function getThemes() {}
@@ -17,13 +18,14 @@ class ThemePaths
     #[OA\Get(
         path: '/themes/{id}',
         tags: ['themes'],
-        summary: 'Jedna tema',
+        summary: 'Jedan zapis',
+        security: [],
         parameters: [
             new OA\Parameter(name: 'id', in: 'path', required: true, example: 1, schema: new OA\Schema(type: 'integer'))
         ],
         responses: [
             new OA\Response(response: 200, description: 'Pronađeno', content: new OA\JsonContent(ref: '#/components/schemas/Theme')),
-            new OA\Response(response: 404, description: 'Tema nije pronađena', content: new OA\JsonContent(ref: '#/components/schemas/Error'))
+            new OA\Response(response: 404, ref: '#/components/responses/NotFound')
         ]
     )]
     public function getThemesById() {}
@@ -31,11 +33,13 @@ class ThemePaths
     #[OA\Post(
         path: '/themes',
         tags: ['themes'],
-        summary: 'Nova tema',
+        summary: 'Novi zapis (fotograf i admin)',
         requestBody: new OA\RequestBody(required: true, content: new OA\JsonContent(ref: '#/components/schemas/ThemeInput')),
         responses: [
             new OA\Response(response: 201, description: 'Kreirano', content: new OA\JsonContent(ref: '#/components/schemas/Theme')),
-            new OA\Response(response: 400, description: 'Neispravni podaci ili prekršeno pravilo', content: new OA\JsonContent(ref: '#/components/schemas/Error'))
+            new OA\Response(response: 400, ref: '#/components/responses/BadRequest'),
+            new OA\Response(response: 401, ref: '#/components/responses/Unauthorized'),
+            new OA\Response(response: 403, ref: '#/components/responses/Forbidden')
         ]
     )]
     public function postThemes() {}
@@ -43,15 +47,17 @@ class ThemePaths
     #[OA\Put(
         path: '/themes/{id}',
         tags: ['themes'],
-        summary: 'Izmijeni temu',
+        summary: 'Izmijeni zapis (fotograf i admin)',
         parameters: [
             new OA\Parameter(name: 'id', in: 'path', required: true, example: 1, schema: new OA\Schema(type: 'integer'))
         ],
         requestBody: new OA\RequestBody(required: true, content: new OA\JsonContent(ref: '#/components/schemas/ThemeInput')),
         responses: [
             new OA\Response(response: 200, description: 'Izmijenjeno', content: new OA\JsonContent(ref: '#/components/schemas/Theme')),
-            new OA\Response(response: 400, description: 'Neispravni podaci ili slug već postoji', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
-            new OA\Response(response: 404, description: 'Tema nije pronađena', content: new OA\JsonContent(ref: '#/components/schemas/Error'))
+            new OA\Response(response: 400, ref: '#/components/responses/BadRequest'),
+            new OA\Response(response: 401, ref: '#/components/responses/Unauthorized'),
+            new OA\Response(response: 403, ref: '#/components/responses/Forbidden'),
+            new OA\Response(response: 404, ref: '#/components/responses/NotFound')
         ]
     )]
     public function putThemesById() {}
@@ -59,14 +65,15 @@ class ThemePaths
     #[OA\Delete(
         path: '/themes/{id}',
         tags: ['themes'],
-        summary: 'Obriši temu',
+        summary: 'Obriši zapis (fotograf i admin)',
         parameters: [
             new OA\Parameter(name: 'id', in: 'path', required: true, example: 1, schema: new OA\Schema(type: 'integer'))
         ],
         responses: [
             new OA\Response(response: 200, description: 'Obrisano', content: new OA\JsonContent(ref: '#/components/schemas/Message')),
-            new OA\Response(response: 400, description: 'Tema ima fotografije', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
-            new OA\Response(response: 404, description: 'Tema nije pronađena', content: new OA\JsonContent(ref: '#/components/schemas/Error'))
+            new OA\Response(response: 401, ref: '#/components/responses/Unauthorized'),
+            new OA\Response(response: 403, ref: '#/components/responses/Forbidden'),
+            new OA\Response(response: 404, ref: '#/components/responses/NotFound')
         ]
     )]
     public function deleteThemesById() {}

@@ -9,6 +9,8 @@ class BookingService extends BaseService
 {
     private const STATUSES = ['pending', 'accepted', 'rejected'];
 
+    protected string $notFoundMessage = 'Zahtjev nije pronađen';
+
     private BookingDao $bookingDao;
     private UserDao $userDao;
     private PricingListDao $pricingListDao;
@@ -23,84 +25,92 @@ class BookingService extends BaseService
         $this->mailtrapService = new MailtrapService();
     }
 
-    public function getAll(): array
+    public function getById(int $id): array
     {
-        return $this->bookingDao->getAllWithDetails();
-    }
-
-    public function getByStatus(string $status): array
-    {
-        $this->checkStatus($status);
-        return $this->bookingDao->getByStatus($status);
-    }
-
-    public function getByUser(int $userId): array
-    {
-        return $this->bookingDao->getByUserId($userId);
-    }
-
-    public function create(array $data): array
-    {
-        $userId = (int) ($data['user_id'] ?? 0);
-        $user = $this->userDao->getById($userId);
-        if ($user === null) {
-            throw new InvalidArgumentException('Korisnik ne postoji');
+        $booking = $id > 0 ? $this->bookingDao->getByIdWithDetails($id) : null;
+        if ($booking === null) {
+            throw new NotFoundException($this->notFoundMessage);
         }
-        if ($user['status'] === 'banned') {
-            throw new DomainException('Blokirani korisnik ne može slati zahtjeve');
-        }
-
-        $clean = $this->validate($data);
-        $this->checkDayIsFree($clean['event_datetime'], null);
-
-        $clean['user_id'] = $userId;
-        $clean['status'] = 'pending';
-
-        $booking = $this->dao->insert($clean);
-        $booking['email_sent'] = $this->trySendEmail((int) $booking['id']);
         return $booking;
     }
 
-    public function update(int $id, array $data): ?array
+    public function getAllFor(array $currentUser, mixed $status): array
+    {
+        if ($currentUser['role'] === Roles::CLIENT) {
+            return $this->bookingDao->getByUserIdWithDetails((int) $currentUser['id']);
+        }
+        if ($status !== null && $status !== '') {
+            return $this->bookingDao->getByStatusWithDetails(Validator::oneOf($status, 'Status', self::STATUSES));
+        }
+        return $this->bookingDao->getAllWithDetails();
+    }
+
+    public function getByIdFor(int $id, array $currentUser): array
     {
         $booking = $this->getById($id);
-        if ($booking === null) {
-            return null;
+        if ($currentUser['role'] === Roles::CLIENT) {
+            $this->checkOwner($booking, $currentUser);
         }
+        return $booking;
+    }
+
+    public function create(array $data, array $currentUser): array
+    {
+        $clean = $this->validate($data);
+        $this->checkDayIsFree($clean['event_datetime'], null);
+
+        $clean['user_id'] = (int) $currentUser['id'];
+        $clean['status'] = 'pending';
+
+        $created = $this->dao->insert($clean);
+        $booking = $this->getById($created['id']);
+        $booking['email_sent'] = $this->trySendEmail((int) $booking['id']);
+        $this->notifyPhotographers($booking);
+        return $booking;
+    }
+
+    public function update(int $id, array $data, array $currentUser): array
+    {
+        $booking = $this->getById($id);
+        $this->checkOwner($booking, $currentUser);
         if ($booking['status'] !== 'pending') {
-            throw new DomainException('Samo zahtjev na čekanju se može mijenjati');
+            throw new ValidationException('Samo zahtjev na čekanju se može mijenjati');
         }
         $clean = $this->validate($data);
         $this->checkDayIsFree($clean['event_datetime'], $id);
         $this->dao->update($id, $clean);
-        return $this->dao->getById($id);
+        return $this->getById($id);
     }
 
-    public function changeStatus(int $id, string $status): ?array
+    public function deleteFor(int $id, array $currentUser): void
     {
         $booking = $this->getById($id);
-        if ($booking === null) {
-            return null;
+        $this->checkOwner($booking, $currentUser);
+        if ($currentUser['role'] !== Roles::ADMIN && $booking['status'] !== 'pending') {
+            throw new ValidationException('Samo zahtjev na čekanju se može otkazati');
         }
-        $this->checkStatus($status);
+        $this->dao->delete($id);
+    }
+
+    public function changeStatus(int $id, mixed $status): array
+    {
+        $booking = $this->getById($id);
+        $status = Validator::oneOf($status, 'Status', self::STATUSES);
         if ($status === 'accepted') {
             $this->checkDayIsFree($booking['event_datetime'], $id);
         }
         $this->dao->update($id, ['status' => $status]);
-        $booking = $this->dao->getById($id);
+        $booking = $this->getById($id);
         $booking['email_sent'] = $this->trySendEmail($id);
         return $booking;
     }
 
-    public function sendStatusEmail(int $id): ?array
+    public function sendStatusEmail(int $id): array
     {
         $booking = $this->getById($id);
-        if ($booking === null) {
-            return null;
-        }
         $user = $this->userDao->getById((int) $booking['user_id']);
         if ($user === null) {
-            throw new DomainException('Klijent ovog zahtjeva više ne postoji');
+            throw new ValidationException('Klijent ovog zahtjeva više ne postoji');
         }
 
         $date = new DateTime($booking['event_datetime']);
@@ -121,7 +131,7 @@ class BookingService extends BaseService
         };
         $text = "Zdravo {$user['name']},\n\n$message\n\nEmir Sijerčić Photography";
 
-        $result = $this->mailtrapService->send($user['email'], $user['name'], $subject, $text);
+        $result = $this->mailtrapService->send($user['email'], $user['name'], $subject, $text, 'Booking');
         $result['booking_status'] = $booking['status'];
         return $result;
     }
@@ -136,20 +146,31 @@ class BookingService extends BaseService
         }
     }
 
-    private function checkDayIsFree(string $datetime, ?int $bookingId): void
+    private function notifyPhotographers(array $booking): void
     {
-        $day = substr($datetime, 0, 10);
-        foreach ($this->bookingDao->getByStatus('accepted') as $accepted) {
-            if ((int) $accepted['id'] !== $bookingId && substr($accepted['event_datetime'], 0, 10) === $day) {
-                throw new DomainException('Emir je već zauzet tog dana');
+        $date = new DateTime($booking['event_datetime']);
+        $text = "Novi zahtjev za termin:\n\nKlijent: {$booking['client_name']} ({$booking['client_email']}, " . ($booking['client_phone'] ?? '-') . ")\n"
+            . 'Datum: ' . $date->format('d.m.Y. H:i') . "\nLokacija: {$booking['location']}\nPaket: " . ($booking['service_name'] ?? 'nije izabran')
+            . "\n\nZahtjev možete prihvatiti ili odbiti u kontrolnoj ploči.";
+        foreach ($this->userDao->getByRole(Roles::PHOTOGRAPHER) as $photographer) {
+            if ($photographer['status'] !== 'active') {
+                continue;
+            }
+            try {
+                $this->mailtrapService->send($photographer['email'], $photographer['name'], 'Novi zahtjev za termin', $text, 'New booking');
+            } catch (ExternalServiceException $e) {
             }
         }
     }
 
-    private function checkStatus(string $status): void
+    private function checkDayIsFree(string $datetime, ?int $bookingId): void
     {
-        if (!in_array($status, self::STATUSES, true)) {
-            throw new InvalidArgumentException('Status mora biti pending, accepted ili rejected');
+        $day = substr($datetime, 0, 10);
+        $nextDay = date('Y-m-d', strtotime($day . ' +1 day'));
+        foreach ($this->bookingDao->getAcceptedOnDay($day . ' 00:00:00', $nextDay . ' 00:00:00') as $accepted) {
+            if ((int) $accepted['id'] !== $bookingId) {
+                throw new ValidationException('Emir je već zauzet tog dana');
+            }
         }
     }
 
@@ -159,44 +180,23 @@ class BookingService extends BaseService
         if ($pricingId === '' || $pricingId === null) {
             $pricingId = null;
         } else {
-            $pricingId = (int) $pricingId;
+            $pricingId = Validator::integer($pricingId, 'Paket', 1, PHP_INT_MAX);
             if ($this->pricingListDao->getById($pricingId) === null) {
-                throw new InvalidArgumentException('Paket ne postoji');
+                throw new ValidationException('Paket ne postoji');
             }
         }
 
-        $location = trim($data['location'] ?? '');
-        if ($location === '') {
-            throw new InvalidArgumentException('Lokacija je obavezna');
-        }
-        if (mb_strlen($location) > 150) {
-            throw new InvalidArgumentException('Lokacija je preduga (max 150 znakova)');
-        }
-
-        $raw = trim($data['event_datetime'] ?? '');
-        $date = DateTime::createFromFormat('Y-m-d\TH:i', $raw) ?: DateTime::createFromFormat('Y-m-d H:i:s', $raw);
-        if ($date === false) {
-            throw new InvalidArgumentException('Datum i vrijeme nisu ispravni');
-        }
-        if ($date <= new DateTime()) {
-            throw new InvalidArgumentException('Datum mora biti u budućnosti');
-        }
+        Validator::required($data, ['location' => 'Lokacija', 'event_datetime' => 'Datum i vrijeme']);
 
         $budget = $data['budget'] ?? null;
-        if ($budget === '' || $budget === null) {
-            $budget = null;
-        } elseif (!is_numeric($budget) || $budget < 0 || $budget > 999999.99) {
-            throw new InvalidArgumentException('Budžet mora biti pozitivan broj');
-        } else {
-            $budget = round((float) $budget, 2);
-        }
+        $budget = ($budget === '' || $budget === null) ? null : Validator::money($budget, 'Budžet', 0, 999999.99);
 
         return [
             'pricing_id'     => $pricingId,
-            'location'       => $location,
-            'event_datetime' => $date->format('Y-m-d H:i:s'),
+            'location'       => Validator::text($data['location'], 'Lokacija', 2, 150),
+            'event_datetime' => Validator::futureDatetime($data['event_datetime'], 'Datum i vrijeme'),
             'budget'         => $budget,
-            'requirements'   => trim($data['requirements'] ?? '') ?: null,
+            'requirements'   => Validator::optionalText($data['requirements'] ?? null, 'Opis', 2000),
         ];
     }
 }

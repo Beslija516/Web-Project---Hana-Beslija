@@ -2,10 +2,13 @@
 require_once __DIR__ . '/BaseService.php';
 require_once __DIR__ . '/../dao/PhotoDao.php';
 require_once __DIR__ . '/../dao/ThemeDao.php';
+require_once __DIR__ . '/../utils/ImageUpload.php';
 
 class PhotoService extends BaseService
 {
     private const MAX_FEATURED = 4;
+
+    protected string $notFoundMessage = 'Fotografija nije pronađena';
 
     private PhotoDao $photoDao;
     private ThemeDao $themeDao;
@@ -22,11 +25,20 @@ class PhotoService extends BaseService
         return $this->photoDao->getAllWithTheme();
     }
 
-    public function getByThemeSlug(string $slug): ?array
+    public function getById(int $id): array
     {
-        $theme = $this->themeDao->getBySlug(strtolower(trim($slug)));
+        $photo = $id > 0 ? $this->photoDao->getByIdWithTheme($id) : null;
+        if ($photo === null) {
+            throw new NotFoundException($this->notFoundMessage);
+        }
+        return $photo;
+    }
+
+    public function getByThemeSlug(mixed $slug): array
+    {
+        $theme = is_string($slug) ? $this->themeDao->getBySlug(strtolower(trim($slug))) : null;
         if ($theme === null) {
-            return null;
+            throw new NotFoundException('Tema nije pronađena');
         }
         return $this->photoDao->getByThemeId((int) $theme['id']);
     }
@@ -36,27 +48,33 @@ class PhotoService extends BaseService
         return $this->photoDao->getFeatured();
     }
 
-    public function create(array $data): array
+    public function create(array $data, mixed $file): array
     {
         $clean = $this->validate($data);
         if ($clean['is_featured'] === 1) {
             $this->checkFeaturedLimit(null);
         }
-        return $this->dao->insert($clean);
+        $clean['path'] = ImageUpload::store($file);
+        $created = $this->dao->insert($clean);
+        return $this->getById($created['id']);
     }
 
-    public function update(int $id, array $data): ?array
+    public function update(int $id, array $data): array
     {
         $photo = $this->getById($id);
-        if ($photo === null) {
-            return null;
-        }
         $clean = $this->validate($data);
         if ($clean['is_featured'] === 1 && (int) $photo['is_featured'] === 0) {
             $this->checkFeaturedLimit($id);
         }
         $this->dao->update($id, $clean);
-        return $this->dao->getById($id);
+        return $this->getById($id);
+    }
+
+    public function delete(int $id): void
+    {
+        $photo = $this->getById($id);
+        $this->dao->delete($id);
+        ImageUpload::remove($photo['path']);
     }
 
     private function checkFeaturedLimit(?int $photoId): void
@@ -66,39 +84,24 @@ class PhotoService extends BaseService
             fn(array $p): bool => (int) $p['id'] !== $photoId
         );
         if (count($featured) >= self::MAX_FEATURED) {
-            throw new DomainException('Slideshow može imati najviše ' . self::MAX_FEATURED . ' fotografije');
+            throw new ValidationException('Slideshow može imati najviše ' . self::MAX_FEATURED . ' fotografije');
         }
     }
 
     private function validate(array $data): array
     {
-        $themeId = (int) ($data['theme_id'] ?? 0);
+        Validator::required($data, ['theme_id' => 'Tema', 'title' => 'Naslov']);
+        $themeId = Validator::integer($data['theme_id'], 'Tema', 1, PHP_INT_MAX);
         if ($this->themeDao->getById($themeId) === null) {
-            throw new InvalidArgumentException('Tema ne postoji');
+            throw new ValidationException('Tema ne postoji');
         }
 
-        $path = trim($data['path'] ?? '');
-        if ($path === '') {
-            throw new InvalidArgumentException('Putanja fotografije je obavezna');
-        }
-        if (!preg_match('/\.(jpe?g|png|webp)$/i', $path)) {
-            throw new InvalidArgumentException('Fotografija mora biti JPG, PNG ili WEBP');
-        }
-
-        $title = trim($data['title'] ?? '');
-        if ($title === '') {
-            throw new InvalidArgumentException('Naslov fotografije je obavezan');
-        }
-        if (mb_strlen($title) > 150) {
-            throw new InvalidArgumentException('Naslov je predug (max 150 znakova)');
-        }
-
+        $featured = $data['is_featured'] ?? false;
         return [
             'theme_id'    => $themeId,
-            'path'        => $path,
-            'title'       => $title,
-            'description' => trim($data['description'] ?? '') ?: null,
-            'is_featured' => !empty($data['is_featured']) ? 1 : 0,
+            'title'       => Validator::text($data['title'], 'Naslov', 1, 150),
+            'description' => Validator::optionalText($data['description'] ?? null, 'Opis', 1000),
+            'is_featured' => ($featured === true || $featured === 1 || $featured === '1' || $featured === 'true' || $featured === 'on') ? 1 : 0,
         ];
     }
 }

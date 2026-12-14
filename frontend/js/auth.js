@@ -1,27 +1,72 @@
-// auth.js - sakriva dugmad u navbaru zavisno od toga ko je prijavljen
-// za sada niko nije prijavljen (guest). u M4 uloga dolazi iz JWT tokena nakon prijave
+const Auth = {
+  saveToken: function (token) {
+    localStorage.setItem(Constants.TOKEN_KEY, token);
+  },
 
-(function () {
-  function currentRole() {
-    try { return localStorage.getItem('role') || 'guest'; } catch (e) { return 'guest'; }
-  }
+  getToken: function () {
+    return localStorage.getItem(Constants.TOKEN_KEY);
+  },
 
-  function applyRole() {
-    const role = currentRole();
-    const loggedIn = role !== 'guest';
+  getUser: function () {
+    const token = Auth.getToken();
+    if (!token) return null;
+    try {
+      const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+      const bytes = Uint8Array.from(atob(base64), function (c) { return c.charCodeAt(0); });
+      const payload = JSON.parse(new TextDecoder().decode(bytes));
+      if (!payload.exp || payload.exp * 1000 < Date.now()) {
+        Auth.clear();
+        return null;
+      }
+      return payload.user;
+    } catch (e) {
+      Auth.clear();
+      return null;
+    }
+  },
 
-    // sta se vidi po ulogama
+  role: function () {
+    const user = Auth.getUser();
+    return user ? user.role : 'guest';
+  },
+
+  isLoggedIn: function () {
+    return Auth.getUser() !== null;
+  },
+
+  hasRole: function (roles) {
+    return roles.indexOf(Auth.role()) !== -1;
+  },
+
+  isStaff: function () {
+    return Auth.hasRole(Constants.STAFF);
+  },
+
+  clear: function () {
+    localStorage.removeItem(Constants.TOKEN_KEY);
+    Auth.applyRole();
+  },
+
+  logout: function () {
+    Auth.clear();
+    Utils.toast('Odjavljeni ste.');
+    window.location.hash = '#login';
+  },
+
+  applyRole: function () {
+    const user = Auth.getUser();
+    const role = user ? user.role : 'guest';
+
     document.querySelectorAll('[data-auth]').forEach(function (el) {
-      const show = el.getAttribute('data-auth') === (loggedIn ? 'user' : 'guest');
-      el.classList.toggle('d-none', !show);
+      el.classList.toggle('d-none', el.getAttribute('data-auth') !== (user ? 'user' : 'guest'));
     });
-
     document.querySelectorAll('[data-role]').forEach(function (el) {
-      const allowed = el.getAttribute('data-role').split(' ');
-      el.classList.toggle('d-none', allowed.indexOf(role) === -1);
+      el.classList.toggle('d-none', el.getAttribute('data-role').split(' ').indexOf(role) === -1);
     });
+    const name = document.getElementById('nav-user-name');
+    if (name) name.textContent = user ? user.name.split(' ')[0] : 'Moj profil';
   }
+};
 
-  window.Auth = { currentRole: currentRole, applyRole: applyRole };
-  applyRole();
-})();
+document.getElementById('nav-logout').addEventListener('click', Auth.logout);
+Auth.applyRole();
