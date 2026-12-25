@@ -228,9 +228,6 @@ h1, h2, h3, h4, .display-title { font-family: var(--f-display); font-weight: 800
 .about-fact i { position: absolute; top: 18px; right: 22px; font-size: 34px; line-height: 1; color: var(--accent); }
 .about-fact strong { font-family: var(--f-display); font-weight: 800; font-size: clamp(30px, 3.6vw, 48px); letter-spacing: -.03em; line-height: 1; }
 .about-fact .mono { color: var(--ink-2); }
-.about-fact.hot { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-.about-fact.hot strong { font-size: clamp(72px, 9vw, 120px); line-height: .85; }
-.about-fact.hot i, .about-fact.hot .mono { color: var(--on-accent); }
 @media (max-width: 767.98px) { .about-facts { grid-template-columns: 1fr; gap: 12px; } .about-fact { min-height: 120px; } }
 a.card-panel { transition: border-color .3s, transform .3s; }
 a.card-panel:hover { border-color: var(--accent); transform: translateY(-3px); }
