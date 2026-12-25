@@ -48,7 +48,7 @@ INSERT INTO `about` (
   )
 VALUES (
     1,
-    'Student International University of Sarajevo, 2. godina Visual Arts and Design studija. Od opreme imam Canon 6D i objektive Canon 70-200mm f/2.8 i 85mm f/1.8, a fotografije obrađujem u programima Adobe Lightroom i Photoshop.',
+    'Ja sam Emir Sijerčić, fotograf iz Sarajeva i student druge godine studija Visual Arts and Design na International University of Sarajevo. Fotografijom se bavim tri godine, a najčešće snimam koncerte, utakmice, događaje i portrete.\n\nRadim s Canonom 6D. Objektiv Canon 70-200mm f/2.8 koristim kad je akcija daleko, na terenu ili na bini, a 85mm f/1.8 za portrete i slabije svjetlo. Za široke kadrove koristim Sigmu 18-35mm f/1.8. Fotografije obrađujem u programima Adobe Lightroom i Photoshop.\n\nUglavnom radim sam. Ako događaj traži i video, dovodim još do dva saradnika, a za snimke iz zraka sarađujem s kolegom koji radi video i dron. Napiši u zahtjevu šta ti treba, pa ćemo se dogovoriti.',
     3,
     'assets/uploads/5f7330622c0e1d61a1da1b6d7453fd46.png',
     '2026-12-11 23:27:07'
