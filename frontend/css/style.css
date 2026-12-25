@@ -166,13 +166,8 @@ h1, h2, h3, h4, .display-title { font-family: var(--f-display); font-weight: 800
 .form-label .bi { color: var(--accent); margin-right: 6px; }
 .footer-social { font-size: 20px; line-height: 1; }
 
-/* ---------- gallery price box and home faq ---------- */
+/* ---------- gallery price box ---------- */
 .gallery-service:not(.d-none) { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; }
-.faq { --bs-accordion-bg: var(--panel); --bs-accordion-color: var(--ink); --bs-accordion-border-color: var(--line); --bs-accordion-border-radius: 16px; --bs-accordion-inner-border-radius: 15px;
-  --bs-accordion-btn-color: var(--ink); --bs-accordion-active-color: var(--accent); --bs-accordion-active-bg: var(--panel); --bs-accordion-btn-focus-box-shadow: 0 0 0 .2rem color-mix(in srgb, var(--accent) 25%, transparent); }
-.faq .accordion-button { font-family: var(--f-body); font-weight: 700; letter-spacing: 0; line-height: 1.4; padding: 1.1rem 1.25rem; }
-.faq .accordion-header { line-height: 1.4; }
-.faq .accordion-button::after { filter: grayscale(1) brightness(1.6); }
 
 /* ---------- booking page ---------- */
 .booking-card { background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 12%, transparent), var(--panel)); border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
