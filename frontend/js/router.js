@@ -4,12 +4,24 @@
   const STAFF = Constants.STAFF;
 
   const routes = {
-    home:             { view: 'home',           title: 'Početna',           theme: 'koncerti', page: HomePage },
-    about:            { view: 'about',          title: 'O Emiru',           theme: 'portreti', page: AboutPage },
-    galleries:        { view: 'galleries',      title: 'Galerije',          theme: 'koncerti', page: GalleriesPage },
-    pricing:          { view: 'pricing',        title: 'Cjenovnik',         theme: 'dogadjaji', page: PricingPage },
-    booking:          { view: 'booking',        title: 'Naruči se',         theme: 'sport',    page: BookingPage },
-    reviews:          { view: 'reviews',        title: 'Recenzije',         theme: 'portreti', page: ReviewsPage },
+    home:             { view: 'home',           title: 'Početna',           theme: 'koncerti', page: HomePage,
+                        metaTitle: 'Fotograf Sarajevo: koncerti, sport i događaji | Emir Sijerčić',
+                        metaDescription: 'Emir Sijerčić, fotograf iz Sarajeva. Fotografisanje koncerata, klubova, utakmica, događaja i portreta. Obrađene fotografije u roku od 3 dana. Pogledaj galerije i pošalji zahtjev za termin.' },
+    about:            { view: 'about',          title: 'O Emiru',           theme: 'portreti', page: AboutPage,
+                        metaTitle: 'O Emiru: fotograf iz Sarajeva | Emir Sijerčić',
+                        metaDescription: 'Upoznaj Emira Sijerčića, fotografa iz Sarajeva: iskustvo, oprema i način rada na koncertima, utakmicama i događajima.' },
+    galleries:        { view: 'galleries',      title: 'Galerije',          theme: 'koncerti', page: GalleriesPage,
+                        metaTitle: 'Galerije: koncerti, sport, portreti i događaji | Emir Sijerčić',
+                        metaDescription: 'Fotografije koncerata, utakmica, portreta i događaja koje je snimio Emir Sijerčić, fotograf iz Sarajeva.' },
+    pricing:          { view: 'pricing',        title: 'Cjenovnik',         theme: 'dogadjaji', page: PricingPage,
+                        metaTitle: 'Cijene fotografisanja u Sarajevu | Emir Sijerčić',
+                        metaDescription: 'Paketi i cijene za fotografisanje utakmica, koncerata, klubova i događaja u Sarajevu, s brojem sati i obrađenih fotografija.' },
+    booking:          { view: 'booking',        title: 'Naruči se',         theme: 'sport',    page: BookingPage,
+                        metaTitle: 'Naruči fotografa u Sarajevu | Emir Sijerčić',
+                        metaDescription: 'Pošalji zahtjev za termin: izaberi paket, datum i lokaciju. Potvrda stiže na email.' },
+    reviews:          { view: 'reviews',        title: 'Recenzije',         theme: 'portreti', page: ReviewsPage,
+                        metaTitle: 'Recenzije klijenata | Emir Sijerčić',
+                        metaDescription: 'Ocjene i komentari klijenata koje je fotografisao Emir Sijerčić.' },
     login:            { view: 'login',          title: 'Prijava',           theme: 'studio',   page: LoginPage, guest: true },
     register:         { view: 'register',       title: 'Registracija',      theme: 'studio',   page: RegisterPage, guest: true },
     'reset-password': { view: 'reset-password', title: 'Nova lozinka',      theme: 'studio',   page: ResetPasswordPage, guest: true },
@@ -92,7 +104,7 @@
 
     app.innerHTML = html;
     Auth.applyRole();
-    document.title = route.title + ' | Emir Sijerčić';
+    Utils.setHead(route.metaTitle || route.title + ' | Emir Sijerčić', route.metaDescription);
     Utils.applyTheme(route.theme);
     markActiveLink(known ? parsed.name : '');
     window.scrollTo({ top: 0, behavior: 'instant' });

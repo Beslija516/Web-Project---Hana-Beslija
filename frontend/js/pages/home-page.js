@@ -44,6 +44,12 @@ const HomePage = {
       root.querySelectorAll('.theme-card[data-color]').forEach(function (card) {
         card.style.setProperty('--c', card.getAttribute('data-color'));
       });
+      root.querySelector('#home-services').innerHTML = themes.filter(function (t) { return t.description; }).map(function (t) {
+        return '<div class="col-md-6"><article class="card-panel p-4 h-100">' +
+          '<h3 class="fs-4">' + e(t.category_name) + '</h3>' +
+          '<p class="text-soft mb-0">' + e(t.description) + '</p>' +
+          '</article></div>';
+      }).join('') || '<p class="text-dim">Usluge još nisu unesene.</p>';
     }
 
     RestClient.get('photos?featured=1', function (photos) {

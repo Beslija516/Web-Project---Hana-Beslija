@@ -16,7 +16,7 @@ const AboutPage = {
       root.querySelector('#about-years-label').textContent = yearsLabel(years);
       if (about.photo_path) {
         root.querySelector('#about-photo').innerHTML = '<img class="w-100 h-100 object-fit-cover" src="' +
-          Utils.escape(Utils.imagePath(about.photo_path)) + '" alt="Emir Sijerčić">';
+          Utils.escape(Utils.imagePath(about.photo_path)) + '" alt="Emir Sijerčić, fotograf iz Sarajeva">';
       }
     }, function (message) {
       root.querySelector('#about-bio').innerHTML = '<p class="text-dim">' + Utils.escape(message) + '</p>';

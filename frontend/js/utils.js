@@ -16,6 +16,15 @@ const Utils = {
     return Utils.imagePath(path).replace(/-l\.jpg$/, '-s.jpg');
   },
 
+  photoAlt: function (photo) {
+    return photo.description || photo.title;
+  },
+
+  setHead: function (title, description) {
+    document.title = title;
+    if (description) document.querySelector('meta[name="description"]').setAttribute('content', description);
+  },
+
   toast: function (message) {
     const box = document.getElementById('toasts');
     const el = document.createElement('div');
