@@ -32,12 +32,12 @@ const GalleriesPage = {
     function showService(theme) {
       titleEl.textContent = theme ? theme.category_name : DEFAULT_TITLE;
       textEl.textContent = theme && theme.description ? theme.description : DEFAULT_TEXT;
-      serviceBox.classList.toggle('d-none', !theme);
+      serviceBox.classList.toggle('d-none', !theme || !Auth.isLoggedIn());
       Utils.setHead(
         theme ? theme.category_name + ': fotograf Sarajevo | Emir Sijerčić' : DEFAULT_HEAD.title,
         theme && theme.description ? theme.description : DEFAULT_HEAD.description
       );
-      if (!theme) return;
+      if (!theme || !Auth.isLoggedIn()) return;
       const word = PACKAGE_WORDS[theme.slug] || theme.category_name.toLowerCase();
       const matching = packages.filter(function (p) { return p.service_name.toLowerCase().indexOf(word) !== -1; });
       const prices = matching.map(function (p) { return Number(p.price); });
@@ -116,7 +116,7 @@ const GalleriesPage = {
       });
     });
 
-    RestClient.get('pricing-list', function (items) {
+    if (Auth.isLoggedIn()) RestClient.get('pricing-list', function (items) {
       if (!alive) return;
       packages = items;
       showService(themes.find(function (t) { return t.slug === filter; }));
