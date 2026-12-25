@@ -198,6 +198,12 @@ const Utils = {
 
   KNOWN_THEMES: ['koncerti', 'sport', 'portreti', 'dogadjaji', 'studio', 'emir', 'admin'],
 
+  THEME_ICONS: { koncerti: 'bi-music-note-beamed', sport: 'bi-football', portreti: 'bi-person-bounding-box', dogadjaji: 'bi-calendar-event' },
+
+  themeIcon: function (slug) {
+    return '<i class="bi ' + (Utils.THEME_ICONS[slug] || 'bi-camera') + '" aria-hidden="true"></i>';
+  },
+
   applyTheme: function (slug, color) {
     const known = Utils.KNOWN_THEMES.indexOf(slug) !== -1;
     document.body.dataset.theme = known ? slug : 'studio';

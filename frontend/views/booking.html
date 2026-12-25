@@ -17,7 +17,7 @@
       <form class="card-panel booking-card p-4 p-md-5" id="booking-form" novalidate>
         <div class="row g-4">
           <div class="col-12">
-            <label class="form-label" for="b-package">Paket</label>
+            <label class="form-label" for="b-package"><i class="bi bi-box-seam" aria-hidden="true"></i>Paket</label>
             <div class="d-flex flex-column flex-sm-row gap-2">
               <select class="form-select form-select-lg" id="b-package" name="pricing_id">
                 <option value="">Nisam siguran/na, dogovorit ćemo se</option>
@@ -26,30 +26,30 @@
             </div>
           </div>
           <div class="col-md-6">
-            <label class="form-label" for="b-datetime">Datum i vrijeme *</label>
+            <label class="form-label" for="b-datetime"><i class="bi bi-calendar3" aria-hidden="true"></i>Datum i vrijeme *</label>
             <input class="form-control form-control-lg" id="b-datetime" name="event_datetime" type="datetime-local" required>
             <div class="invalid-feedback">Izaberi datum i vrijeme u budućnosti.</div>
           </div>
           <div class="col-md-6">
-            <label class="form-label" for="b-budget">Budžet (KM)</label>
+            <label class="form-label" for="b-budget"><i class="bi bi-wallet2" aria-hidden="true"></i>Budžet (KM)</label>
             <input class="form-control form-control-lg" id="b-budget" name="budget" type="number" min="0" max="999999" step="1">
             <div class="form-text">Upisuje se cijena paketa, možeš je promijeniti.</div>
             <div class="invalid-feedback">Budžet mora biti broj od 0 do 999999.</div>
           </div>
           <div class="col-12">
-            <label class="form-label" for="b-location">Lokacija *</label>
+            <label class="form-label" for="b-location"><i class="bi bi-geo-alt" aria-hidden="true"></i>Lokacija *</label>
             <input class="form-control form-control-lg" id="b-location" name="location" type="text" required minlength="2" maxlength="150" placeholder="Grad, mjesto ili adresa">
             <div class="invalid-feedback">Lokacija je obavezna (2 do 150 znakova).</div>
           </div>
           <div class="col-12">
-            <label class="form-label" for="b-notes">Opis i želje</label>
+            <label class="form-label" for="b-notes"><i class="bi bi-pencil" aria-hidden="true"></i>Opis i želje</label>
             <textarea class="form-control" id="b-notes" name="requirements" rows="5" maxlength="2000" placeholder="Šta želiš da se snimi, koliko ljudi, koliko traje..."></textarea>
           </div>
         </div>
 
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mt-4">
           <p class="text-dim small mb-0"><i class="bi bi-envelope-check me-1"></i>Potvrda stiže na email.</p>
-          <button class="btn btn-accent btn-lg rounded-pill px-5" type="submit">Pošalji zahtjev</button>
+          <button class="btn btn-accent btn-lg rounded-pill px-5" type="submit"><i class="bi bi-send me-2" aria-hidden="true"></i>Pošalji zahtjev</button>
         </div>
       </form>
 

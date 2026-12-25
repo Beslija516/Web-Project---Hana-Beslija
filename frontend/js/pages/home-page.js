@@ -45,7 +45,7 @@ const HomePage = {
         card.style.setProperty('--c', card.getAttribute('data-color'));
       });
       root.querySelector('#home-services').innerHTML = themes.filter(function (t) { return t.description; }).map(function (t) {
-        return '<div class="col-md-6"><article class="card-panel p-4 h-100">' +
+        return '<div class="col-md-6"><article class="card-panel service-card p-4 h-100">' + Utils.themeIcon(t.slug) +
           '<h3 class="fs-4">' + e(t.category_name) + '</h3>' +
           '<p class="text-soft mb-0">' + e(t.description) + '</p>' +
           '</article></div>';
