@@ -72,7 +72,7 @@ const GalleriesController = {
       const p = visible[current];
       lbImg.src = Utils.imagePath(p.path);
       lbImg.alt = Utils.photoAlt(p);
-      lbMeta.textContent = p.category_name + '  ·  ' + p.title + (p.description ? ' – ' + p.description : '') + '  ·  ' + (current + 1) + ' / ' + visible.length;
+      lbMeta.textContent = p.category_name + '  ·  ' + p.title + '  ·  ' + (current + 1) + ' / ' + visible.length;
     }
 
     function step(delta) {
