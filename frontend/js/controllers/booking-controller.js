@@ -1,4 +1,4 @@
-const BookingPage = {
+const BookingController = {
   init: function (root, param) {
     const e = Utils.escape;
     const form = root.querySelector('#booking-form');
@@ -22,7 +22,7 @@ const BookingPage = {
     }
     packageSelect.addEventListener('change', fillBudget);
 
-    RestClient.get('pricing-list', function (items) {
+    PricingService.getAll(function (items) {
       if (!alive) return;
       items.forEach(function (p) { prices[p.id] = p.price; });
       packageSelect.insertAdjacentHTML('beforeend', items.map(function (p) {
@@ -39,7 +39,7 @@ const BookingPage = {
       if (!canBook || !Utils.validate(form)) return;
       const button = form.querySelector('[type=submit]');
       Utils.busy(button, true);
-      RestClient.post('bookings', Utils.formData(form), function (booking) {
+      BookingService.create(Utils.formData(form), function (booking) {
         Utils.busy(button, false);
         form.reset();
         form.classList.remove('was-validated');

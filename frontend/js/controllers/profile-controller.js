@@ -1,4 +1,4 @@
-const ProfilePage = {
+const ProfileController = {
   init: function (root) {
     const e = Utils.escape;
     const me = Auth.getUser();
@@ -26,14 +26,14 @@ const ProfilePage = {
     }
 
     function loadUser() {
-      RestClient.get('auth/me', function (user) {
+      AuthService.me(function (user) {
         if (alive) renderUser(user);
       });
     }
 
     function loadBookings() {
       if (!Auth.hasRole([Constants.ROLES.CLIENT, Constants.ROLES.ADMIN])) return;
-      RestClient.get('bookings', function (list) {
+      BookingService.getAll(function (list) {
         if (!alive) return;
         bookings = list.filter(function (b) { return Number(b.user_id) === Number(me.id); });
         root.querySelector('#pf-bookings').innerHTML = bookings.map(function (b) {
@@ -53,7 +53,7 @@ const ProfilePage = {
 
     function loadReview() {
       if (!Auth.hasRole([Constants.ROLES.CLIENT, Constants.ROLES.ADMIN])) return;
-      RestClient.get('reviews/mine', function (mine) {
+      ReviewService.getMine(function (mine) {
         if (!alive) return;
         review = mine;
         reviewBox.classList.toggle('d-none', !mine);
@@ -67,7 +67,7 @@ const ProfilePage = {
       });
     }
 
-    RestClient.get('pricing-list', function (items) {
+    PricingService.getAll(function (items) {
       if (!alive) return;
       modalEl.querySelector('#pb-package').insertAdjacentHTML('beforeend', items.map(function (p) {
         return '<option value="' + e(p.id) + '">' + e(p.service_name) + ' (' + e(Utils.money(p.price)) + ')</option>';
@@ -82,7 +82,7 @@ const ProfilePage = {
       if (!Utils.validate(editForm) || !Utils.checkImage(fileInput)) return;
       const button = editForm.querySelector('[type=submit]');
       Utils.busy(button, true);
-      RestClient.put('users/' + me.id, Utils.formData(editForm), function (user) {
+      UserService.update(me.id, Utils.formData(editForm), function (user) {
         if (!fileInput.files[0]) {
           Utils.busy(button, false);
           renderUser(user);
@@ -91,7 +91,7 @@ const ProfilePage = {
         }
         const data = new FormData();
         data.append('avatar', fileInput.files[0]);
-        RestClient.upload('users/' + me.id + '/avatar', data, function (updated) {
+        UserService.uploadAvatar(me.id, data, function (updated) {
           Utils.busy(button, false);
           fileInput.value = '';
           renderUser(updated);
@@ -114,7 +114,7 @@ const ProfilePage = {
       if (!Utils.validate(passForm)) return;
       const button = passForm.querySelector('[type=submit]');
       Utils.busy(button, true);
-      RestClient.put('auth/password', Utils.formData(passForm), function () {
+      AuthService.changePassword(Utils.formData(passForm), function () {
         Utils.busy(button, false);
         passForm.reset();
         passForm.classList.remove('was-validated');
@@ -126,7 +126,7 @@ const ProfilePage = {
     });
 
     root.querySelector('#pf-delete-yes').addEventListener('click', function () {
-      RestClient.delete('users/' + me.id, function () {
+      UserService.remove(me.id, function () {
         Auth.clear();
         Utils.toast('Vaš profil je obrisan.');
         location.hash = '#home';
@@ -149,7 +149,7 @@ const ProfilePage = {
       }
       if (cancel) {
         Utils.confirm('Otkazati ovaj zahtjev?', function () {
-          RestClient.delete('bookings/' + cancel.getAttribute('data-cancel'), function () {
+          BookingService.remove(cancel.getAttribute('data-cancel'), function () {
             Utils.toast('Zahtjev je otkazan.');
             loadBookings();
           });
@@ -161,7 +161,7 @@ const ProfilePage = {
       ev.preventDefault();
       if (!Utils.validate(bookingForm)) return;
       const data = Utils.formData(bookingForm);
-      RestClient.put('bookings/' + data.id, data, function () {
+      BookingService.update(data.id, data, function () {
         modal.hide();
         Utils.toast('Zahtjev je izmijenjen.');
         loadBookings();
@@ -178,7 +178,7 @@ const ProfilePage = {
 
     root.querySelector('#pf-review-delete').addEventListener('click', function () {
       Utils.confirm('Obrisati vašu recenziju?', function () {
-        RestClient.delete('reviews/' + review.id, function () {
+        ReviewService.remove(review.id, function () {
           Utils.toast('Recenzija je obrisana.');
           loadReview();
         });
@@ -194,8 +194,8 @@ const ProfilePage = {
         reviewForm.classList.remove('was-validated');
         loadReview();
       };
-      if (data.id) RestClient.put('reviews/' + data.id, data, done);
-      else RestClient.post('reviews', data, done);
+      if (data.id) ReviewService.update(data.id, data, done);
+      else ReviewService.create(data, done);
     });
 
     loadUser();

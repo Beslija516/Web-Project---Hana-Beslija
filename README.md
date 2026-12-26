@@ -171,7 +171,8 @@ frontend/
   js/auth.js          token in localStorage, user from the token payload, logout, show/hide by role
   js/rest-client.js   the ONLY place that calls $.ajax: JSON, Bearer token, 401 → login, 403 → message
   js/utils.js         escaping, toasts, confirm dialog, forms, dates, badges
-  js/pages/*-page.js  one script per view: loads data, renders it, handles the forms
+  js/services/*-service.js        one file per entity, the only files that call RestClient; they know the urls, not the page
+  js/controllers/*-controller.js  one file per view: asks the services for data, renders it, handles the forms
                       (home, about, galleries, pricing, booking, reviews,
                        login, register, reset-password, profile, dashboard, admin)
   js/router.js        hash router with guards (login required, roles, guest-only pages)

@@ -1,4 +1,4 @@
-const ReviewsPage = {
+const ReviewsController = {
   init: function (root) {
     const e = Utils.escape;
     const form = root.querySelector('#rev-form');
@@ -16,7 +16,7 @@ const ReviewsPage = {
     }
 
     function loadSummary() {
-      RestClient.get('reviews/summary', function (s) {
+      ReviewService.getSummary(function (s) {
         if (!alive) return;
         root.querySelector('#rev-score').textContent = s.count > 0 ? String(s.average).replace('.', ',') : '—';
         root.querySelector('#rev-stars').innerHTML = Utils.stars(s.average);
@@ -31,7 +31,7 @@ const ReviewsPage = {
     }
 
     function loadList() {
-      RestClient.get('reviews', function (reviews) {
+      ReviewService.getAll(function (reviews) {
         if (!alive) return;
         root.querySelector('#rev-list').innerHTML = reviews.map(function (r) {
           return '<div class="col-md-6 col-lg-4"><article class="card-panel rev-card">' +
@@ -52,7 +52,7 @@ const ReviewsPage = {
     } else if (Auth.role() === Constants.ROLES.PHOTOGRAPHER) {
       showNote('Recenzije ostavljaju klijenti.');
     } else {
-      RestClient.get('reviews/mine', function (mine) {
+      ReviewService.getMine(function (mine) {
         if (!alive) return;
         if (mine) {
           showNote('Već ste ostavili recenziju. Možete je urediti ili obrisati u svom <a href="#profile">profilu</a>.');
@@ -67,7 +67,7 @@ const ReviewsPage = {
       if (!Utils.validate(form)) return;
       const button = form.querySelector('[type=submit]');
       Utils.busy(button, true);
-      RestClient.post('reviews', Utils.formData(form), function () {
+      ReviewService.create(Utils.formData(form), function () {
         Utils.busy(button, false);
         Utils.toast('Hvala! Recenzija je objavljena.');
         showNote('Hvala! Recenzija je objavljena. Možete je urediti ili obrisati u svom <a href="#profile">profilu</a>.');

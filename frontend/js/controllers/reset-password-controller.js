@@ -1,4 +1,4 @@
-const ResetPasswordPage = {
+const ResetPasswordController = {
   init: function (root, param) {
     Utils.fillCollage(root);
     const token = /^[a-f0-9]{64}$/.test(param || '') ? param : null;
@@ -16,7 +16,7 @@ const ResetPasswordPage = {
       if (!Utils.validate(requestForm)) return;
       const button = requestForm.querySelector('[type=submit]');
       Utils.busy(button, true);
-      RestClient.post('auth/forgot-password', Utils.formData(requestForm), function (response) {
+      AuthService.forgotPassword(Utils.formData(requestForm), function (response) {
         Utils.busy(button, false);
         const sent = root.querySelector('#reset-sent');
         sent.textContent = response.message;
@@ -34,7 +34,7 @@ const ResetPasswordPage = {
       data.token = token;
       const button = newForm.querySelector('[type=submit]');
       Utils.busy(button, true);
-      RestClient.post('auth/reset-password', data, function (response) {
+      AuthService.resetPassword(data, function (response) {
         Utils.busy(button, false);
         Utils.toast(response.message);
         location.hash = '#login';

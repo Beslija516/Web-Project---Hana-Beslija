@@ -1,4 +1,4 @@
-const LoginPage = {
+const LoginController = {
   init: function (root) {
     Utils.fillCollage(root);
     const form = root.querySelector('#login-form');
@@ -11,7 +11,7 @@ const LoginPage = {
       form.classList.remove('was-validated');
       const button = form.querySelector('[type=submit]');
       Utils.busy(button, true);
-      RestClient.post('auth/login', Utils.formData(form), function (response) {
+      AuthService.login(Utils.formData(form), function (response) {
         Utils.busy(button, false);
         Auth.saveToken(response.token);
         Auth.applyRole();

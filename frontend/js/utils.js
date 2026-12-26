@@ -269,7 +269,7 @@ const Utils = {
   fillCollage: function (root) {
     const images = root.querySelectorAll('.auth-collage img');
     if (images.length === 0) return;
-    RestClient.get('photos', function (photos) {
+    PhotoService.getAll(function (photos) {
       const shuffled = photos.slice().sort(function () { return Math.random() - 0.5; });
       images.forEach(function (img, i) {
         if (shuffled[i] && img.isConnected) img.src = Utils.thumbPath(shuffled[i].path);

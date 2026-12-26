@@ -1,4 +1,4 @@
-const GalleriesPage = {
+const GalleriesController = {
   init: function (root, param) {
     const e = Utils.escape;
     const grid = root.querySelector('#gallery-grid');
@@ -103,20 +103,20 @@ const GalleriesPage = {
     }
     document.addEventListener('keydown', onKey);
 
-    RestClient.get('themes', function (list) {
+    ThemeService.getAll(function (list) {
       if (!alive) return;
       themes = list;
       chipsBox.insertAdjacentHTML('beforeend', themes.map(function (t) {
         return '<button type="button" class="chip" data-filter="' + e(t.slug) + '">' + e(t.category_name) + '</button>';
       }).join(''));
-      RestClient.get('photos', function (list2) {
+      PhotoService.getAll(function (list2) {
         if (!alive) return;
         photos = list2;
         setFilter(param ? decodeURIComponent(param) : 'all');
       });
     });
 
-    if (Auth.isLoggedIn()) RestClient.get('pricing-list', function (items) {
+    if (Auth.isLoggedIn()) PricingService.getAll(function (items) {
       if (!alive) return;
       packages = items;
       showService(themes.find(function (t) { return t.slug === filter; }));

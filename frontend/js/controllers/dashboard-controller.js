@@ -1,4 +1,4 @@
-const DashboardPage = {
+const DashboardController = {
   init: function (root) {
     const e = Utils.escape;
     const lists = { bookings: [], photos: [], themes: [], pricing: [], news: [], users: [] };
@@ -7,7 +7,7 @@ const DashboardPage = {
     let alive = true;
     const isAdmin = Auth.role() === Constants.ROLES.ADMIN;
 
-    function editableForm(form, endpoint, addLabel, reload) {
+    function editableForm(form, service, addLabel, reload) {
       const saveButton = form.querySelector('[data-save]');
       const cancelButton = form.querySelector('[data-cancel-edit]');
 
@@ -32,8 +32,8 @@ const DashboardPage = {
           reset();
           reload();
         };
-        if (id) RestClient.put(endpoint + '/' + id, data, done);
-        else RestClient.post(endpoint, data, done);
+        if (id) service.update(id, data, done);
+        else service.create(data, done);
       });
 
       return {
@@ -57,14 +57,14 @@ const DashboardPage = {
         '<button class="btn btn-sm btn-danger-soft rounded-pill" data-delete="' + e(id) + '">Obriši</button></td>';
     }
 
-    function bindTable(tbody, list, editor, endpoint, label, reload) {
+    function bindTable(tbody, list, editor, service, label, reload) {
       tbody.addEventListener('click', function (ev) {
         const edit = ev.target.closest('[data-edit]');
         const del = ev.target.closest('[data-delete]');
         if (edit) editor.edit(find(lists[list], edit.getAttribute('data-edit')));
         if (del) {
           Utils.confirm('Obrisati ' + label + '?', function () {
-            RestClient.delete(endpoint + '/' + del.getAttribute('data-delete'), function (res) {
+            service.remove(del.getAttribute('data-delete'), function (res) {
               Utils.toast(res.message);
               reload();
             });
@@ -74,7 +74,7 @@ const DashboardPage = {
     }
 
     function loadBookings() {
-      RestClient.get('bookings' + (bookingStatus ? '?status=' + encodeURIComponent(bookingStatus) : ''), function (list) {
+      const showBookings = function (list) {
         if (!alive) return;
         lists.bookings = list;
         root.querySelector('#dash-bookings').innerHTML = list.map(function (b) {
@@ -92,8 +92,10 @@ const DashboardPage = {
             (isAdmin ? ' <button class="btn btn-sm btn-danger-soft rounded-pill" data-delete-booking="' + e(b.id) + '" title="Obriši"><i class="bi bi-trash"></i></button>' : '') +
             '</td></tr>';
         }).join('') || Utils.empty(8, 'Nema zahtjeva.');
-      });
-      RestClient.get('bookings?status=pending', function (list) {
+      };
+      if (bookingStatus) BookingService.getByStatus(bookingStatus, showBookings);
+      else BookingService.getAll(showBookings);
+      BookingService.getByStatus('pending', function (list) {
         if (alive) root.querySelector('#stat-pending').textContent = list.length;
       });
     }
@@ -112,21 +114,21 @@ const DashboardPage = {
       const deleteButton = ev.target.closest('[data-delete-booking]');
       if (deleteButton) {
         Utils.confirm('Trajno obrisati ovaj zahtjev?', function () {
-          RestClient.delete('bookings/' + deleteButton.getAttribute('data-delete-booking'), function (res) {
+          BookingService.remove(deleteButton.getAttribute('data-delete-booking'), function (res) {
             Utils.toast(res.message);
             loadBookings();
           });
         });
       }
       if (statusButton) {
-        RestClient.patch('bookings/' + statusButton.getAttribute('data-status-id') + '/status', { status: statusButton.getAttribute('data-to') }, function (b) {
+        BookingService.changeStatus(statusButton.getAttribute('data-status-id'), statusButton.getAttribute('data-to'), function (b) {
           Utils.toast('Status: ' + Utils.STATUS[b.status][0] + '. ' + (b.email_sent ? 'Klijent je dobio email.' : 'Email nije poslan (Mailtrap nije dostupan).'));
           loadBookings();
         });
       }
       if (emailButton) {
         Utils.busy(emailButton, true);
-        RestClient.post('bookings/' + emailButton.getAttribute('data-email') + '/email', null, function (res) {
+        BookingService.sendEmail(emailButton.getAttribute('data-email'), function (res) {
           Utils.busy(emailButton, false);
           Utils.toast('Email je poslan na ' + res.to + '.');
         }, function (message) {
@@ -151,7 +153,7 @@ const DashboardPage = {
     }
 
     function loadPhotos() {
-      RestClient.get('photos', function (list) {
+      PhotoService.getAll(function (list) {
         if (!alive) return;
         lists.photos = list;
         renderPhotos();
@@ -238,7 +240,7 @@ const DashboardPage = {
         data.append('title', title);
         data.append('description', fields.description || '');
         data.append('is_featured', files.length === 1 ? fields.is_featured : 0);
-        RestClient.upload('photos', data, function () {
+        PhotoService.upload(data, function () {
           next(index + 1);
         }, function (message) {
           failed.push({ name: file.name, message: message });
@@ -263,7 +265,7 @@ const DashboardPage = {
           return;
         }
         Utils.busy(photoSave, true);
-        RestClient.put('photos/' + id, fields, function () {
+        PhotoService.update(id, fields, function () {
           Utils.busy(photoSave, false);
           Utils.toast('Fotografija je izmijenjena.');
           resetPhotoForm();
@@ -300,7 +302,7 @@ const DashboardPage = {
       const del = ev.target.closest('[data-delete]');
       if (star) {
         const p = find(lists.photos, star.getAttribute('data-star'));
-        RestClient.put('photos/' + p.id, {
+        PhotoService.update(p.id, {
           theme_id: p.theme_id, title: p.title, description: p.description, is_featured: Number(p.is_featured) === 1 ? 0 : 1
         }, function () { loadPhotos(); });
       }
@@ -315,7 +317,7 @@ const DashboardPage = {
       }
       if (del) {
         Utils.confirm('Obrisati ovu fotografiju?', function () {
-          RestClient.delete('photos/' + del.getAttribute('data-delete'), function (res) {
+          PhotoService.remove(del.getAttribute('data-delete'), function (res) {
             Utils.toast(res.message);
             loadPhotos();
             loadThemes();
@@ -325,7 +327,7 @@ const DashboardPage = {
     });
 
     function loadThemes() {
-      RestClient.get('themes', function (list) {
+      ThemeService.getAll(function (list) {
         if (!alive) return;
         lists.themes = list;
         root.querySelector('#dash-themes').innerHTML = list.map(function (t) {
@@ -351,7 +353,7 @@ const DashboardPage = {
     }
 
     function loadPricing() {
-      RestClient.get('pricing-list', function (list) {
+      PricingService.getAll(function (list) {
         if (!alive) return;
         lists.pricing = list;
         root.querySelector('#dash-pricing').innerHTML = list.map(function (p) {
@@ -362,7 +364,7 @@ const DashboardPage = {
     }
 
     function loadNews() {
-      RestClient.get('announcements/all', function (list) {
+      AnnouncementService.getAll(function (list) {
         if (!alive) return;
         lists.news = list;
         root.querySelector('#dash-news').innerHTML = list.map(function (a) {
@@ -374,7 +376,7 @@ const DashboardPage = {
     }
 
     function loadAbout() {
-      RestClient.get('about', function (about) {
+      AboutService.get(function (about) {
         if (alive) Utils.fillForm(root.querySelector('#about-form'), about);
       });
     }
@@ -386,7 +388,7 @@ const DashboardPage = {
       if (!Utils.validate(aboutForm) || !Utils.checkImage(fileInput)) return;
       const button = aboutForm.querySelector('[type=submit]');
       Utils.busy(button, true);
-      RestClient.put('about', Utils.formData(aboutForm), function () {
+      AboutService.update(Utils.formData(aboutForm), function () {
         if (!fileInput.files[0]) {
           Utils.busy(button, false);
           Utils.toast('Stranica O Emiru je sačuvana.');
@@ -394,7 +396,7 @@ const DashboardPage = {
         }
         const data = new FormData();
         data.append('photo', fileInput.files[0]);
-        RestClient.upload('about/photo', data, function () {
+        AboutService.uploadPhoto(data, function () {
           Utils.busy(button, false);
           fileInput.value = '';
           Utils.toast('Tekst i fotografija su sačuvani.');
@@ -409,7 +411,7 @@ const DashboardPage = {
     });
 
     function loadUsers() {
-      RestClient.get('users?role=client', function (list) {
+      UserService.getClients(function (list) {
         if (!alive) return;
         lists.users = list;
         root.querySelector('#stat-users').textContent = list.length;
@@ -426,18 +428,18 @@ const DashboardPage = {
     root.querySelector('#dash-users').addEventListener('click', function (ev) {
       const button = ev.target.closest('[data-ban]');
       if (!button) return;
-      RestClient.patch('users/' + button.getAttribute('data-ban') + '/status', { status: button.getAttribute('data-to') }, function (u) {
+      UserService.changeStatus(button.getAttribute('data-ban'), button.getAttribute('data-to'), function (u) {
         Utils.toast(u.name + ': ' + Utils.STATUS[u.status][0]);
         loadUsers();
       });
     });
 
-    const themeEditor = editableForm(root.querySelector('#theme-form'), 'themes', 'Dodaj', function () { loadThemes(); loadPhotos(); });
-    const pricingEditor = editableForm(root.querySelector('#pricing-form'), 'pricing-list', 'Dodaj', loadPricing);
-    const newsEditor = editableForm(root.querySelector('#news-form'), 'announcements', 'Objavi', loadNews);
-    bindTable(root.querySelector('#dash-themes'), 'themes', themeEditor, 'themes', 'ovu temu', loadThemes);
-    bindTable(root.querySelector('#dash-pricing'), 'pricing', pricingEditor, 'pricing-list', 'ovaj paket', loadPricing);
-    bindTable(root.querySelector('#dash-news'), 'news', newsEditor, 'announcements', 'ovu najavu', loadNews);
+    const themeEditor = editableForm(root.querySelector('#theme-form'), ThemeService, 'Dodaj', function () { loadThemes(); loadPhotos(); });
+    const pricingEditor = editableForm(root.querySelector('#pricing-form'), PricingService, 'Dodaj', loadPricing);
+    const newsEditor = editableForm(root.querySelector('#news-form'), AnnouncementService, 'Objavi', loadNews);
+    bindTable(root.querySelector('#dash-themes'), 'themes', themeEditor, ThemeService, 'ovu temu', loadThemes);
+    bindTable(root.querySelector('#dash-pricing'), 'pricing', pricingEditor, PricingService, 'ovaj paket', loadPricing);
+    bindTable(root.querySelector('#dash-news'), 'news', newsEditor, AnnouncementService, 'ovu najavu', loadNews);
 
     loadBookings();
     loadThemes();

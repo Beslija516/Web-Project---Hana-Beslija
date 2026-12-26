@@ -1,4 +1,4 @@
-const HomePage = {
+const HomeController = {
   init: function (root) {
     const e = Utils.escape;
     const state = { alive: true, timer: null, index: 0, slides: [] };
@@ -52,13 +52,13 @@ const HomePage = {
       }).join('') || '<p class="text-dim">Usluge još nisu unesene.</p>';
     }
 
-    RestClient.get('photos?featured=1', function (photos) {
+    PhotoService.getFeatured(function (photos) {
       if (!state.alive) return;
       if (photos.length > 0) {
         renderHero(photos);
         return;
       }
-      RestClient.get('themes', function (themes) {
+      ThemeService.getAll(function (themes) {
         if (!state.alive) return;
         renderHero(themes.filter(function (t) { return t.cover_path; }).map(function (t) {
           return { path: t.cover_path, slug: t.slug, color: t.color, category_name: t.category_name };
@@ -66,11 +66,11 @@ const HomePage = {
       });
     });
 
-    RestClient.get('themes', function (themes) {
+    ThemeService.getAll(function (themes) {
       if (state.alive) renderThemes(themes);
     });
 
-    RestClient.get('announcements', function (items) {
+    AnnouncementService.getActive(function (items) {
       if (!state.alive) return;
       root.querySelector('#home-news').innerHTML = items.slice(0, 6).map(function (a) {
         return '<div class="col-md-4"><article class="card-panel p-4 h-100">' +
@@ -81,7 +81,7 @@ const HomePage = {
       }).join('') || '<p class="text-dim">Trenutno nema najava.</p>';
     });
 
-    RestClient.get('reviews/summary', function (summary) {
+    ReviewService.getSummary(function (summary) {
       if (!state.alive) return;
       root.querySelector('#home-rev-stars').innerHTML = Utils.stars(summary.average);
       root.querySelector('#home-rev-score').textContent = summary.count > 0

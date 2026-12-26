@@ -19,8 +19,8 @@
 -backend and frontend code never get mixed. backend only returns JSON, frontend is just html, css and js.
 -the backend has 3 layers: routes, then services, then dao. routes only handle the http stuff. services have the business logic and validation and are the only ones allowed to call a dao. dao is the only layer that talks to the database. all daos extend a BaseDao.
 -middleware has to be reusable and registered in flightphp, never copy pasted into routes. we need authentication (401 if the token is missing, wrong or expired), authorization by role (403), request logging and error handling. SecurityHeadersMiddleware also adds security headers (nosniff, X-Frame-Options, CSP, Referrer-Policy, Cache-Control) to every api answer.
--views in the frontend have no AJAX calls inside them. js/rest-client.js is the only file that calls $.ajax, the page scripts call RestClient.get/post/put/patch/delete/upload.
--no javascript inside the view files. every view has its own script in js/pages/<view>-page.js with an init(root, param) function that router.js calls. scripts inside a view dont run when the router puts the page in.
+-views in the frontend have no AJAX calls inside them. js/rest-client.js is the only file that calls $.ajax. only the services in js/services/<entity>-service.js call RestClient (one function = one request), they know the urls and never touch the page. controllers call the services and never RestClient.
+-no javascript inside the view files. every view has its own script in js/controllers/<view>-controller.js with an init(root, param) function that router.js calls. scripts inside a view dont run when the router puts the page in.
 -every value that comes from the api goes through Utils.escape() before it is put into html, or is set with textContent. never build html from api data without escaping.
 -no inline scripts or onclick attributes, the Content-Security-Policy blocks them.
 -no comments in the code files.

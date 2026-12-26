@@ -1,4 +1,4 @@
-const RegisterPage = {
+const RegisterController = {
   init: function (root) {
     Utils.fillCollage(root);
     const form = root.querySelector('#register-form');
@@ -12,7 +12,7 @@ const RegisterPage = {
       if (!Utils.validate(form)) return;
       const button = form.querySelector('[type=submit]');
       Utils.busy(button, true);
-      RestClient.post('auth/register', Utils.formData(form), function (response) {
+      AuthService.register(Utils.formData(form), function (response) {
         Utils.busy(button, false);
         Auth.saveToken(response.token);
         Auth.applyRole();

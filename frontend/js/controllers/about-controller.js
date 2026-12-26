@@ -1,4 +1,4 @@
-const AboutPage = {
+const AboutController = {
   init: function (root) {
     let alive = true;
 
@@ -8,7 +8,7 @@ const AboutPage = {
       return last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14) ? 'godine iskustva' : 'godina iskustva';
     }
 
-    RestClient.get('about', function (about) {
+    AboutService.get(function (about) {
       if (!alive) return;
       const years = Number(about.years_experience);
       root.querySelector('#about-bio').innerHTML = Utils.paragraphs(about.bio) || '<p class="text-dim">Biografija još nije unesena.</p>';
