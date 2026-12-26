@@ -14,6 +14,7 @@ const BookingPage = {
     form.querySelectorAll('input, select, textarea, button').forEach(function (el) { el.disabled = !canBook; });
 
     root.querySelector('#b-datetime').min = Utils.nowInputValue();
+    root.querySelector('#b-datetime').max = Utils.maxInputValue();
 
     function fillBudget() {
       const price = prices[packageSelect.value];

@@ -81,6 +81,9 @@ class Validator
         if ($date <= new DateTime()) {
             throw new ValidationException("$label mora biti u budućnosti");
         }
+        if ($date > (new DateTime('+2 years'))->setTime(23, 59, 59)) {
+            throw new ValidationException("$label može biti najviše 2 godine unaprijed");
+        }
         return $date->format('Y-m-d H:i:s');
     }
 
@@ -99,8 +102,8 @@ class Validator
         if ($phone === '') {
             return null;
         }
-        if (!preg_match('/^[0-9 +\/-]{6,30}$/', $phone)) {
-            throw new ValidationException('Broj telefona nije ispravan');
+        if (!preg_match('/^[0-9 +\/-]{6,30}$/', $phone) || preg_match_all('/\d/', $phone) < 6) {
+            throw new ValidationException('Broj telefona nije ispravan, potrebno je najmanje 6 cifara');
         }
         return $phone;
     }

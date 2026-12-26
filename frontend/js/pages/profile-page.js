@@ -144,6 +144,7 @@ const ProfilePage = {
           budget: b.budget, location: b.location, requirements: b.requirements
         });
         bookingForm.querySelector('[name=event_datetime]').min = Utils.nowInputValue();
+        bookingForm.querySelector('[name=event_datetime]').max = Utils.maxInputValue();
         modal.show();
       }
       if (cancel) {

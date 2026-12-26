@@ -7,11 +7,7 @@ const LoginPage = {
     form.addEventListener('submit', function (ev) {
       ev.preventDefault();
       error.classList.add('d-none');
-      if (!form.checkValidity()) {
-        form.classList.add('was-validated');
-        form.reportValidity();
-        return;
-      }
+      if (!Utils.validate(form)) return;
       form.classList.remove('was-validated');
       const button = form.querySelector('[type=submit]');
       Utils.busy(button, true);

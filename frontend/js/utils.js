@@ -72,7 +72,42 @@ const Utils = {
     });
   },
 
+  fieldError: function (input) {
+    const value = input.type === 'password' ? input.value : input.value.trim();
+    const state = input.validity;
+    const isDate = input.type === 'datetime-local';
+
+    if (state.badInput) return isDate ? 'Unesi ispravan datum i vrijeme.' : 'Unesi ispravan broj.';
+    if (input.required && value === '') return input.tagName === 'SELECT' ? 'Izaberi jednu opciju.' : 'Ovo polje je obavezno.';
+    if (value === '') return '';
+
+    if (input.type === 'email' && (state.typeMismatch || !/@[^\s@]+\.[^\s@.]{2,}$/.test(value))) return 'Unesi ispravan email, npr. ime@primjer.com.';
+    if (input.type === 'tel' && (state.patternMismatch || value.replace(/\D/g, '').length < 6)) return 'Unesi ispravan broj telefona, najmanje 6 cifara.';
+    if (input.dataset.strong && !(/[A-Za-z]/.test(value) && /\d/.test(value) && value.length >= 8)) return 'Lozinka mora imati najmanje 8 znakova, barem jedno slovo i jedan broj.';
+    if (input.dataset.sameAs && value !== document.getElementById(input.dataset.sameAs).value) return 'Lozinke se ne poklapaju.';
+    if (input.minLength > 0 && value.length < input.minLength) return 'Unesi najmanje ' + input.minLength + ' znakova.';
+    if (input.maxLength > 0 && value.length > input.maxLength) return 'Unesi najviše ' + input.maxLength + ' znakova.';
+
+    if (isDate && state.rangeUnderflow) return 'Izaberi datum i vrijeme u budućnosti.';
+    if (isDate && state.rangeOverflow) return 'Izaberi datum najviše 2 godine unaprijed.';
+    if (state.rangeUnderflow) return 'Najmanja vrijednost je ' + input.min + '.';
+    if (state.rangeOverflow) return 'Najveća vrijednost je ' + input.max + '.';
+    if (state.stepMismatch) return input.step === '0.01' ? 'Unesi najviše dvije decimale.' : 'Unesi cijeli broj.';
+    return '';
+  },
+
+  checkFields: function (form) {
+    Array.prototype.forEach.call(form.elements, function (input) {
+      if (input.willValidate && input.tagName !== 'BUTTON') input.setCustomValidity(Utils.fieldError(input));
+    });
+  },
+
   validate: function (form) {
+    if (!form.dataset.watched) {
+      form.dataset.watched = '1';
+      form.addEventListener('input', function () { Utils.checkFields(form); });
+    }
+    Utils.checkFields(form);
     form.classList.add('was-validated');
     if (!form.checkValidity()) {
       form.reportValidity();
@@ -107,18 +142,11 @@ const Utils = {
   },
 
   linkPasswordFields: function (first, second) {
-    function check() {
-      second.setCustomValidity(first.value === second.value ? '' : 'Lozinke se ne poklapaju.');
-    }
-    first.addEventListener('input', check);
-    second.addEventListener('input', check);
+    second.dataset.sameAs = first.id;
   },
 
   strongPassword: function (input) {
-    input.addEventListener('input', function () {
-      const ok = /[A-Za-z]/.test(input.value) && /\d/.test(input.value) && input.value.length >= 8;
-      input.setCustomValidity(ok ? '' : 'Lozinka mora imati najmanje 8 znakova, barem jedno slovo i jedan broj.');
-    });
+    input.dataset.strong = '1';
   },
 
   toDate: function (value) {
@@ -148,6 +176,11 @@ const Utils = {
   nowInputValue: function () {
     const now = new Date(Date.now() - new Date().getTimezoneOffset() * 60000 + 60000);
     return now.toISOString().substring(0, 16);
+  },
+
+  maxInputValue: function () {
+    const now = Utils.nowInputValue();
+    return (Number(now.substring(0, 4)) + 2) + now.substring(4).replace('-02-29', '-02-28');
   },
 
   money: function (value) {
