@@ -242,8 +242,10 @@ const Utils = {
     document.body.dataset.theme = known ? slug : 'studio';
     if (!known && /^#[0-9a-fA-F]{6}$/.test(color || '')) {
       document.body.style.setProperty('--accent', color);
+      document.body.style.setProperty('--picked', color);
     } else {
       document.body.style.removeProperty('--accent');
+      document.body.style.removeProperty('--picked');
     }
   },
 

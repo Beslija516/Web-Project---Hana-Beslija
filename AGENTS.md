@@ -89,7 +89,8 @@
 -log lines are written with Logger::info / Logger::error. request log and error log are middleware, not code in the routes.
 -no exec, system, eval, unserialize or user supplied urls in the backend.
 -frontend: the token is in localStorage and sent only in the Authorization header (no cookies). on 401 the user goes to #login, on 403 a toast shows the message. pages and buttons are hidden by role with data-role and data-auth attributes and by the guards in router.js, but the backend always checks again.
--every form is validated in the browser (html attributes and small checks in the page script) and again in the service.
+-colors: dark mode is the default in css/style.css, light mode only overrides the variables at the end of the file under [data-bs-theme="light"]. never write a fixed color in a view or controller, use the variables. js/color-mode.js switches the mode.
+-every form is validated in the browser (html attributes and small checks in Utils.validate) and again in the service.
 -entities: users, themes, photos, pricing_list, bookings, reviews, announcements, about (one row), plus the internal tables login_attempts and password_resets. when a table changes, update the sql file, the Lucid ERD ("Emir Photography ERD (Milestone 4, final)") and the README together.
 -search texts: the title and description of every public page are in js/router.js (metaTitle, metaDescription) and set with Utils.setHead. the text and price of a service come from the api (theme description, price list), never typed into a view. the photo description is used as the alt text, so describe what is on the photo.
 -pages: home, about, galleries (lightbox), pricing, booking, reviews, login, register, reset-password, profile, dashboard (photographer + admin), admin (admin only).

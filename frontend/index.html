@@ -25,6 +25,8 @@
   }
   </script>
 
+  <script src="js/color-mode.js"></script>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=DM+Sans:wght@400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -62,6 +64,8 @@
 
         <div class="d-flex flex-wrap align-items-center gap-2">
           <ul class="navbar-nav flex-row gap-2 align-items-center">
+            <li class="nav-item">
+              <button class="btn btn-link nav-link color-mode" type="button" id="color-mode" aria-label="Svijetli ili tamni način" title="Svijetli ili tamni način"><i class="bi bi-sun-fill" aria-hidden="true"></i><i class="bi bi-moon-fill" aria-hidden="true"></i></button></li>
             <li class="nav-item" data-auth="guest">
               <a class="nav-link" href="#login" data-route="login">Prijava</a></li>
             <li class="nav-item d-none" data-auth="user">
