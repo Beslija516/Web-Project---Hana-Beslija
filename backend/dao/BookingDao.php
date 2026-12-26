@@ -34,6 +34,14 @@ class BookingDao extends BaseDao
         return $this->query(self::DETAILS_SQL . ' WHERE b.user_id = :user_id ORDER BY b.event_datetime', ['user_id' => $userId]);
     }
 
+    public function countPendingByUserId(int $userId, string $now): int
+    {
+        return (int) $this->queryUnique(
+            "SELECT COUNT(*) AS total FROM bookings WHERE user_id = :user_id AND status = 'pending' AND event_datetime > :now",
+            ['user_id' => $userId, 'now' => $now]
+        )['total'];
+    }
+
     public function getAcceptedOnDay(string $dayStart, string $dayEnd): array
     {
         return $this->query(

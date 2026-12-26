@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/UserService.php';
 require_once __DIR__ . '/MailtrapService.php';
+require_once __DIR__ . '/LimitService.php';
 require_once __DIR__ . '/../dao/UserDao.php';
 require_once __DIR__ . '/../dao/LoginAttemptDao.php';
 require_once __DIR__ . '/../dao/PasswordResetDao.php';
@@ -16,12 +17,15 @@ class AuthService
     private const LOCK_MINUTES = 15;
     private const RESET_TOKEN_MINUTES = 60;
     private const RESET_WAIT_MINUTES = 2;
+    private const MAX_REGISTRATIONS = 5;
+    private const REGISTRATION_MINUTES = 60;
 
     private UserService $userService;
     private UserDao $userDao;
     private LoginAttemptDao $loginAttemptDao;
     private PasswordResetDao $passwordResetDao;
     private MailtrapService $mailtrapService;
+    private LimitService $limitService;
 
     public function __construct()
     {
@@ -30,14 +34,22 @@ class AuthService
         $this->loginAttemptDao = new LoginAttemptDao();
         $this->passwordResetDao = new PasswordResetDao();
         $this->mailtrapService = new MailtrapService();
+        $this->limitService = new LimitService();
     }
 
-    public function register(array $data): array
+    public function register(array $data, string $ip): array
     {
         if (($data['password_repeat'] ?? null) !== ($data['password'] ?? null)) {
             throw new ValidationException('Lozinke se ne poklapaju');
         }
-        $user = $this->userService->create($data);
+        $attemptId = $this->limitService->start('registration', $ip, self::MAX_REGISTRATIONS, self::REGISTRATION_MINUTES,
+            'Previše registracija s ove adrese. Pokušajte ponovo za sat vremena.');
+        try {
+            $user = $this->userService->create($data);
+        } catch (Throwable $e) {
+            $this->limitService->cancel($attemptId);
+            throw $e;
+        }
         $token = $this->createToken($user);
 
         Logger::info("REGISTER user={$user['id']} email={$user['email']}");

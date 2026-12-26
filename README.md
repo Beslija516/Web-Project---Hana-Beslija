@@ -91,11 +91,11 @@ Business rules in the services:
 | Entity        | Rules                                                                                                                                                                                                                                       |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Users         | valid and unique email, password 8–72 characters with at least one letter and one number, hashed with `password_hash`; new accounts are always `client`; the admin can't be banned, deleted or changed; the password hash is never returned |
-| Auth          | 5 failed logins for the same email in 15 minutes → 429; an unknown email gets its own message so the user knows to register; reset links are random 64-character tokens, stored only as SHA-256 hashes, valid 60 minutes, one use           |
+| Auth          | 5 failed logins for the same email in 15 minutes → 429; 5 new accounts per hour from the same IP address → 429; an unknown email gets its own message so the user knows to register; reset links are random 64-character tokens, stored only as SHA-256 hashes, valid 60 minutes, one use           |
 | Themes        | slug made from the name (č→c, đ→dj...), unique; color in `#RRGGBB`; a theme with photos can't be deleted                                                                                                                                    |
 | Photos        | the theme must exist; JPG, PNG or WEBP only, max 8 MB; at most 4 photos in the home page slideshow; the file is deleted together with the row                                                                                               |
 | Pricing_List  | name required, price greater than 0                                                                                                                                                                                                         |
-| Bookings      | date in the future; the package must exist; Emir can't be booked twice on the same day; only pending requests can be edited or cancelled by the client; the client gets an email on a new request and when it is accepted or rejected       |
+| Bookings      | date in the future; the package must exist; Emir can't be booked twice on the same day; only pending requests can be edited or cancelled by the client; a client can have 3 pending requests at once and send 5 in 24 hours (cancelled ones count too), more → 429; the client gets an email on a new request and when it is accepted or rejected       |
 | Reviews       | rating 1 to 5, comment 10 to 500 characters; one review per client; reviews are public right away, the admin sees all of them in the Admin Panel and can delete inappropriate ones                                                          |
 | Announcements | title and text required, author taken from the token                                                                                                                                                                                        |
 | About         | years of experience is a whole number from 0 to 100, bio up to 5000 characters                                                                                                                                                              |
@@ -119,7 +119,7 @@ Base URL locally: `http://localhost/<project-folder>/backend`
 
 Every endpoint, with its parameters, request body and all possible responses, is documented in Swagger. Log in with `POST /auth/login`, copy the token and click **Authorize**.
 
-Status codes: `200` OK, `201` created, `400` invalid data or a broken business rule, `401` not logged in / bad or expired token, `403` wrong role, not your record, or banned, `404` not found, `429` too many failed logins, `500` server error (general message, details only in the log), `503` Mailtrap not available.
+Status codes: `200` OK, `201` created, `400` invalid data or a broken business rule, `401` not logged in / bad or expired token, `403` wrong role, not your record, or banned, `404` not found, `429` too many failed logins, registrations or booking requests, `500` server error (general message, details only in the log), `503` Mailtrap not available.
 
 ## Roles and test accounts
 
@@ -185,7 +185,7 @@ Forms are validated in the browser first (required, email, lengths, ranges, pass
 backend/
   config/       config.php (not committed), config.example.php
   dao/          BaseDao and one DAO per table
-  services/     BaseService, one service per entity, AuthService, MailtrapService, LogService
+  services/     BaseService, one service per entity, AuthService, LimitService, MailtrapService, LogService
   routes/       one route file per entity
   middleware/   AuthMiddleware, RoleMiddleware, RequestLogMiddleware, ErrorMiddleware, SecurityHeadersMiddleware
   utils/        exceptions, Validator, Roles, Logger, ImageUpload

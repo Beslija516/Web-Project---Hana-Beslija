@@ -4,10 +4,13 @@ require_once __DIR__ . '/../dao/BookingDao.php';
 require_once __DIR__ . '/../dao/UserDao.php';
 require_once __DIR__ . '/../dao/PricingListDao.php';
 require_once __DIR__ . '/MailtrapService.php';
+require_once __DIR__ . '/LimitService.php';
 
 class BookingService extends BaseService
 {
     private const STATUSES = ['pending', 'accepted', 'rejected'];
+    private const MAX_PENDING = 3;
+    private const MAX_PER_DAY = 5;
 
     protected string $notFoundMessage = 'Zahtjev nije pronađen';
 
@@ -15,6 +18,7 @@ class BookingService extends BaseService
     private UserDao $userDao;
     private PricingListDao $pricingListDao;
     private MailtrapService $mailtrapService;
+    private LimitService $limitService;
 
     public function __construct()
     {
@@ -23,6 +27,7 @@ class BookingService extends BaseService
         $this->userDao = new UserDao();
         $this->pricingListDao = new PricingListDao();
         $this->mailtrapService = new MailtrapService();
+        $this->limitService = new LimitService();
     }
 
     public function getById(int $id): array
@@ -58,6 +63,9 @@ class BookingService extends BaseService
     {
         $clean = $this->validate($data);
         $this->checkDayIsFree($clean['event_datetime'], null);
+        if ($currentUser['role'] === Roles::CLIENT) {
+            $this->checkLimits((int) $currentUser['id']);
+        }
 
         $clean['user_id'] = (int) $currentUser['id'];
         $clean['status'] = 'pending';
@@ -161,6 +169,16 @@ class BookingService extends BaseService
             } catch (ExternalServiceException $e) {
             }
         }
+    }
+
+    private function checkLimits(int $userId): void
+    {
+        if ($this->bookingDao->countPendingByUserId($userId, date('Y-m-d H:i:s')) >= self::MAX_PENDING) {
+            throw new TooManyRequestsException('Već imate ' . self::MAX_PENDING . ' zahtjeva na čekanju. Sačekajte Emirov odgovor ili otkažite jedan zahtjev.');
+        }
+        // Counts cancelled requests too, because every new request sends emails
+        $this->limitService->start('booking', "user $userId", self::MAX_PER_DAY, 24 * 60,
+            'Možete poslati najviše ' . self::MAX_PER_DAY . ' zahtjeva u 24 sata. Pokušajte ponovo sutra.');
     }
 
     private function checkDayIsFree(string $datetime, ?int $bookingId): void

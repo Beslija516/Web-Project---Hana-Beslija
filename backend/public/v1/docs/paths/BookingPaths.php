@@ -45,7 +45,8 @@ class BookingPaths
             new OA\Response(response: 201, description: 'Kreirano', content: new OA\JsonContent(ref: '#/components/schemas/Booking')),
             new OA\Response(response: 400, ref: '#/components/responses/BadRequest'),
             new OA\Response(response: 401, ref: '#/components/responses/Unauthorized'),
-            new OA\Response(response: 403, ref: '#/components/responses/Forbidden')
+            new OA\Response(response: 403, ref: '#/components/responses/Forbidden'),
+            new OA\Response(response: 429, description: 'Previše zahtjeva (3 na čekanju ili 5 u 24 sata)', content: new OA\JsonContent(ref: '#/components/schemas/Error'))
         ]
     )]
     public function postBookings() {}
