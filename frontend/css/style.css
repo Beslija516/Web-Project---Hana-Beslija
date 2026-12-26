@@ -21,18 +21,12 @@
   --f-mono: 'DM Mono', ui-monospace, 'SF Mono', Menlo, monospace;
 }
 
-/* one theme per photography category, plus the neutral "studio" theme.
-   the big photo on the home page (.hero) uses these dark colors in light mode too, so the title stays readable */
-body[data-theme="koncerti"],
-[data-bs-theme="light"] body[data-theme="koncerti"] .hero  { --bg: #0d0a17; --accent: #a78bfa; --glow: rgba(167, 139, 250, .22); }
-body[data-theme="sport"],
-[data-bs-theme="light"] body[data-theme="sport"] .hero     { --bg: #08110b; --accent: #7ddb5a; --glow: rgba(125, 219, 90, .18); }
-body[data-theme="portreti"],
-[data-bs-theme="light"] body[data-theme="portreti"] .hero  { --bg: #130d07; --accent: #ffb454; --glow: rgba(255, 180, 84, .20); }
-body[data-theme="dogadjaji"],
-[data-bs-theme="light"] body[data-theme="dogadjaji"] .hero { --bg: #07121a; --accent: #44d3d0; --glow: rgba(68, 211, 208, .18); }
-body[data-theme="studio"],
-[data-bs-theme="light"] body[data-theme="studio"] .hero    { --bg: #0b0b0e; --accent: #efe9dc; --glow: rgba(239, 233, 220, .08); }
+/* one theme per photography category, plus the neutral "studio" theme. */
+body[data-theme="koncerti"]  { --bg: #0d0a17; --accent: #a78bfa; --glow: rgba(167, 139, 250, .22); }
+body[data-theme="sport"]     { --bg: #08110b; --accent: #7ddb5a; --glow: rgba(125, 219, 90, .18); }
+body[data-theme="portreti"]  { --bg: #130d07; --accent: #ffb454; --glow: rgba(255, 180, 84, .20); }
+body[data-theme="dogadjaji"] { --bg: #07121a; --accent: #44d3d0; --glow: rgba(68, 211, 208, .18); }
+body[data-theme="studio"]    { --bg: #0b0b0e; --accent: #efe9dc; --glow: rgba(239, 233, 220, .08); }
 
 /* ---------- base ---------- */
 body {
@@ -271,46 +265,80 @@ body[data-theme="admin"] { --bg: #160c26; --accent: #c084fc; --glow: rgba(192, 1
 [data-bs-theme="dark"] .color-mode .bi-moon-fill,
 [data-bs-theme="light"] .color-mode .bi-sun-fill { display: none; }
 
-/* ---------- light mode: only different values, everything above is the dark mode ---------- */
+/* ---------- light mode: only different values, everything above is the dark mode ----------
+   --accent is for text and lines, --fill is the brighter color for buttons, stars and icons */
 [data-bs-theme="light"] {
   color-scheme: light;
-  --ink: #1b1a17;
-  --ink-2: #4a4740;
-  --ink-3: #6b675f;
-  --line: rgba(27, 26, 23, .16);
-  --panel: rgba(255, 255, 255, .72);
-  --on-accent: #ffffff;
+  --ink: #14130f;
+  --ink-2: #3a372f;
+  --ink-3: #5d594f;
+  --line: rgba(20, 19, 15, .18);
+  --panel: #ffffff;
+  --shadow: 0 1px 2px rgba(20, 19, 15, .08), 0 8px 24px rgba(20, 19, 15, .07);
   --bs-link-color-rgb: 10, 88, 202;
 }
-[data-bs-theme="light"] body[data-theme="koncerti"]  { --bg: #f6f3ff; --accent: #6d3fe0; --glow: rgba(167, 139, 250, .32); }
-[data-bs-theme="light"] body[data-theme="sport"]     { --bg: #f2f9ef; --accent: #2c7a14; --glow: rgba(125, 219, 90, .30); }
-[data-bs-theme="light"] body[data-theme="portreti"]  { --bg: #fdf7ee; --accent: #a65a00; --glow: rgba(255, 180, 84, .32); }
-[data-bs-theme="light"] body[data-theme="dogadjaji"] { --bg: #eef9f9; --accent: #0b7673; --glow: rgba(68, 211, 208, .30); }
-[data-bs-theme="light"] body[data-theme="studio"]    { --bg: #f8f6f1; --accent: #3b362c; --glow: rgba(200, 185, 150, .25); }
-[data-bs-theme="light"] body[data-theme="emir"]      { --bg: #fdf3f3; --accent: #c22f38; --glow: rgba(255, 90, 90, .22); }
-[data-bs-theme="light"] body[data-theme="admin"]     { --bg: #f8f3ff; --accent: #8432cf; --glow: rgba(192, 132, 252, .28); }
+[data-bs-theme="light"] body[data-theme="koncerti"]  { --bg: #ece5ff; --accent: #6230dd; --fill: #7a4bff; --on-accent: #ffffff; --glow: rgba(140, 100, 255, .50); }
+[data-bs-theme="light"] body[data-theme="sport"]     { --bg: #e6f5df; --accent: #23700e; --fill: #52c92c; --on-accent: #0b0b0e; --glow: rgba(110, 215, 70, .50); }
+[data-bs-theme="light"] body[data-theme="portreti"]  { --bg: #fdeed6; --accent: #a34a00; --fill: #ff9d1f; --on-accent: #0b0b0e; --glow: rgba(255, 165, 50, .50); }
+[data-bs-theme="light"] body[data-theme="dogadjaji"] { --bg: #dcf4f4; --accent: #006a6d; --fill: #16c6c3; --on-accent: #0b0b0e; --glow: rgba(40, 205, 200, .48); }
+[data-bs-theme="light"] body[data-theme="studio"]    { --bg: #efebe2; --accent: #2c2820; --fill: #1b1a17; --on-accent: #ffffff; --glow: rgba(205, 180, 125, .45); }
+[data-bs-theme="light"] body[data-theme="emir"]      { --bg: #fde6e6; --accent: #c01826; --fill: #dc2a38; --on-accent: #ffffff; --glow: rgba(255, 85, 85, .38); }
+[data-bs-theme="light"] body[data-theme="admin"]     { --bg: #f0e4ff; --accent: #7d22d3; --fill: #8d35e6; --on-accent: #ffffff; --glow: rgba(175, 105, 255, .45); }
 /* a color picked in the dashboard is made darker, so it can be read on a light background */
-[data-bs-theme="light"] body[style*="--picked"] { --accent: color-mix(in srgb, var(--picked) 55%, black) !important; }
+[data-bs-theme="light"] body[style*="--picked"] { --accent: color-mix(in srgb, var(--picked) 55%, black) !important; --fill: var(--accent); --on-accent: #ffffff; }
 
-[data-bs-theme="light"] .dropdown-menu,
-[data-bs-theme="light"] .modal-content,
-[data-bs-theme="light"] .toast { background: #ffffff; }
-[data-bs-theme="light"] .form-control,
-[data-bs-theme="light"] .form-select,
-[data-bs-theme="light"] .form-control:focus,
-[data-bs-theme="light"] .form-select:focus { background-color: #ffffff; }
-[data-bs-theme="light"] .form-control[readonly] { background-color: rgba(27, 26, 23, .04); }
+/* buttons */
+[data-bs-theme="light"] .btn-accent { --bs-btn-bg: var(--fill); --bs-btn-border-color: var(--fill); --bs-btn-hover-bg: var(--fill); --bs-btn-hover-border-color: var(--fill);
+  --bs-btn-active-bg: var(--fill); --bs-btn-active-border-color: var(--fill); --bs-btn-disabled-bg: var(--fill); --bs-btn-disabled-border-color: var(--fill);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--fill) 45%, transparent); }
+[data-bs-theme="light"] .btn-ghost { --bs-btn-bg: #ffffff; --bs-btn-hover-bg: #ffffff; --bs-btn-active-bg: #ffffff; --bs-btn-border-color: var(--accent); --bs-btn-hover-color: var(--accent); font-weight: 700; }
+[data-bs-theme="light"] .btn-danger-soft { --bs-btn-color: #b4262a; --bs-btn-bg: #ffffff; --bs-btn-border-color: #cf5a5d; }
+[data-bs-theme="light"] .chip { background: #ffffff; color: var(--ink); }
+[data-bs-theme="light"] .chip.active, [data-bs-theme="light"] .nav-pills .nav-link.active { background: var(--fill); border-color: var(--fill); color: var(--on-accent); }
+[data-bs-theme="light"] .form-check-input:checked { background-color: var(--accent); border-color: var(--accent); }
+
+/* bright stars, icons and bars */
+[data-bs-theme="light"] .stars, [data-bs-theme="light"] .service-card > .bi, [data-bs-theme="light"] .about-fact i, [data-bs-theme="light"] .rev-card .quote { color: var(--fill); }
+[data-bs-theme="light"] .rev-bar > span, [data-bs-theme="light"] .email-status .tick { background: var(--fill); }
+
+/* panels, forms, tables */
+[data-bs-theme="light"] .card-panel, [data-bs-theme="light"] .about-fact, [data-bs-theme="light"] .theme-card, [data-bs-theme="light"] .g-tile { box-shadow: var(--shadow); }
+[data-bs-theme="light"] .booking-card, [data-bs-theme="light"] .rev-form-band, [data-bs-theme="light"] .about-fact { background: linear-gradient(135deg, color-mix(in srgb, var(--fill) 22%, white), white 75%); }
+[data-bs-theme="light"] .dropdown-menu, [data-bs-theme="light"] .modal-content, [data-bs-theme="light"] .toast { background: #ffffff; }
+[data-bs-theme="light"] .form-control, [data-bs-theme="light"] .form-select, [data-bs-theme="light"] .form-control:focus, [data-bs-theme="light"] .form-select:focus { background-color: #ffffff; }
+[data-bs-theme="light"] .form-control, [data-bs-theme="light"] .form-select { border-color: rgba(20, 19, 15, .32); }
+[data-bs-theme="light"] .form-control:focus, [data-bs-theme="light"] .form-select:focus { border-color: var(--accent); }
+[data-bs-theme="light"] .form-control[readonly] { background-color: rgba(20, 19, 15, .05); }
 [data-bs-theme="light"] .form-select option { background: #ffffff; color: var(--ink); }
-[data-bs-theme="light"] .table { --bs-table-striped-bg: rgba(27, 26, 23, .025); --bs-table-hover-bg: rgba(27, 26, 23, .05); }
-[data-bs-theme="light"] .btn-danger-soft { --bs-btn-color: #b4373a; --bs-btn-border-color: rgba(180, 55, 58, .45); }
-[data-bs-theme="light"] .status-ok { color: #2c7a14; }
-[data-bs-theme="light"] .status-wait { color: #955000; }
-[data-bs-theme="light"] .status-bad { color: #b4373a; }
-[data-bs-theme="light"] .p-star { background: rgba(255, 255, 255, .9); color: var(--ink-2); }
-[data-bs-theme="light"] .auth-collage img { filter: none; }
-[data-bs-theme="light"] .hero {
-  --ink: #f1efe9; --ink-2: #b9b6af; --ink-3: #8f8c85; --line: rgba(241, 239, 233, .14); --on-accent: #0b0b0e;
-  color: var(--ink);
-  transition: --bg .9s ease, --accent .9s ease;
+[data-bs-theme="light"] .table { --bs-table-striped-bg: rgba(20, 19, 15, .025); --bs-table-hover-bg: rgba(20, 19, 15, .05); }
+[data-bs-theme="light"] .status-ok { background: #d8f3cd; color: #1f640c; }
+[data-bs-theme="light"] .status-wait { background: #ffe5bd; color: #854200; }
+[data-bs-theme="light"] .status-bad { background: #ffdada; color: #a92226; }
+[data-bs-theme="light"] .p-star { background: #ffffff; color: var(--ink-2); }
+
+/* photos behind text: the photo keeps its real colors on the right, the text stands on the light side */
+[data-bs-theme="light"] .hero-title { font-size: clamp(42px, 6vw, 84px); }
+[data-bs-theme="light"] .hero-lead { max-width: 27em; color: var(--ink); }
+[data-bs-theme="light"] .hero-rating { background: #ffffff; }
+[data-bs-theme="light"] .hero-dock button { color: var(--ink-2); border-top-color: rgba(20, 19, 15, .28); }
+[data-bs-theme="light"] .hero-dock button.active, [data-bs-theme="light"] .hero-dock button:hover { color: var(--ink); }
+[data-bs-theme="light"] .hero-dock button.active { border-top-color: var(--accent); }
+[data-bs-theme="light"] .rev-hero > img { opacity: 1; }
+[data-bs-theme="light"] .rev-summary { background: #ffffff; }
+@media (min-width: 992px) {
+  [data-bs-theme="light"] .hero-media { left: 40%; }
+  [data-bs-theme="light"] .hero-scrim { background: linear-gradient(90deg, var(--bg) 42%, transparent 64%), linear-gradient(0deg, var(--bg) 9%, transparent 24%); }
+  [data-bs-theme="light"] .rev-hero .display-title { font-size: clamp(40px, 4.4vw, 62px); }
+  [data-bs-theme="light"] .rev-hero > img { left: 25%; width: 52%; object-position: 50% 20%; }
+  [data-bs-theme="light"] .rev-hero::after { background: linear-gradient(90deg, var(--bg) 34%, transparent 47%, transparent 60%, var(--bg) 77%); }
 }
-[data-bs-theme="light"] body[style*="--picked"] .hero { --accent: var(--picked); }
+@media (max-width: 991.98px) {
+  [data-bs-theme="light"] .hero { min-height: 800px; }
+  [data-bs-theme="light"] .hero-media { bottom: 56%; }
+  [data-bs-theme="light"] .hero-scrim { background: linear-gradient(0deg, var(--bg) 60%, transparent 76%); }
+  [data-bs-theme="light"] .rev-hero::after { background: color-mix(in srgb, var(--bg) 84%, transparent); }
+}
+[data-bs-theme="light"] .auth-collage img { filter: none; }
+[data-bs-theme="light"] .auth-collage::after { background: color-mix(in srgb, var(--bg) 35%, transparent); }
+[data-bs-theme="light"] .auth-card { background: #ffffff; }
+[data-bs-theme="light"] .auth-wrap a.mono { background: #ffffff; padding: 6px 14px; border-radius: 999px; }
