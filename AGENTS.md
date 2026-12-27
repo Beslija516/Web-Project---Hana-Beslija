@@ -12,7 +12,7 @@
 -Database: mysql (XAMPP locally)
 -Auth: JWT
 -API docs: openapi / swagger
--External API: mailtrap for emails (sandbox, emails land in a test inbox)
+-External API: mailtrap for emails (locally the sandbox, emails land in a test inbox. on the live site real sending, chosen by MAILTRAP_URL in config.php)
 
 # Architecture rules:
 
@@ -42,7 +42,7 @@
 -no fake or test data in the sql file: only the two real accounts (admin, photographer), themes, photos, the price list and the about row. no made up clients, bookings, reviews, announcements or comments.
 -config.php is the Config class from the course reading. config.example.php is the same class with empty values.
 -BaseDao: one shared PDO connection and getAll, getById, insert, update, delete, plus query/queryUnique/execute helpers. every child dao passes its table and its list of writable columns to the parent constructor, columns that are not in the list are ignored. a child dao only adds the queries special for its table.
--dates and times for comparisons are computed in php and passed as parameters, not with NOW() in sql.
+-dates and times for comparisons are computed in php and passed as parameters, not with NOW() in sql. the time zone is Europe/Sarajevo, set in backend/index.php, and BaseDao gives the same one to the database.
 -every value goes through a placeholder (:id, :email). never put a value straight into the sql.
 -a booking belongs to a logged in user, so the clients name, email and phone come from the users table and are not saved again in bookings.
 

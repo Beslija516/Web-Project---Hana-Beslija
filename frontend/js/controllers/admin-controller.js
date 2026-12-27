@@ -107,11 +107,17 @@ const AdminController = {
     userForm.addEventListener('submit', function (ev) {
       ev.preventDefault();
       if (!Utils.validate(userForm)) return;
+      const button = userForm.querySelector('[type=submit]');
+      Utils.busy(button, true);
       UserService.create(Utils.formData(userForm), function (u) {
+        Utils.busy(button, false);
         Utils.toast('Korisnik ' + u.name + ' je dodan.');
         userForm.reset();
         userForm.classList.remove('was-validated');
         loadUsers();
+      }, function (message) {
+        Utils.busy(button, false);
+        Utils.toast(message);
       });
     });
 

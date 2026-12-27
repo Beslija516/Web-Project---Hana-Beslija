@@ -161,11 +161,15 @@ const ProfileController = {
       ev.preventDefault();
       if (!Utils.validate(bookingForm)) return;
       const data = Utils.formData(bookingForm);
+      const button = bookingForm.querySelector('[type=submit]');
+      Utils.busy(button, true);
       BookingService.update(data.id, data, function () {
+        Utils.busy(button, false);
         modal.hide();
         Utils.toast('Zahtjev je izmijenjen.');
         loadBookings();
       }, function (message) {
+        Utils.busy(button, false);
         Utils.toast(message);
       });
     });
@@ -189,13 +193,20 @@ const ProfileController = {
       ev.preventDefault();
       if (!Utils.validate(reviewForm)) return;
       const data = Utils.formData(reviewForm);
+      const button = reviewForm.querySelector('[type=submit]');
       const done = function () {
+        Utils.busy(button, false);
         Utils.toast('Recenzija je poslana na provjeru.');
         reviewForm.classList.remove('was-validated');
         loadReview();
       };
-      if (data.id) ReviewService.update(data.id, data, done);
-      else ReviewService.create(data, done);
+      const failed = function (message) {
+        Utils.busy(button, false);
+        Utils.toast(message);
+      };
+      Utils.busy(button, true);
+      if (data.id) ReviewService.update(data.id, data, done, failed);
+      else ReviewService.create(data, done, failed);
     });
 
     loadUser();

@@ -208,7 +208,7 @@ You need XAMPP (Apache with mod_rewrite and mod_headers, PHP 8.2 or newer, MySQL
 1. Put the project folder in `C:\xampp\htdocs` and start Apache and MySQL in the XAMPP control panel.
 2. Make sure these extensions are on in `C:\xampp\php\php.ini` (no `;` at the start): `extension=zip`, `extension=curl`, `extension=fileinfo`. Restart Apache after changing it.
 3. In phpMyAdmin, open the **Import** tab and import `database/emir_photography.sql`. The file drops and recreates the `emir_photography` database, so you always start from a clean database.
-4. Copy `backend/config/config.example.php` to `backend/config/config.php` and fill in your values: database user and password (XAMPP default: `root`, empty password), a long random `JWT_SECRET` (at least 32 characters, e.g. the output of `php -r "echo bin2hex(random_bytes(32));"`), `APP_URL` (the address of the frontend, used in the reset password email), and for emails the inbox id and API token from your free Mailtrap account.
+4. Copy `backend/config/config.example.php` to `backend/config/config.php` and fill in your values: database user and password (XAMPP default: `root`, empty password), a long random `JWT_SECRET` (at least 32 characters, e.g. the output of `php -r "echo bin2hex(random_bytes(32));"`), `APP_URL` (the address of the frontend, used in the reset password email), and for emails the inbox id and API token from your free Mailtrap account. For real emails on a live server set `MAILTRAP_URL` to `https://send.api.mailtrap.io/api/send`; the inbox id is not needed then, but the sender's domain must be verified in Mailtrap.
 5. In a terminal in the `backend` folder run `composer install`.
 6. Open `http://localhost/<project-folder>/frontend/` and log in with one of the test accounts.
 

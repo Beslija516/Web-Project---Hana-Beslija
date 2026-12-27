@@ -27,13 +27,23 @@ const DashboardController = {
         const data = Utils.formData(form);
         const id = data.id;
         delete data.id;
+        const setBusy = function (isBusy) {
+          Utils.busy(saveButton, isBusy);
+          cancelButton.disabled = isBusy;
+        };
         const done = function () {
+          setBusy(false);
           Utils.toast(id ? 'Izmjene su sačuvane.' : 'Dodano.');
           reset();
           reload();
         };
-        if (id) service.update(id, data, done);
-        else service.create(data, done);
+        const failed = function (message) {
+          setBusy(false);
+          Utils.toast(message);
+        };
+        setBusy(true);
+        if (id) service.update(id, data, done, failed);
+        else service.create(data, done, failed);
       });
 
       return {

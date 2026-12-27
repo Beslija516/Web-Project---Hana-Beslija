@@ -37,6 +37,8 @@ class Config
         return self::get_env('APP_URL', 'http://localhost/Web-Project---Hana-Beslija/frontend/');
     }
 
+    // Test inbox: https://sandbox.api.mailtrap.io/api/send/ (needs the inbox id)
+    // Real emails: https://send.api.mailtrap.io/api/send (no inbox id, the domain must be verified in Mailtrap)
     public static function MAILTRAP_URL()
     {
         return self::get_env('MAILTRAP_URL', 'https://sandbox.api.mailtrap.io/api/send/');
@@ -51,7 +53,7 @@ class Config
     }
     public static function MAILTRAP_FROM()
     {
-        return self::get_env('MAILTRAP_FROM', 'termini@photo.ba');
+        return self::get_env('MAILTRAP_FROM', 'termini@fotografsarajevo.ba');
     }
     public static function MAILTRAP_FROM_NAME()
     {

@@ -9,7 +9,9 @@ class MailtrapService
 
     public function send(string $toEmail, string $toName, string $subject, string $text, string $category = 'Booking'): array
     {
-        if (Config::MAILTRAP_API_KEY() === '' || Config::MAILTRAP_INBOX_ID() === '') {
+        // The sandbox (test inbox) needs the inbox id at the end of the url, real sending does not
+        $isSandbox = str_contains(Config::MAILTRAP_URL(), 'sandbox');
+        if (Config::MAILTRAP_API_KEY() === '' || ($isSandbox && Config::MAILTRAP_INBOX_ID() === '')) {
             Logger::error('EXTERNAL Mailtrap FAILED API key or inbox id missing in config.php');
             throw new ExternalServiceException(self::UNAVAILABLE);
         }
@@ -22,7 +24,7 @@ class MailtrapService
             'category' => $category,
         ]);
 
-        $curl = curl_init(Config::MAILTRAP_URL() . Config::MAILTRAP_INBOX_ID());
+        $curl = curl_init(Config::MAILTRAP_URL() . ($isSandbox ? Config::MAILTRAP_INBOX_ID() : ''));
         curl_setopt_array($curl, [
             CURLOPT_POST           => true,
             CURLOPT_POSTFIELDS     => $payload,
