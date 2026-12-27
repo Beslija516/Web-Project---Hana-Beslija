@@ -53,7 +53,7 @@ class Config
     }
     public static function MAILTRAP_FROM()
     {
-        return self::get_env('MAILTRAP_FROM', 'termini@fotografsarajevo.ba');
+        return self::get_env('MAILTRAP_FROM', 'info@fotografsarajevo.ba');
     }
     public static function MAILTRAP_FROM_NAME()
     {
