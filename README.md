@@ -44,7 +44,7 @@ The ERD is in `docs/ScreenShots/ERD-EmirPhotography.png` (Lucid document "Emir P
 
 ## Database
 
-MySQL database `emir_photography`, schema and starting data in `database/emir_photography.sql` (the two accounts, themes, photos, prices and the "O Emiru" page; no test bookings, reviews or announcements). Every table has an `id` primary key.
+MySQL database `emir_photography`, schema and starting data in `database/emir_photography.sql` (three accounts, one per role, themes, photos, prices, the "O Emiru" page, and a few bookings, reviews and an announcement). Every table has an `id` primary key.
 
 | Foreign key               | Points to         | When the parent row is deleted                |
 | ------------------------- | ----------------- | --------------------------------------------- |
@@ -125,8 +125,8 @@ Status codes: `200` OK, `201` created, `400` invalid data or a broken business r
 
 | Role         | Test account                                                      |
 | ------------ | ----------------------------------------------------------------- |
-| Admin        | admin@photo.ba / admin123                                         |
-| Photographer | emir@photo.ba / emir1234                                          |
+| Admin        | beslijahana@gmail.com                                             |
+| Photographer | emirsijercic88@gmail.com / emir1234                               |
 | Client       | register on the Registracija page (every new account is a client) |
 
 The UI follows the role: the "Kontrolna ploča" link is only shown to the photographer and the admin, "Admin Panel" only to the admin, and the router sends users away from pages their role can't open. The backend checks everything again, so hiding a button is never the only protection.
