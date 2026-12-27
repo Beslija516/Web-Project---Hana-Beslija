@@ -125,9 +125,9 @@ Status codes: `200` OK, `201` created, `400` invalid data or a broken business r
 
 | Role         | Test account                                                      |
 | ------------ | ----------------------------------------------------------------- |
-| Admin        | beslijahana@gmail.com                                             |
+| Admin        | beslijahana@gmail.com / hana1234                                  |
 | Photographer | emirsijercic88@gmail.com / emir1234                               |
-| Client       | register on the Registracija page (every new account is a client) |
+| Client       | ilanbeslija@stu.ibu.edu.ba / ilan1234, or register a new account  |
 
 The UI follows the role: the "Kontrolna ploča" link is only shown to the photographer and the admin, "Admin Panel" only to the admin, and the router sends users away from pages their role can't open. The backend checks everything again, so hiding a button is never the only protection.
 
