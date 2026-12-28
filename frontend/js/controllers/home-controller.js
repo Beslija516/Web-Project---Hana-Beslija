@@ -34,22 +34,20 @@ const HomeController = {
 
     function renderThemes(themes) {
       root.querySelector('#home-themes').innerHTML = themes.map(function (t) {
-        return '<div class="col-6 col-lg-3">' +
+        return '<div class="col-lg-6">' +
           '<a class="theme-card" href="#galleries/' + e(encodeURIComponent(t.slug)) + '" data-color="' + e(t.color) + '">' +
-          '<span class="bar"></span>' +
+          '<span class="photo">' +
           (t.cover_path ? '<img src="' + e(Utils.thumbPath(t.cover_path)) + '" alt="' + e(t.category_name) + '" loading="lazy">' : '') +
-          '<span class="label"><strong>' + e(t.category_name) + '</strong><span class="mono">' + String(t.photo_count).padStart(2, '0') + '</span></span>' +
-          '</a></div>';
+          '</span>' +
+          '<div class="body">' + Utils.themeIcon(t.slug) +
+          '<h3 class="fs-4 mb-0">' + e(t.category_name) + '</h3>' +
+          (t.description ? '<span class="text-soft">' + e(t.description) + '</span>' : '') +
+          '<span class="more">Pogledaj galeriju <i class="bi bi-arrow-right" aria-hidden="true"></i></span>' +
+          '</div></a></div>';
       }).join('') || '<p class="text-dim">Još nema galerija.</p>';
       root.querySelectorAll('.theme-card[data-color]').forEach(function (card) {
         card.style.setProperty('--c', card.getAttribute('data-color'));
       });
-      root.querySelector('#home-services').innerHTML = themes.filter(function (t) { return t.description; }).map(function (t) {
-        return '<div class="col-md-6"><article class="card-panel service-card p-4 h-100">' + Utils.themeIcon(t.slug) +
-          '<h3 class="fs-4">' + e(t.category_name) + '</h3>' +
-          '<p class="text-soft mb-0">' + e(t.description) + '</p>' +
-          '</article></div>';
-      }).join('') || '<p class="text-dim">Usluge još nisu unesene.</p>';
     }
 
     PhotoService.getFeatured(function (photos) {
@@ -72,13 +70,13 @@ const HomeController = {
 
     AnnouncementService.getActive(function (items) {
       if (!state.alive) return;
-      root.querySelector('#home-news').innerHTML = items.slice(0, 6).map(function (a) {
-        return '<div class="col-md-4"><article class="card-panel p-4 h-100">' +
-          '<span class="mono text-dim">' + e(Utils.formatDate(a.created_at)) + '</span>' +
-          '<h3 class="fs-4 mt-2">' + e(a.title) + '</h3>' +
-          '<p class="text-soft mb-0">' + e(a.content) + '</p>' +
-          '</article></div>';
-      }).join('') || '<p class="text-dim">Trenutno nema najava.</p>';
+      const news = root.querySelector('#home-news');
+      news.innerHTML = '<div class="container">' + items.slice(0, 3).map(function (a) {
+        return '<p class="news-line"><i class="bi bi-megaphone" aria-hidden="true"></i>' +
+          '<span><strong>' + e(a.title) + '</strong> <span class="text-soft">' + e(a.content) + '</span></span>' +
+          '<span class="mono text-dim">' + e(Utils.formatDate(a.created_at)) + '</span></p>';
+      }).join('') + '</div>';
+      news.classList.toggle('d-none', items.length === 0);
     });
 
     ReviewService.getSummary(function (summary) {
