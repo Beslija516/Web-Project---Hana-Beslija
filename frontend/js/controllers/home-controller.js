@@ -3,6 +3,25 @@ const HomeController = {
     const e = Utils.escape;
     const state = { alive: true, timer: null, index: 0, slides: [] };
 
+    const newsEl = root.querySelector('#news-modal');
+    document.body.appendChild(newsEl);
+    const newsModal = new bootstrap.Modal(newsEl);
+
+    function readNews() {
+      return (localStorage.getItem(Constants.READ_NEWS_KEY) || '').split(',');
+    }
+
+    function openNews(item, button) {
+      newsEl.querySelector('#news-date').textContent = Utils.formatDate(item.created_at);
+      newsEl.querySelector('#news-title').textContent = item.title;
+      newsEl.querySelector('#news-text').textContent = item.content;
+      newsModal.show();
+      if (!button.classList.contains('unread')) return;
+      localStorage.setItem(Constants.READ_NEWS_KEY, readNews().filter(Boolean).concat(item.id).join(','));
+      button.classList.remove('unread');
+      button.querySelector('.visually-hidden').remove();
+    }
+
     function show(n) {
       const slides = root.querySelectorAll('.hero-slide');
       const dots = root.querySelectorAll('[data-slide]');
@@ -70,13 +89,18 @@ const HomeController = {
 
     AnnouncementService.getActive(function (items) {
       if (!state.alive) return;
-      const news = root.querySelector('#home-news');
-      news.innerHTML = '<div class="container">' + items.slice(0, 3).map(function (a) {
-        return '<p class="news-line"><i class="bi bi-megaphone" aria-hidden="true"></i>' +
-          '<span><strong>' + e(a.title) + '</strong> <span class="text-soft">' + e(a.content) + '</span></span>' +
-          '<span class="mono text-dim">' + e(Utils.formatDate(a.created_at)) + '</span></p>';
-      }).join('') + '</div>';
-      news.classList.toggle('d-none', items.length === 0);
+      const read = readNews();
+      root.querySelector('#home-news').innerHTML = items.slice(0, 3).map(function (a) {
+        const unread = !read.includes(String(a.id));
+        return '<button type="button" class="hero-news' + (unread ? ' unread' : '') + '" data-news="' + e(a.id) + '">' +
+          '<i class="bi bi-megaphone" aria-hidden="true"></i><span class="text-truncate">' + e(a.title) + '</span>' +
+          (unread ? '<span class="visually-hidden">(nova najava)</span>' : '') + '</button>';
+      }).join('');
+      root.querySelectorAll('[data-news]').forEach(function (button) {
+        button.addEventListener('click', function () {
+          openNews(items.find(function (a) { return String(a.id) === button.getAttribute('data-news'); }), button);
+        });
+      });
     });
 
     ReviewService.getSummary(function (summary) {
@@ -90,6 +114,10 @@ const HomeController = {
     return function () {
       state.alive = false;
       if (state.timer) clearInterval(state.timer);
+      newsModal.dispose();
+      newsEl.remove();
+      document.querySelectorAll('.modal-backdrop').forEach(function (el) { el.remove(); });
+      document.body.classList.remove('modal-open');
     };
   }
 };

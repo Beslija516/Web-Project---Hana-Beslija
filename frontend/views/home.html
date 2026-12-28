@@ -14,6 +14,7 @@
         <span class="fw-bold" id="home-rev-score"></span>
         <span>Provjereno pouzdan</span>
       </a>
+      <div class="home-news" id="home-news"></div>
     </div>
   </div>
 
@@ -23,9 +24,6 @@
     </div>
   </div>
 </section>
-
-<!-- emirove objave (entity: Announcements), sakriveno kad nema najava -->
-<section class="home-news d-none" id="home-news" aria-label="Najave"></section>
 
 <!-- usluge i galerije (entity: Themes) -->
 <section class="section">
@@ -69,3 +67,18 @@
     </div>
   </div>
 </section>
+
+<div class="modal fade" id="news-modal" tabindex="-1" aria-labelledby="news-title" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-body p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <span class="mono text-dim"><i class="bi bi-megaphone me-2" aria-hidden="true"></i><span id="news-date"></span></span>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Zatvori"></button>
+        </div>
+        <h2 class="fs-3 mb-3" id="news-title"></h2>
+        <p class="news-text mb-0" id="news-text"></p>
+      </div>
+    </div>
+  </div>
+</div>
