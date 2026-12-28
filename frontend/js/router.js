@@ -77,7 +77,7 @@
       return false;
     }
     if (route.roles && !Auth.hasRole(route.roles)) {
-      Utils.toast('Nemate dozvolu za ovu stranicu.');
+      Utils.toast('Nemaš dozvolu za ovu stranicu.');
       location.hash = '#home';
       return false;
     }

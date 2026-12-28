@@ -64,7 +64,7 @@ const RestClient = {
       return;
     }
     if (xhr.status === 403) {
-      Utils.toast(message || 'Nemate dozvolu za ovu radnju.');
+      Utils.toast(message || 'Nemaš dozvolu za ovu radnju.');
       if (message === 'Tvoj račun je blokiran.') {
         Auth.clear();
         window.location.hash = '#login';
