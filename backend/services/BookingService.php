@@ -11,6 +11,9 @@ class BookingService extends BaseService
     private const STATUSES = ['pending', 'accepted', 'rejected'];
     private const MAX_PENDING = 3;
     private const MAX_PER_DAY = 5;
+    private const FIRST_HOUR = 8;
+    // Time Emir needs between two bookings
+    private const BREAK_MINUTES = 30;
 
     protected string $notFoundMessage = 'Zahtjev nije pronađen';
 
@@ -62,7 +65,7 @@ class BookingService extends BaseService
     public function create(array $data, array $currentUser): array
     {
         $clean = $this->validate($data);
-        $this->checkDayIsFree($clean['event_datetime'], null);
+        $this->checkTimeIsFree($clean['event_datetime'], $clean['duration_hours'], null);
         if ($currentUser['role'] === Roles::CLIENT) {
             $this->checkLimits((int) $currentUser['id']);
         }
@@ -85,7 +88,7 @@ class BookingService extends BaseService
             throw new ValidationException('Samo zahtjev na čekanju se može mijenjati');
         }
         $clean = $this->validate($data);
-        $this->checkDayIsFree($clean['event_datetime'], $id);
+        $this->checkTimeIsFree($clean['event_datetime'], $clean['duration_hours'], $id);
         $this->dao->update($id, $clean);
         return $this->getById($id);
     }
@@ -105,7 +108,7 @@ class BookingService extends BaseService
         $booking = $this->getById($id);
         $status = Validator::oneOf($status, 'Status', self::STATUSES);
         if ($status === 'accepted') {
-            $this->checkDayIsFree($booking['event_datetime'], $id);
+            $this->checkTimeIsFree($booking['event_datetime'], (int) $booking['duration_hours'], $id);
         }
         $this->dao->update($id, ['status' => $status]);
         $booking = $this->getById($id);
@@ -158,7 +161,7 @@ class BookingService extends BaseService
     {
         $date = new DateTime($booking['event_datetime']);
         $text = "Novi zahtjev za termin:\n\nKlijent: {$booking['client_name']} ({$booking['client_email']}, " . ($booking['client_phone'] ?? '-') . ")\n"
-            . 'Datum: ' . $date->format('d.m.Y. H:i') . "\nLokacija: {$booking['location']}\nPaket: " . ($booking['service_name'] ?? 'nije izabran')
+            . 'Datum: ' . $date->format('d.m.Y. H:i') . "\nTrajanje: {$booking['duration_hours']} h\nLokacija: {$booking['location']}\nPaket: " . ($booking['service_name'] ?? 'nije izabran')
             . "\n\nZahtjev možete prihvatiti ili odbiti u kontrolnoj ploči.";
         foreach ($this->userDao->getByRole(Roles::PHOTOGRAPHER) as $photographer) {
             if ($photographer['status'] !== 'active') {
@@ -181,13 +184,16 @@ class BookingService extends BaseService
             'Možete poslati najviše ' . self::MAX_PER_DAY . ' zahtjeva u 24 sata. Pokušajte ponovo sutra.');
     }
 
-    private function checkDayIsFree(string $datetime, ?int $bookingId): void
+    private function checkTimeIsFree(string $datetime, int $hours, ?int $bookingId): void
     {
-        $day = substr($datetime, 0, 10);
-        $nextDay = date('Y-m-d', strtotime($day . ' +1 day'));
-        foreach ($this->bookingDao->getAcceptedOnDay($day . ' 00:00:00', $nextDay . ' 00:00:00') as $accepted) {
+        $minutes = $hours * 60 + self::BREAK_MINUTES;
+        $end = (new DateTime($datetime))->modify("+$minutes minutes")->format('Y-m-d H:i:s');
+        foreach ($this->bookingDao->getAcceptedBetween($datetime, $end, self::BREAK_MINUTES) as $accepted) {
             if ((int) $accepted['id'] !== $bookingId) {
-                throw new ValidationException('Emir je već zauzet tog dana');
+                $from = new DateTime($accepted['event_datetime']);
+                $to = (clone $from)->modify("+{$accepted['duration_hours']} hours");
+                throw new ValidationException('Emir je već zauzet ' . $from->format('d.m.Y.') . ' od ' . $from->format('H:i') . ' do ' . $to->format('H:i')
+                    . '. Između termina mu treba ' . self::BREAK_MINUTES . ' minuta, pa izaberite drugo vrijeme ili datum.');
             }
         }
     }
@@ -197,11 +203,15 @@ class BookingService extends BaseService
         $pricingId = $data['pricing_id'] ?? null;
         if ($pricingId === '' || $pricingId === null) {
             $pricingId = null;
+            $hours = Validator::integer($data['duration_hours'] ?? null, 'Trajanje', 1, 12);
         } else {
             $pricingId = Validator::integer($pricingId, 'Paket', 1, PHP_INT_MAX);
-            if ($this->pricingListDao->getById($pricingId) === null) {
+            $package = $this->pricingListDao->getById($pricingId);
+            if ($package === null) {
                 throw new ValidationException('Paket ne postoji');
             }
+            // A package has its own duration, whatever the client sends
+            $hours = (int) $package['duration_hours'];
         }
 
         Validator::required($data, ['location' => 'Lokacija', 'event_datetime' => 'Datum i vrijeme']);
@@ -209,10 +219,16 @@ class BookingService extends BaseService
         $budget = $data['budget'] ?? null;
         $budget = ($budget === '' || $budget === null) ? null : Validator::money($budget, 'Budžet', 0, 999999.99);
 
+        $eventDatetime = Validator::futureDatetime($data['event_datetime'], 'Datum i vrijeme');
+        if ((int) substr($eventDatetime, 11, 2) < self::FIRST_HOUR) {
+            throw new ValidationException('Termini su mogući od 08:00 do 23:30');
+        }
+
         return [
             'pricing_id'     => $pricingId,
             'location'       => Validator::text($data['location'], 'Lokacija', 2, 150),
-            'event_datetime' => Validator::futureDatetime($data['event_datetime'], 'Datum i vrijeme'),
+            'event_datetime' => $eventDatetime,
+            'duration_hours' => $hours,
             'budget'         => $budget,
             'requirements'   => Validator::optionalText($data['requirements'] ?? null, 'Opis', 2000),
         ];

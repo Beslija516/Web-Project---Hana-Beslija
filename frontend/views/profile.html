@@ -178,9 +178,15 @@
           <label class="form-label" for="pb-budget">Budžet (KM)</label>
           <input class="form-control" id="pb-budget" name="budget" type="number" min="0" max="999999" step="1">
         </div>
-        <div class="col-12">
+        <div class="col-md-8">
           <label class="form-label" for="pb-location">Lokacija *</label>
           <input class="form-control" id="pb-location" name="location" type="text" required minlength="2" maxlength="150">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label" for="pb-hours">Trajanje *</label>
+          <select class="form-select" id="pb-hours" name="duration_hours" required>
+            <option value="">Koliko sati?</option>
+          </select>
         </div>
         <div class="col-12">
           <label class="form-label" for="pb-notes">Opis i želje</label>

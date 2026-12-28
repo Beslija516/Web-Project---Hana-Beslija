@@ -90,7 +90,7 @@ const DashboardController = {
         root.querySelector('#dash-bookings').innerHTML = list.map(function (b) {
           return '<tr><td>' + e(b.client_name) + '</td>' +
             '<td><a href="mailto:' + e(b.client_email) + '">' + e(b.client_email) + '</a><br><span class="text-dim small">' + e(b.client_phone || '') + '</span></td>' +
-            '<td class="text-nowrap">' + e(Utils.formatDateTime(b.event_datetime)) + '</td>' +
+            '<td class="text-nowrap">' + e(Utils.formatDateTime(b.event_datetime)) + '<br><span class="text-dim small">' + Utils.hours(b.duration_hours) + '</span></td>' +
             '<td>' + e(b.service_name || '—') + '</td>' +
             '<td>' + e(b.location) + (b.requirements ? '<br><span class="text-dim small">' + e(b.requirements) + '</span>' : '') + '</td>' +
             '<td class="text-nowrap">' + e(Utils.money(b.budget)) + '</td>' +
@@ -248,7 +248,6 @@ const DashboardController = {
         data.append('photo', file);
         data.append('theme_id', fields.theme_id);
         data.append('title', title);
-        data.append('description', fields.description || '');
         data.append('is_featured', files.length === 1 ? fields.is_featured : 0);
         PhotoService.upload(data, function () {
           next(index + 1);
@@ -274,6 +273,8 @@ const DashboardController = {
           Utils.toast('Naslov je obavezan.');
           return;
         }
+        // the old description stays saved, it is only the invisible alt text
+        fields.description = find(lists.photos, id).description;
         Utils.busy(photoSave, true);
         PhotoService.update(id, fields, function () {
           Utils.busy(photoSave, false);
@@ -318,7 +319,7 @@ const DashboardController = {
       }
       if (edit) {
         const p = find(lists.photos, edit.getAttribute('data-edit'));
-        Utils.fillForm(photoForm, { id: p.id, title: p.title, theme_id: p.theme_id, description: p.description, is_featured: p.is_featured });
+        Utils.fillForm(photoForm, { id: p.id, title: p.title, theme_id: p.theme_id, is_featured: p.is_featured });
         photoFile.disabled = true;
         photoFolder.disabled = true;
         photoSave.textContent = 'Sačuvaj';
@@ -368,8 +369,9 @@ const DashboardController = {
         lists.pricing = list;
         root.querySelector('#dash-pricing').innerHTML = list.map(function (p) {
           return '<tr><td>' + e(p.service_name) + '</td><td class="text-nowrap">' + e(Utils.money(p.price)) + '</td>' +
+            '<td class="text-nowrap">' + Utils.hours(p.duration_hours) + '</td>' +
             '<td>' + e(p.description || '') + '</td><td>' + e(p.included_features || '') + '</td>' + actions(p.id) + '</tr>';
-        }).join('') || Utils.empty(5, 'Cjenovnik je prazan.');
+        }).join('') || Utils.empty(6, 'Cjenovnik je prazan.');
       });
     }
 

@@ -11,7 +11,7 @@ class BookingDao extends BaseDao
 
     public function __construct()
     {
-        parent::__construct('bookings', ['user_id', 'pricing_id', 'location', 'event_datetime', 'budget', 'requirements', 'status']);
+        parent::__construct('bookings', ['user_id', 'pricing_id', 'location', 'event_datetime', 'duration_hours', 'budget', 'requirements', 'status']);
     }
 
     public function getAllWithDetails(): array
@@ -42,11 +42,13 @@ class BookingDao extends BaseDao
         )['total'];
     }
 
-    public function getAcceptedOnDay(string $dayStart, string $dayEnd): array
+    // Accepted bookings that overlap with $from - $to, every booking also takes $breakMinutes after it ends
+    public function getAcceptedBetween(string $from, string $to, int $breakMinutes): array
     {
         return $this->query(
-            "SELECT * FROM bookings WHERE status = 'accepted' AND event_datetime >= :day_start AND event_datetime < :day_end",
-            ['day_start' => $dayStart, 'day_end' => $dayEnd]
+            "SELECT * FROM bookings WHERE status = 'accepted' AND event_datetime < :to_time
+             AND DATE_ADD(event_datetime, INTERVAL duration_hours * 60 + :break_minutes MINUTE) > :from_time",
+            ['from_time' => $from, 'to_time' => $to, 'break_minutes' => $breakMinutes]
         );
     }
 }

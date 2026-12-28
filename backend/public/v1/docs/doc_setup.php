@@ -57,9 +57,10 @@ use OpenApi\Attributes as OA;
     new OA\Property(property: 'cover_path', type: 'string', nullable: true, example: 'assets/img/koncerti-6-l.jpg', description: 'Samo u GET /themes'),
 ])]
 
-#[OA\Schema(schema: 'PricingItemInput', required: ['service_name', 'price'], properties: [
+#[OA\Schema(schema: 'PricingItemInput', required: ['service_name', 'price', 'duration_hours'], properties: [
     new OA\Property(property: 'service_name', type: 'string', maxLength: 100, example: 'Krštenje'),
     new OA\Property(property: 'price', type: 'number', format: 'float', minimum: 0.01, example: 200),
+    new OA\Property(property: 'duration_hours', type: 'integer', minimum: 1, maximum: 12, example: 2, description: 'Trajanje u satima'),
     new OA\Property(property: 'description', type: 'string', nullable: true, example: 'Fotografisanje krštenja.'),
     new OA\Property(property: 'included_features', type: 'string', nullable: true, example: '2 sata snimanja, 50 obrađenih fotografija'),
 ])]
@@ -133,7 +134,8 @@ use OpenApi\Attributes as OA;
 #[OA\Schema(schema: 'BookingInput', required: ['location', 'event_datetime'], properties: [
     new OA\Property(property: 'pricing_id', type: 'integer', nullable: true, example: 2),
     new OA\Property(property: 'location', type: 'string', maxLength: 150, example: 'Ilidža, Sarajevo'),
-    new OA\Property(property: 'event_datetime', type: 'string', example: '2027-02-20T18:00', description: 'Y-m-d\TH:i ili Y-m-d H:i:s, mora biti u budućnosti, na pun sat ili na pola sata'),
+    new OA\Property(property: 'event_datetime', type: 'string', example: '2027-02-20T18:00', description: 'Y-m-d\TH:i ili Y-m-d H:i:s, mora biti u budućnosti, na pun sat ili na pola sata, od 08:00 do 23:30'),
+    new OA\Property(property: 'duration_hours', type: 'integer', minimum: 1, maximum: 12, example: 2, description: 'Trajanje u satima. Obavezno bez paketa, a uz paket se uzima trajanje paketa'),
     new OA\Property(property: 'budget', type: 'number', format: 'float', nullable: true, example: 250),
     new OA\Property(property: 'requirements', type: 'string', nullable: true, example: 'Rođendan za 30 osoba.'),
 ])]

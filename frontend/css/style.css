@@ -22,16 +22,11 @@
 }
 
 /* one theme per photography category, plus the neutral "studio" theme. */
-body[data-theme="koncerti"],
-[data-bs-theme="light"] body[data-theme="koncerti"] .hero  { --bg: #0d0a17; --accent: #a78bfa; --glow: rgba(167, 139, 250, .22); }
-body[data-theme="sport"],
-[data-bs-theme="light"] body[data-theme="sport"] .hero     { --bg: #08110b; --accent: #7ddb5a; --glow: rgba(125, 219, 90, .18); }
-body[data-theme="portreti"],
-[data-bs-theme="light"] body[data-theme="portreti"] .hero  { --bg: #130d07; --accent: #ffb454; --glow: rgba(255, 180, 84, .20); }
-body[data-theme="dogadjaji"],
-[data-bs-theme="light"] body[data-theme="dogadjaji"] .hero { --bg: #07121a; --accent: #44d3d0; --glow: rgba(68, 211, 208, .18); }
-body[data-theme="studio"],
-[data-bs-theme="light"] body[data-theme="studio"] .hero    { --bg: #0b0b0e; --accent: #efe9dc; --glow: rgba(239, 233, 220, .08); }
+body[data-theme="koncerti"] { --bg: #0d0a17; --accent: #a78bfa; --glow: rgba(167, 139, 250, .22); }
+body[data-theme="sport"] { --bg: #08110b; --accent: #7ddb5a; --glow: rgba(125, 219, 90, .18); }
+body[data-theme="portreti"] { --bg: #130d07; --accent: #ffb454; --glow: rgba(255, 180, 84, .20); }
+body[data-theme="dogadjaji"] { --bg: #07121a; --accent: #44d3d0; --glow: rgba(68, 211, 208, .18); }
+body[data-theme="studio"] { --bg: #0b0b0e; --accent: #efe9dc; --glow: rgba(239, 233, 220, .08); }
 
 /* ---------- base ---------- */
 body {
@@ -139,7 +134,7 @@ h1, h2, h3, h4, .display-title { font-family: var(--f-display); font-weight: 800
 .hero-rating { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 8px 18px; border: 1px solid var(--line); border-radius: 999px; background: color-mix(in srgb, var(--bg) 70%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); color: var(--ink); text-decoration: none; transition: border-color .25s; }
 .hero-rating:hover { border-color: var(--accent); color: var(--ink); }
 .hero-dock { position: absolute; left: 0; right: 0; bottom: var(--tail); padding-block: 18px 22px; }
-.hero-dock button { background: none; border: 0; border-top: 2px solid rgba(241, 239, 233, .4); padding: 10px 0 0; text-align: left; color: var(--ink-2); cursor: pointer; width: 100%; transition: color .3s, border-color .3s; }
+.hero-dock button { background: none; border: 0; border-top: 2px solid color-mix(in srgb, var(--ink) 40%, transparent); padding: 10px 0 0; text-align: left; color: var(--ink-2); cursor: pointer; width: 100%; transition: color .3s, border-color .3s; }
 .hero-dock button.active, .hero-dock button:hover { color: var(--ink); }
 .hero-dock button.active { border-top-color: var(--accent); }
 @media (max-width: 575.98px) { .hero { --tail: 80px; } .hero-inner { padding-bottom: 150px; } .hero-scrim { background: linear-gradient(0deg, var(--bg) 0%, color-mix(in srgb, var(--bg) 82%, transparent) 55%, color-mix(in srgb, var(--bg) 50%, transparent) 100%); } }
@@ -189,6 +184,8 @@ h1, h2, h3, h4, .display-title { font-family: var(--f-display); font-weight: 800
 /* ---------- booking page ---------- */
 .booking-card { background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 12%, transparent), var(--panel)); border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
 
+.form-select:disabled { background-color: color-mix(in srgb, var(--ink) 10%, var(--bg)); color: var(--ink); opacity: .8; }
+
 /* calendar in the booking forms (flatpickr) in our colors, for dark and light mode */
 .flatpickr-calendar { background: color-mix(in srgb, var(--ink) 8%, var(--bg)); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 16px 40px rgba(0, 0, 0, .35); font-family: var(--f-body); }
 .flatpickr-calendar::before, .flatpickr-calendar::after { display: none; }
@@ -211,6 +208,8 @@ span.flatpickr-weekday { color: var(--ink-3); }
   -webkit-mask-image: linear-gradient(transparent, #000 30%, #000 80%, transparent); mask-image: linear-gradient(transparent, #000 30%, #000 80%, transparent); }
 .photo-collage img { width: 100%; height: 100%; min-height: 0; object-fit: cover; }
 .photo-page .card-panel { background: color-mix(in srgb, var(--ink) 7%, var(--bg)); }
+.photo-page .booking-card { background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 14%, var(--bg)), color-mix(in srgb, var(--ink) 7%, var(--bg))); }
+.photo-page .alert, .photo-page .email-status { background: var(--bg); }
 @media (max-width: 991.98px) { .photo-collage { grid-template-columns: repeat(4, 1fr); } }
 @media (max-width: 575.98px) { .photo-collage { grid-template-columns: repeat(2, 1fr); } }
 .plan { height: 100%; padding: 32px; display: flex; flex-direction: column; gap: 18px; border-top: 4px solid var(--accent); box-shadow: 0 16px 40px rgba(0, 0, 0, .35); transition: border-color .3s, transform .3s; }
@@ -367,29 +366,15 @@ body[data-theme="admin"] { --bg: #160c26; --accent: #c084fc; --glow: rgba(192, 1
 [data-bs-theme="light"] .flatpickr-calendar { background: #ffffff; }
 [data-bs-theme="light"] .flatpickr-day.selected, [data-bs-theme="light"] .flatpickr-day.selected:hover, [data-bs-theme="light"] .flatpickr-day.selected.prevMonthDay, [data-bs-theme="light"] .flatpickr-day.selected.nextMonthDay { background: var(--fill); border-color: var(--fill); }
 [data-bs-theme="light"] .rev-summary, [data-bs-theme="light"] .photo-page .card-panel { background: #ffffff; }
+[data-bs-theme="light"] .photo-page .booking-card { background: linear-gradient(135deg, color-mix(in srgb, var(--fill) 22%, white), white 75%); }
 [data-bs-theme="light"] .plan { border-top-color: var(--fill); }
 
-/* home header: same as in dark mode (text on the photo), only the bottom of the photo melts into the light page */
-[data-bs-theme="light"] body { --page: var(--bg); --page-accent: var(--accent); }
-[data-bs-theme="light"] .hero {
-  --ink: #f1efe9; --ink-2: #d6d3cc; --line: rgba(241, 239, 233, .3); --on-accent: #0b0b0e; --fill: var(--accent);
-  color: var(--ink);
-  transition: --bg .9s ease, --accent .9s ease;
-}
-[data-bs-theme="light"] body[style*="--picked"] .hero { --accent: var(--picked); --fill: var(--picked); }
-[data-bs-theme="light"] .hero::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(0deg,
-  var(--page) 0,
-  color-mix(in srgb, var(--page) 88%, transparent) calc(var(--tail) * .2),
-  color-mix(in srgb, var(--page) 50%, transparent) calc(var(--tail) * .5),
-  color-mix(in srgb, var(--page) 15%, transparent) calc(var(--tail) * .8),
-  transparent var(--tail)); }
-[data-bs-theme="light"] .hero-inner, [data-bs-theme="light"] .hero-dock { z-index: 1; }
-[data-bs-theme="light"] .hero-scrim { background: linear-gradient(90deg, color-mix(in srgb, var(--bg) 90%, transparent) 0%, color-mix(in srgb, var(--bg) 55%, transparent) 45%, transparent 78%), linear-gradient(0deg, color-mix(in srgb, var(--bg) 70%, transparent) var(--tail), transparent 45%); }
-[data-bs-theme="light"] .hero .btn-ghost, [data-bs-theme="light"] .hero-rating { --bs-btn-color: #14130f; --bs-btn-hover-color: #14130f; --bs-btn-border-color: #ffffff; background: #ffffff; border-color: #ffffff; color: #14130f; }
-[data-bs-theme="light"] .hero .btn-ghost { font-weight: 500; }
-[data-bs-theme="light"] .hero-rating:hover { color: #14130f; }
-[data-bs-theme="light"] .hero-rating .stars { color: var(--page-accent); }
-@media (max-width: 575.98px) { [data-bs-theme="light"] .hero-scrim { background: color-mix(in srgb, var(--bg) 68%, transparent); } }
+/* home header: everything is in the same place as in dark mode, but the photo melts into the light page.
+   the light part is wider here, so the dark text can be read on the photo */
+[data-bs-theme="light"] .hero-scrim { background: linear-gradient(90deg, color-mix(in srgb, var(--bg) 92%, transparent) 0%, color-mix(in srgb, var(--bg) 82%, transparent) 40%, color-mix(in srgb, var(--bg) 58%, transparent) 62%, transparent 90%), linear-gradient(0deg, var(--bg) 0%, color-mix(in srgb, var(--bg) 78%, transparent) var(--tail), color-mix(in srgb, var(--bg) 62%, transparent) calc(var(--tail) + 80px), transparent calc(var(--tail) + 240px)); }
+[data-bs-theme="light"] .hero-dock button { color: var(--ink); }
+[data-bs-theme="light"] .hero-rating { background: #ffffff; }
+@media (max-width: 575.98px) { [data-bs-theme="light"] .hero-scrim { background: linear-gradient(0deg, var(--bg) 0%, color-mix(in srgb, var(--bg) 86%, transparent) 55%, color-mix(in srgb, var(--bg) 40%, transparent) 100%); } }
 [data-bs-theme="light"] .auth-collage img { filter: none; }
 [data-bs-theme="light"] .auth-collage::after { background: color-mix(in srgb, var(--bg) 35%, transparent); }
 [data-bs-theme="light"] .auth-card { background: #ffffff; }

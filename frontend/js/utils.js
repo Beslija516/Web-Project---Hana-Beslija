@@ -197,12 +197,12 @@ const Utils = {
     return d;
   },
 
-  // Date (day.month.year with a calendar) and time (every half hour, 00:00 to 23:30) in a booking form
+  // Date (day.month.year with a calendar) and time (every half hour, 08:00 to 23:30) in a booking form
   dateTimeFields: function (form) {
     const dateInput = form.querySelector('[name=event_date]');
     const timeInput = form.querySelector('[name=event_time]');
     let options = '';
-    for (let minutes = 0; minutes < 24 * 60; minutes += 30) {
+    for (let minutes = 8 * 60; minutes < 24 * 60; minutes += 30) {
       const time = Utils.pad(Math.floor(minutes / 60)) + ':' + Utils.pad(minutes % 60);
       options += '<option value="' + time + '">' + time + '</option>';
     }
@@ -224,6 +224,22 @@ const Utils = {
       },
       destroy: function () { calendar.destroy(); }
     };
+  },
+
+  hours: function (n) {
+    return n + (Number(n) === 1 ? ' sat' : Number(n) < 5 ? ' sata' : ' sati');
+  },
+
+  // A package has its own duration. Without a package the client picks it.
+  fillDuration: function (form, packages, canEdit) {
+    const select = form.querySelector('[name=duration_hours]');
+    if (select.options.length === 1) {
+      for (let n = 1; n <= 12; n++) select.add(new Option(Utils.hours(n), n));
+    }
+    const id = form.querySelector('[name=pricing_id]').value;
+    const chosen = packages.find(function (p) { return String(p.id) === id; });
+    if (chosen) select.value = chosen.duration_hours;
+    select.disabled = !canEdit || !!chosen;
   },
 
   money: function (value) {

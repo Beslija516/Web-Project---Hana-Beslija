@@ -5,7 +5,7 @@ const BookingController = {
     const packageSelect = root.querySelector('#b-package');
     const budgetInput = root.querySelector('#b-budget');
     const result = root.querySelector('#booking-result');
-    let prices = {};
+    let packages = [];
     let alive = true;
 
     const canBook = Auth.hasRole([Constants.ROLES.CLIENT, Constants.ROLES.ADMIN]);
@@ -15,21 +15,23 @@ const BookingController = {
 
     const dateTime = Utils.dateTimeFields(form);
 
-    function fillBudget() {
-      const price = prices[packageSelect.value];
-      budgetInput.value = price !== undefined ? Math.round(Number(price)) : '';
+    function packageChanged() {
+      const chosen = packages.find(function (p) { return String(p.id) === packageSelect.value; });
+      budgetInput.value = chosen ? Math.round(Number(chosen.price)) : '';
+      Utils.fillDuration(form, packages, canBook);
     }
-    packageSelect.addEventListener('change', fillBudget);
+    packageSelect.addEventListener('change', packageChanged);
+    packageChanged();
 
     PricingService.getAll(function (items) {
       if (!alive) return;
-      items.forEach(function (p) { prices[p.id] = p.price; });
+      packages = items;
       packageSelect.insertAdjacentHTML('beforeend', items.map(function (p) {
         return '<option value="' + e(p.id) + '">' + e(p.service_name) + ' (' + e(Utils.money(p.price)) + ')</option>';
       }).join(''));
-      if (param && prices[param] !== undefined) {
+      if (param && items.some(function (p) { return String(p.id) === param; })) {
         packageSelect.value = param;
-        fillBudget();
+        packageChanged();
       }
     });
 
@@ -44,10 +46,11 @@ const BookingController = {
         Utils.busy(button, false);
         form.reset();
         dateTime.set(null);
+        packageChanged();
         form.classList.remove('was-validated');
         result.classList.remove('d-none');
         result.innerHTML = '<ul class="list-unstyled mb-0 d-grid gap-2">' +
-          '<li><span class="tick"><i class="bi bi-check"></i></span>Zahtjev za ' + e(Utils.formatDateTime(booking.event_datetime)) + ' je poslan. Status: na čekanju.</li>' +
+          '<li><span class="tick"><i class="bi bi-check"></i></span>Zahtjev za ' + e(Utils.formatDateTime(booking.event_datetime)) + ' (' + Utils.hours(booking.duration_hours) + ') je poslan. Status: na čekanju.</li>' +
           (booking.email_sent
             ? '<li><span class="tick"><i class="bi bi-envelope"></i></span>Potvrda je poslana na ' + e(booking.client_email) + '.</li>'
             : '<li><span class="tick"><i class="bi bi-exclamation"></i></span>Zahtjev je spašen, ali email trenutno nije moguće poslati.</li>') +
@@ -59,6 +62,7 @@ const BookingController = {
       });
     });
 
+    Utils.photoCollage(root);
     return function () {
       alive = false;
       dateTime.destroy();

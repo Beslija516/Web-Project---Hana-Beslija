@@ -12,6 +12,7 @@ const ProfileController = {
     const bookingForm = modalEl.querySelector('#pf-booking-form');
     const dateTime = Utils.dateTimeFields(bookingForm);
     let bookings = [];
+    let packages = [];
     let review = null;
     let alive = true;
 
@@ -39,7 +40,7 @@ const ProfileController = {
         bookings = list.filter(function (b) { return Number(b.user_id) === Number(me.id); });
         root.querySelector('#pf-bookings').innerHTML = bookings.map(function (b) {
           const pending = b.status === 'pending';
-          return '<tr><td>' + e(Utils.formatDateTime(b.event_datetime)) + '</td>' +
+          return '<tr><td>' + e(Utils.formatDateTime(b.event_datetime)) + '<br><span class="text-dim small">' + Utils.hours(b.duration_hours) + '</span></td>' +
             '<td>' + e(b.service_name || '—') + '</td>' +
             '<td>' + e(b.location) + '</td>' +
             '<td>' + e(Utils.money(b.budget)) + '</td>' +
@@ -70,10 +71,14 @@ const ProfileController = {
 
     PricingService.getAll(function (items) {
       if (!alive) return;
+      packages = items;
       modalEl.querySelector('#pb-package').insertAdjacentHTML('beforeend', items.map(function (p) {
         return '<option value="' + e(p.id) + '">' + e(p.service_name) + ' (' + e(Utils.money(p.price)) + ')</option>';
       }).join(''));
     });
+
+    bookingForm.querySelector('#pb-package').addEventListener('change', function () { Utils.fillDuration(bookingForm, packages, true); });
+    Utils.fillDuration(bookingForm, packages, true);
 
     root.querySelector('#pf-logout').addEventListener('click', Auth.logout);
 
@@ -141,9 +146,10 @@ const ProfileController = {
         const b = bookings.find(function (x) { return String(x.id) === edit.getAttribute('data-edit'); });
         bookingForm.classList.remove('was-validated');
         Utils.fillForm(bookingForm, {
-          id: b.id, pricing_id: b.pricing_id, budget: b.budget, location: b.location, requirements: b.requirements
+          id: b.id, pricing_id: b.pricing_id, duration_hours: b.duration_hours, budget: b.budget, location: b.location, requirements: b.requirements
         });
         dateTime.set(b.event_datetime);
+        Utils.fillDuration(bookingForm, packages, true);
         modal.show();
       }
       if (cancel) {

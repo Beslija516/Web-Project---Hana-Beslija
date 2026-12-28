@@ -97,6 +97,7 @@ CREATE TABLE `bookings` (
   `pricing_id` int(11) DEFAULT NULL,
   `location` varchar(150) NOT NULL,
   `event_datetime` datetime NOT NULL,
+  `duration_hours` tinyint(3) UNSIGNED NOT NULL DEFAULT 1,
   `budget` decimal(8, 2) DEFAULT NULL,
   `requirements` text DEFAULT NULL,
   `status` varchar(20) NOT NULL DEFAULT 'pending',
@@ -112,6 +113,7 @@ INSERT INTO `bookings` (
     `pricing_id`,
     `location`,
     `event_datetime`,
+    `duration_hours`,
     `budget`,
     `requirements`,
     `status`,
@@ -123,6 +125,7 @@ VALUES (
     NULL,
     'Ilidža, Sarajevo',
     '2026-12-18 18:00:00',
+    1,
     333.00,
     'Porodično okupljanje, oko 2 sata slikanja u zatvorenom.',
     'pending',
@@ -134,6 +137,7 @@ VALUES (
     NULL,
     'Sarajevo',
     '2026-12-25 13:52:00',
+    1,
     90.00,
     NULL,
     'accepted',
@@ -145,6 +149,7 @@ VALUES (
     NULL,
     'Sarajevo',
     '2026-12-15 17:00:00',
+    1,
     20.00,
     'Jednu sliku za story',
     'pending',
@@ -389,6 +394,7 @@ CREATE TABLE `pricing_list` (
   `id` int(11) NOT NULL,
   `service_name` varchar(100) NOT NULL,
   `price` decimal(8, 2) NOT NULL,
+  `duration_hours` tinyint(3) UNSIGNED NOT NULL DEFAULT 1,
   `description` text DEFAULT NULL,
   `included_features` text DEFAULT NULL
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
@@ -400,6 +406,7 @@ INSERT INTO `pricing_list` (
     `id`,
     `service_name`,
     `price`,
+    `duration_hours`,
     `description`,
     `included_features`
   )
@@ -407,6 +414,7 @@ VALUES (
     1,
     'Utakmica',
     100.00,
+    2,
     'Fotografisanje utakmica i sportskih događaja.',
     '2 sata na terenu, 30-50 obrađenih fotografija, isporuka u roku od 3 dana'
   ),
@@ -414,6 +422,7 @@ VALUES (
     2,
     'Koncert / događaj (2h)',
     100.00,
+    2,
     'Fotografisanje koncerata, klubova i događaja.',
     '2 sata na lokaciji, 30-50 obrađenih fotografija, isporuka u roku od 3 dana'
   ),
@@ -421,6 +430,7 @@ VALUES (
     3,
     'Koncert / događaj (3h)',
     150.00,
+    3,
     'Fotografisanje dužih koncerata, klubova i događaja.',
     '3 sata na lokaciji, 50-70 obrađenih fotografija, isporuka u roku od 3 dana'
   );
