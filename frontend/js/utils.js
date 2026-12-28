@@ -258,12 +258,12 @@ const Utils = {
     const e = Utils.escape;
     return items.map(function (p) {
       const features = (p.included_features || '').split(',').filter(function (f) { return f.trim() !== ''; });
-      return '<div class="col-sm-6 col-lg-3"><div class="card-panel plan">' +
+      return '<div class="col-md-6 col-lg-4"><div class="card-panel plan">' +
         '<span class="kicker">' + e(p.service_name) + '</span>' +
         '<div class="price">' + e(Utils.number(p.price)) + '<small>KM</small></div>' +
         (p.description ? '<p class="text-soft mb-0">' + e(p.description) + '</p>' : '') +
         '<ul>' + features.map(function (f) { return '<li>' + e(f.trim()) + '</li>'; }).join('') + '</ul>' +
-        '<a class="btn btn-ghost rounded-pill mt-auto" href="#booking/' + e(p.id) + '">Naruči ovaj paket</a>' +
+        '<a class="btn btn-accent rounded-pill py-2 mt-auto" href="#booking/' + e(p.id) + '">Naruči ovaj paket</a>' +
         '</div></div>';
     }).join('') || '<p class="text-dim">Cjenovnik još nije unesen.</p>';
   },
