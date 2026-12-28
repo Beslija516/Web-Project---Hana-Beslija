@@ -15,7 +15,7 @@ const LoginController = {
         Utils.busy(button, false);
         Auth.saveToken(response.token);
         Auth.applyRole();
-        Utils.toast('Dobrodošli, ' + response.user.name + '!');
+        Utils.toast('Zdravo, ' + response.user.name + '!');
         const back = sessionStorage.getItem('return_to');
         sessionStorage.removeItem('return_to');
         if (back && Router.canReturnTo(back)) {

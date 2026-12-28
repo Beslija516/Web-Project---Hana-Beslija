@@ -12,13 +12,13 @@ class AuthMiddleware
     {
         $token = $this->readToken();
         if ($token === null) {
-            throw new UnauthorizedException('Niste prijavljeni.');
+            throw new UnauthorizedException('Nisi prijavljen/a.');
         }
 
         try {
             $decoded = JWT::decode($token, new Key(Config::JWT_SECRET(), 'HS256'));
         } catch (ExpiredException $e) {
-            throw new UnauthorizedException('Sesija je istekla. Prijavite se ponovo.');
+            throw new UnauthorizedException('Sesija je istekla. Prijavi se ponovo.');
         } catch (Throwable $e) {
             throw new UnauthorizedException('Token nije ispravan.');
         }

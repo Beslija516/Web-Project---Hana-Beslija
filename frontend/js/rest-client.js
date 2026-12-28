@@ -58,14 +58,14 @@ const RestClient = {
 
     if (xhr.status === 401 && RestClient.PUBLIC_URLS.indexOf(url) === -1) {
       Auth.clear();
-      Utils.toast('Sesija je istekla. Prijavite se ponovo.');
+      Utils.toast('Sesija je istekla. Prijavi se ponovo.');
       sessionStorage.setItem('return_to', location.hash.replace(/^#\/?/, '').split('/')[0]);
       window.location.hash = '#login';
       return;
     }
     if (xhr.status === 403) {
       Utils.toast(message || 'Nemate dozvolu za ovu radnju.');
-      if (message === 'Vaš račun je blokiran.') {
+      if (message === 'Tvoj račun je blokiran.') {
         Auth.clear();
         window.location.hash = '#login';
       }

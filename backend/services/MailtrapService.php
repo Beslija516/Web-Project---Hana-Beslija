@@ -5,11 +5,10 @@ require_once __DIR__ . '/../utils/Logger.php';
 
 class MailtrapService
 {
-    private const UNAVAILABLE = 'Email trenutno nije moguće poslati. Pokušajte ponovo kasnije.';
+    private const UNAVAILABLE = 'Email trenutno nije moguće poslati. Pokušaj ponovo kasnije.';
 
     public function send(string $toEmail, string $toName, string $subject, string $text, string $category = 'Booking'): array
     {
-        // The sandbox (test inbox) needs the inbox id at the end of the url, real sending does not
         $isSandbox = str_contains(Config::MAILTRAP_URL(), 'sandbox');
         if (Config::MAILTRAP_API_KEY() === '' || ($isSandbox && Config::MAILTRAP_INBOX_ID() === '')) {
             Logger::error('EXTERNAL Mailtrap FAILED API key or inbox id missing in config.php');

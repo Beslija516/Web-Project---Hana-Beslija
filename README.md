@@ -40,7 +40,7 @@ Relationships: a theme has many photos; a user has many bookings, announcements 
 
 A booking is always sent by a logged-in user, so the client's name, email and phone come from the `users` table and are not repeated in `bookings`.
 
-The ERD is in `docs/ScreenShots/ERD-EmirPhotography.png` (Lucid document "Emir Photography ERD (Milestone 4, final)": https://lucid.app/lucidchart/bb5b7a6d-c34d-4ac9-ab25-17e9e3782c56/edit).
+The ERD is in `docs/ScreenShots/Emir_photography_finalni.jpg` (Lucid document "Emir Photography ERD (Milestone 4, final)": https://lucid.app/lucidchart/bb5b7a6d-c34d-4ac9-ab25-17e9e3782c56/edit).
 
 ## Database
 
@@ -197,7 +197,7 @@ backend/
   .htaccess     sends every request to index.php, blocks the internal folders
 frontend/  assets (img, uploads), css, js, views, index.html
 database/  emir_photography.sql
-docs/      ScreenShots/ERD-EmirPhotography.png, AI_LOG.md
+docs/      ScreenShots/Emir_photography_finalni.jpg, AI_LOG.md
 AGENTS.md
 ```
 

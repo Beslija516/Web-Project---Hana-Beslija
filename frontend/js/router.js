@@ -7,7 +7,7 @@
     home:             { view: 'home',           title: 'Početna',           theme: 'koncerti', controller: HomeController,
                         metaTitle: 'Fotograf Sarajevo: koncerti, sport i događaji | Emir Sijerčić',
                         metaDescription: 'Emir Sijerčić, fotograf iz Sarajeva. Fotografisanje koncerata, klubova, utakmica, događaja i portreta. Obrađene fotografije u roku od 3 dana. Pogledaj galerije i pošalji zahtjev za termin.' },
-    about:            { view: 'about',          title: 'O Emiru',           theme: 'portreti', controller: AboutController,
+    about:            { view: 'about',          title: 'O meni',           theme: 'portreti', controller: AboutController,
                         metaTitle: 'O Emiru: fotograf iz Sarajeva | Emir Sijerčić',
                         metaDescription: 'Upoznaj Emira Sijerčića, fotografa iz Sarajeva: iskustvo, oprema i način rada na koncertima, utakmicama i događajima.' },
     galleries:        { view: 'galleries',      title: 'Galerije',          theme: 'koncerti', controller: GalleriesController,
@@ -72,7 +72,7 @@
     }
     if (route.roles && !Auth.isLoggedIn()) {
       sessionStorage.setItem('return_to', name);
-      Utils.toast('Prijavite se da biste otvorili ovu stranicu.');
+      Utils.toast('Prijavi se da otvoriš ovu stranicu.');
       location.hash = '#login';
       return false;
     }

@@ -29,7 +29,6 @@ class BaseDao
                     PDO::ATTR_EMULATE_PREPARES   => false,
                 ]
             );
-            // The database uses the same time as PHP (+01:00 in winter, +02:00 in summer)
             self::$connection->exec("SET time_zone = '" . date('P') . "'");
         }
         return self::$connection;

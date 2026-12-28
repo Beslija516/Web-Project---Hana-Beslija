@@ -102,6 +102,7 @@ const DashboardController = {
             (isAdmin ? ' <button class="btn btn-sm btn-danger-soft rounded-pill" data-delete-booking="' + e(b.id) + '" title="Obriši"><i class="bi bi-trash"></i></button>' : '') +
             '</td></tr>';
         }).join('') || Utils.empty(8, 'Nema zahtjeva.');
+        Utils.labelCells(root.querySelector('#dash-bookings'));
       };
       if (bookingStatus) BookingService.getByStatus(bookingStatus, showBookings);
       else BookingService.getAll(showBookings);
@@ -273,7 +274,6 @@ const DashboardController = {
           Utils.toast('Naslov je obavezan.');
           return;
         }
-        // the old description stays saved, it is only the invisible alt text
         fields.description = find(lists.photos, id).description;
         Utils.busy(photoSave, true);
         PhotoService.update(id, fields, function () {
@@ -347,6 +347,7 @@ const DashboardController = {
             '<td><span class="legend-dot" data-color="' + e(t.color) + '"></span> <span class="mono">' + e(t.color) + '</span></td>' +
             '<td>' + e(t.photo_count) + '</td>' + actions(t.id) + '</tr>';
         }).join('') || Utils.empty(5, 'Nema tema.');
+        Utils.labelCells(root.querySelector('#dash-themes'));
         root.querySelectorAll('#dash-themes [data-color]').forEach(function (dot) { dot.style.background = dot.getAttribute('data-color'); });
 
         const select = root.querySelector('#ph-theme');
@@ -372,6 +373,7 @@ const DashboardController = {
             '<td class="text-nowrap">' + Utils.hours(p.duration_hours) + '</td>' +
             '<td>' + e(p.description || '') + '</td><td>' + e(p.included_features || '') + '</td>' + actions(p.id) + '</tr>';
         }).join('') || Utils.empty(6, 'Cjenovnik je prazan.');
+        Utils.labelCells(root.querySelector('#dash-pricing'));
       });
     }
 
@@ -384,6 +386,7 @@ const DashboardController = {
             '<td>' + (Number(a.is_active) === 1 ? '<span class="badge rounded-pill status-ok">Na početnoj</span>' : '<span class="badge rounded-pill status-wait">Skrivena</span>') + '</td>' +
             '<td class="text-nowrap">' + e(Utils.formatDate(a.created_at)) + '</td>' + actions(a.id) + '</tr>';
         }).join('') || Utils.empty(5, 'Nema najava.');
+        Utils.labelCells(root.querySelector('#dash-news'));
       });
     }
 
@@ -403,7 +406,7 @@ const DashboardController = {
       AboutService.update(Utils.formData(aboutForm), function () {
         if (!fileInput.files[0]) {
           Utils.busy(button, false);
-          Utils.toast('Stranica O Emiru je sačuvana.');
+          Utils.toast('Stranica O meni je sačuvana.');
           return;
         }
         const data = new FormData();
@@ -434,6 +437,7 @@ const DashboardController = {
             '<td class="text-end"><button class="btn btn-sm ' + (banned ? 'btn-ghost' : 'btn-danger-soft') + ' rounded-pill" data-ban="' + e(u.id) + '" data-to="' + (banned ? 'active' : 'banned') + '">' +
             (banned ? 'Odblokiraj' : 'Blokiraj') + '</button></td></tr>';
         }).join('') || Utils.empty(6, 'Nema klijenata.');
+        Utils.labelCells(root.querySelector('#dash-users'));
       });
     }
 

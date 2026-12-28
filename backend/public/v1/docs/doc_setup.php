@@ -8,7 +8,7 @@ use OpenApi\Attributes as OA;
 #[OA\OpenApi(security: [['bearerAuth' => []]])]
 
 #[OA\Response(response: 'Unauthorized', description: 'Token nedostaje, nije ispravan ili je istekao', content: new OA\JsonContent(ref: '#/components/schemas/Error'))]
-#[OA\Response(response: 'Forbidden', description: 'Uloga nema dozvolu, zapis nije vaš ili je račun blokiran', content: new OA\JsonContent(ref: '#/components/schemas/Error'))]
+#[OA\Response(response: 'Forbidden', description: 'Uloga nema dozvolu, zapis nije tvoj ili je račun blokiran', content: new OA\JsonContent(ref: '#/components/schemas/Error'))]
 #[OA\Response(response: 'BadRequest', description: 'Neispravni podaci ili prekršeno pravilo', content: new OA\JsonContent(ref: '#/components/schemas/Error'))]
 #[OA\Response(response: 'NotFound', description: 'Zapis nije pronađen', content: new OA\JsonContent(ref: '#/components/schemas/Error'))]
 

@@ -35,7 +35,7 @@ class BaseService
             return;
         }
         if ((int) $row[$column] !== (int) $currentUser['id']) {
-            throw new ForbiddenException('Ovo nije vaš zapis.');
+            throw new ForbiddenException('Ovo nije tvoj zapis.');
         }
     }
 }

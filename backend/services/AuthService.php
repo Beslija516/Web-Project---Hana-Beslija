@@ -43,7 +43,7 @@ class AuthService
             throw new ValidationException('Lozinke se ne poklapaju');
         }
         $attemptId = $this->limitService->start('registration', $ip, self::MAX_REGISTRATIONS, self::REGISTRATION_MINUTES,
-            'Previše registracija s ove adrese. Pokušajte ponovo za sat vremena.');
+            'Previše registracija s ove adrese. Pokušaj ponovo za sat vremena.');
         try {
             $user = $this->userService->create($data);
         } catch (Throwable $e) {
@@ -67,13 +67,13 @@ class AuthService
         $since = date('Y-m-d H:i:s', time() - self::LOCK_MINUTES * 60);
         if ($this->loginAttemptDao->countSince($email, $since) >= self::MAX_FAILED_LOGINS) {
             Logger::error("LOGIN LOCKED email=$email ip=$ip");
-            throw new TooManyRequestsException('Previše neuspješnih pokušaja. Pokušajte ponovo za ' . self::LOCK_MINUTES . ' minuta.');
+            throw new TooManyRequestsException('Previše neuspješnih pokušaja. Pokušaj ponovo za ' . self::LOCK_MINUTES . ' minuta.');
         }
 
         $user = $this->userDao->getByEmail($email);
         if ($user === null) {
             $this->recordFailedLogin($email, $ip);
-            throw new UnauthorizedException('Profil s ovom email adresom ne postoji. Registrujte se.');
+            throw new UnauthorizedException('Profil s ovom email adresom ne postoji. Registruj se.');
         }
         if (!password_verify($password, $user['password_hash'])) {
             $this->recordFailedLogin($email, $ip);
@@ -81,7 +81,7 @@ class AuthService
         }
         if ($user['status'] === 'banned') {
             Logger::error("LOGIN BLOCKED user={$user['id']}");
-            throw new ForbiddenException('Vaš račun je blokiran.');
+            throw new ForbiddenException('Tvoj račun je blokiran.');
         }
 
         $this->loginAttemptDao->deleteByEmail($email);
@@ -99,7 +99,7 @@ class AuthService
             throw new UnauthorizedException('Račun više ne postoji.');
         }
         if ($user['status'] === 'banned') {
-            throw new ForbiddenException('Vaš račun je blokiran.');
+            throw new ForbiddenException('Tvoj račun je blokiran.');
         }
         return [
             'id'    => (int) $user['id'],
@@ -138,8 +138,8 @@ class AuthService
                 'expires_at' => date('Y-m-d H:i:s', time() + self::RESET_TOKEN_MINUTES * 60),
             ]);
             $link = Config::APP_URL() . '#reset-password/' . $token;
-            $text = "Zdravo {$user['name']},\n\nNovu lozinku možete postaviti na ovom linku (vrijedi " . self::RESET_TOKEN_MINUTES
-                . " minuta):\n$link\n\nAko niste tražili novu lozinku, ignorišite ovaj email.\n\nEmir Sijerčić Photography";
+            $text = "Zdravo {$user['name']},\n\nNovu lozinku možeš postaviti na ovom linku (vrijedi " . self::RESET_TOKEN_MINUTES
+                . " minuta):\n$link\n\nAko nisi tražio/la novu lozinku, ignoriši ovaj email.\n\nEmir Sijerčić Photography";
             try {
                 $this->mailtrapService->send($user['email'], $user['name'], 'Nova lozinka', $text, 'Password reset');
             } catch (ExternalServiceException $e) {
@@ -147,7 +147,7 @@ class AuthService
             Logger::info("PASSWORD RESET REQUESTED user={$user['id']}");
         }
 
-        return ['message' => 'Ako račun s ovim emailom postoji, poslali smo link za novu lozinku.'];
+        return ['message' => 'Ako račun s ovim emailom postoji, link za novu lozinku je poslan.'];
     }
 
     public function resetPassword(array $data): array
@@ -161,7 +161,7 @@ class AuthService
         $this->userService->setPassword((int) $reset['user_id'], $data);
         $this->passwordResetDao->update((int) $reset['id'], ['used_at' => date('Y-m-d H:i:s')]);
         Logger::info("PASSWORD RESET user={$reset['user_id']}");
-        return ['message' => 'Lozinka je promijenjena. Sada se možete prijaviti.'];
+        return ['message' => 'Lozinka je promijenjena. Sada se možeš prijaviti.'];
     }
 
     private function recordFailedLogin(string $email, string $ip): void

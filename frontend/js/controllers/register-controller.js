@@ -16,7 +16,7 @@ const RegisterController = {
         Utils.busy(button, false);
         Auth.saveToken(response.token);
         Auth.applyRole();
-        Utils.toast('Račun je napravljen. Dobrodošli!');
+        Utils.toast('Račun je napravljen.');
         location.hash = '#profile';
       }, function (message) {
         Utils.busy(button, false);

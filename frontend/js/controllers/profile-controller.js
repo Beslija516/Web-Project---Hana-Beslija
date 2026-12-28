@@ -50,6 +50,7 @@ const ProfileController = {
                 '<button class="btn btn-sm btn-danger-soft rounded-pill" data-cancel="' + e(b.id) + '">Otkaži</button>'
               : '') + '</td></tr>';
         }).join('') || Utils.empty(6, 'Još nemaš zahtjeva.');
+        Utils.labelCells(root.querySelector('#pf-bookings'));
       });
     }
 
@@ -134,7 +135,7 @@ const ProfileController = {
     root.querySelector('#pf-delete-yes').addEventListener('click', function () {
       UserService.remove(me.id, function () {
         Auth.clear();
-        Utils.toast('Vaš profil je obrisan.');
+        Utils.toast('Tvoj profil je obrisan.');
         location.hash = '#home';
       });
     });
@@ -187,7 +188,7 @@ const ProfileController = {
     });
 
     root.querySelector('#pf-review-delete').addEventListener('click', function () {
-      Utils.confirm('Obrisati vašu recenziju?', function () {
+      Utils.confirm('Obrisati tvoju recenziju?', function () {
         ReviewService.remove(review.id, function () {
           Utils.toast('Recenzija je obrisana.');
           loadReview();

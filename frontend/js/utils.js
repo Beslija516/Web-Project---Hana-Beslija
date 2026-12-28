@@ -177,7 +177,6 @@ const Utils = {
     return Utils.formatDate(value) + ' u ' + Utils.pad(d.getHours()) + ':' + Utils.pad(d.getMinutes());
   },
 
-  // "20.02.2027" -> Date, or null if there is no such day
   parseDate: function (text) {
     const m = /^(\d{1,2})\.\s*(\d{1,2})\.\s*(\d{4})\.?$/.exec(String(text).trim());
     if (!m) return null;
@@ -197,7 +196,6 @@ const Utils = {
     return d;
   },
 
-  // Date (day.month.year with a calendar) and time (every half hour, 08:00 to 23:30) in a booking form
   dateTimeFields: function (form) {
     const dateInput = form.querySelector('[name=event_date]');
     const timeInput = form.querySelector('[name=event_time]');
@@ -212,12 +210,10 @@ const Utils = {
       minDate: Utils.today(), maxDate: Utils.lastBookingDay()
     });
     return {
-      // "2027-02-20 18:00:00" from the database -> both fields
       set: function (value) {
         calendar.setDate(value ? Utils.toDate(value) : null);
         timeInput.value = value ? String(value).substring(11, 16) : '';
       },
-      // both fields -> "2027-02-20T18:00" for the backend
       get: function () {
         const d = Utils.parseDate(dateInput.value);
         return d.getFullYear() + '-' + Utils.pad(d.getMonth() + 1) + '-' + Utils.pad(d.getDate()) + 'T' + timeInput.value;
@@ -230,7 +226,6 @@ const Utils = {
     return n + (Number(n) === 1 ? ' sat' : Number(n) < 5 ? ' sata' : ' sati');
   },
 
-  // A package has its own duration. Without a package the client picks it.
   fillDuration: function (form, packages, canEdit) {
     const select = form.querySelector('[name=duration_hours]');
     if (select.options.length === 1) {
@@ -327,13 +322,10 @@ const Utils = {
     }).join('') || '<p class="text-dim">Cjenovnik još nije unesen.</p>';
   },
 
-  // Small photos in the background of a page. Every page has the same photos in the same order,
-  // the order changes once an hour. The photos have a fixed size, a longer page only gets more rows.
   photoCollage: function (root) {
     const box = root.querySelector('.photo-collage');
     PhotoService.getAll(function (photos) {
       if (!box.isConnected || photos.length === 0) return;
-      // only photos that have a small version, so the background loads fast
       const small = photos.filter(function (p) { return /-l\.jpg$/.test(p.path); });
       const list = (small.length > 0 ? small : photos).slice();
       let seed = Math.floor(Date.now() / 3600000) % 233280;
@@ -359,6 +351,15 @@ const Utils = {
       }
       const observer = new ResizeObserver(fill);
       observer.observe(box);
+    });
+  },
+
+  labelCells: function (tbody) {
+    const names = Array.from(tbody.closest('table').querySelectorAll('th')).map(function (th) { return th.textContent; });
+    tbody.querySelectorAll('tr').forEach(function (row) {
+      Array.from(row.children).forEach(function (cell, i) {
+        if (cell.colSpan === 1 && names[i]) cell.setAttribute('data-label', names[i]);
+      });
     });
   },
 

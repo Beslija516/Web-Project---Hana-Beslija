@@ -16,7 +16,6 @@ const ReviewsController = {
       (Auth.isLoggedIn() ? formSection : guestSection).scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
 
-    // who sees what: a guest a short note, a client the form, a client who already left a review only a link to it
     function showMine(hasReview) {
       formSection.classList.toggle('d-none', hasReview);
       scrollButton.classList.toggle('d-none', hasReview);
@@ -57,11 +56,9 @@ const ReviewsController = {
         stars(r) + '<p class="text-soft mb-0">' + e(r.comment) + '</p></article>';
     }
 
-    // the first 3 are big cards, the others are short rows, 6 at a time
     function render() {
       const sort = root.querySelector('#rev-sort').value;
       const list = reviews.filter(function (r) { return filter === 0 || Number(r.rating) === filter; });
-      // reviews come from the backend newest first, so equal ratings stay newest first
       if (sort === 'best') list.sort(function (a, b) { return b.rating - a.rating; });
       if (sort === 'worst') list.sort(function (a, b) { return a.rating - b.rating; });
       const rows = list.slice(TOP, TOP + shown);

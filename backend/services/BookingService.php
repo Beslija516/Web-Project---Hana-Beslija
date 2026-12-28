@@ -12,7 +12,6 @@ class BookingService extends BaseService
     private const MAX_PENDING = 3;
     private const MAX_PER_DAY = 5;
     private const FIRST_HOUR = 8;
-    // Time Emir needs between two bookings
     private const BREAK_MINUTES = 30;
 
     protected string $notFoundMessage = 'Zahtjev nije pronađen';
@@ -128,16 +127,16 @@ class BookingService extends BaseService
         $when = $date->format('d.m.Y.') . ' u ' . $date->format('H:i');
         [$subject, $message] = match ($booking['status']) {
             'accepted' => [
-                'Vaš termin je potvrđen',
-                "Emir je prihvatio vaš zahtjev za $when ({$booking['location']}). Vidimo se!",
+                'Tvoj termin je potvrđen',
+                "Tvoj zahtjev je prihvaćen: $when ({$booking['location']}). Vidimo se!",
             ],
             'rejected' => [
-                'Vaš zahtjev nije prihvaćen',
-                "Nažalost, Emir nije slobodan za $when. Pošaljite novi zahtjev za drugi datum.",
+                'Tvoj zahtjev nije prihvaćen',
+                "Nažalost, nisam slobodan $when. Pošalji novi zahtjev za drugi datum.",
             ],
             default => [
-                'Primili smo vaš zahtjev za termin',
-                "Primili smo vaš zahtjev za $when ({$booking['location']}). Emir će vam se javiti uskoro.",
+                'Tvoj zahtjev za termin je stigao',
+                "Tvoj zahtjev je stigao: $when ({$booking['location']}). Javit ću ti se uskoro.",
             ],
         };
         $text = "Zdravo {$user['name']},\n\n$message\n\nEmir Sijerčić Photography";
@@ -162,7 +161,7 @@ class BookingService extends BaseService
         $date = new DateTime($booking['event_datetime']);
         $text = "Novi zahtjev za termin:\n\nKlijent: {$booking['client_name']} ({$booking['client_email']}, " . ($booking['client_phone'] ?? '-') . ")\n"
             . 'Datum: ' . $date->format('d.m.Y. H:i') . "\nTrajanje: {$booking['duration_hours']} h\nLokacija: {$booking['location']}\nPaket: " . ($booking['service_name'] ?? 'nije izabran')
-            . "\n\nZahtjev možete prihvatiti ili odbiti u kontrolnoj ploči.";
+            . "\n\nZahtjev možeš prihvatiti ili odbiti u kontrolnoj ploči.";
         foreach ($this->userDao->getByRole(Roles::PHOTOGRAPHER) as $photographer) {
             if ($photographer['status'] !== 'active') {
                 continue;
@@ -177,11 +176,11 @@ class BookingService extends BaseService
     private function checkLimits(int $userId): void
     {
         if ($this->bookingDao->countPendingByUserId($userId, date('Y-m-d H:i:s')) >= self::MAX_PENDING) {
-            throw new TooManyRequestsException('Već imate ' . self::MAX_PENDING . ' zahtjeva na čekanju. Sačekajte Emirov odgovor ili otkažite jedan zahtjev.');
+            throw new TooManyRequestsException('Već imaš ' . self::MAX_PENDING . ' zahtjeva na čekanju. Sačekaj odgovor ili otkaži jedan zahtjev.');
         }
         // Counts cancelled requests too, because every new request sends emails
         $this->limitService->start('booking', "user $userId", self::MAX_PER_DAY, 24 * 60,
-            'Možete poslati najviše ' . self::MAX_PER_DAY . ' zahtjeva u 24 sata. Pokušajte ponovo sutra.');
+            'Možeš poslati najviše ' . self::MAX_PER_DAY . ' zahtjeva u 24 sata. Pokušaj ponovo sutra.');
     }
 
     private function checkTimeIsFree(string $datetime, int $hours, ?int $bookingId): void
@@ -192,8 +191,8 @@ class BookingService extends BaseService
             if ((int) $accepted['id'] !== $bookingId) {
                 $from = new DateTime($accepted['event_datetime']);
                 $to = (clone $from)->modify("+{$accepted['duration_hours']} hours");
-                throw new ValidationException('Emir je već zauzet ' . $from->format('d.m.Y.') . ' od ' . $from->format('H:i') . ' do ' . $to->format('H:i')
-                    . '. Između termina mu treba ' . self::BREAK_MINUTES . ' minuta, pa izaberite drugo vrijeme ili datum.');
+                throw new ValidationException('Termin je već zauzet: ' . $from->format('d.m.Y.') . ' od ' . $from->format('H:i') . ' do ' . $to->format('H:i')
+                    . '. Između termina treba ' . self::BREAK_MINUTES . ' minuta pauze, pa izaberi drugo vrijeme ili datum.');
             }
         }
     }
@@ -210,7 +209,6 @@ class BookingService extends BaseService
             if ($package === null) {
                 throw new ValidationException('Paket ne postoji');
             }
-            // A package has its own duration, whatever the client sends
             $hours = (int) $package['duration_hours'];
         }
 

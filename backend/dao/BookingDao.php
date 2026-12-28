@@ -42,7 +42,6 @@ class BookingDao extends BaseDao
         )['total'];
     }
 
-    // Accepted bookings that overlap with $from - $to, every booking also takes $breakMinutes after it ends
     public function getAcceptedBetween(string $from, string $to, int $breakMinutes): array
     {
         return $this->query(

@@ -7,7 +7,7 @@ class AboutService extends BaseService
 {
     private const ABOUT_ID = 1;
 
-    protected string $notFoundMessage = 'Stranica O Emiru nije pronađena';
+    protected string $notFoundMessage = 'Stranica O meni nije pronađena';
 
     public function __construct()
     {

@@ -49,7 +49,7 @@ const Auth = {
 
   logout: function () {
     Auth.clear();
-    Utils.toast('Odjavljeni ste.');
+    Utils.toast('Odjava je uspjela.');
     window.location.hash = '#login';
   },
 

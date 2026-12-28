@@ -17,7 +17,7 @@ const AdminController = {
               ['client', 'photographer'].map(function (r) {
                 return '<option value="' + r + '"' + (u.role === r ? ' selected' : '') + '>' + Utils.ROLE_NAMES[r] + '</option>';
               }).join('') + '</select>';
-          return '<tr><td>' + e(u.name) + (Number(u.id) === Number(me.id) ? ' <span class="text-dim">(vi)</span>' : '') + '</td>' +
+          return '<tr><td>' + e(u.name) + (Number(u.id) === Number(me.id) ? ' <span class="text-dim">(ti)</span>' : '') + '</td>' +
             '<td>' + e(u.email) + '</td><td>' + role + '</td>' +
             '<td>' + e(Utils.formatDate(u.created_at)) + '</td><td>' + Utils.statusBadge(u.status) + '</td>' +
             '<td class="text-end text-nowrap">' + (isAdmin ? '' :
@@ -25,6 +25,7 @@ const AdminController = {
               '<button class="btn btn-sm btn-danger-soft rounded-pill" data-delete-user="' + e(u.id) + '" data-name="' + e(u.name) + '"><i class="bi bi-trash"></i></button>') +
             '</td></tr>';
         }).join('') || Utils.empty(6, 'Nema korisnika.');
+        Utils.labelCells(root.querySelector('#admin-users'));
       });
     }
 
@@ -41,6 +42,7 @@ const AdminController = {
             '<button class="btn btn-sm btn-danger-soft rounded-pill" data-delete-review="' + e(r.id) + '"><i class="bi bi-trash"></i></button>' +
             '</td></tr>';
         }).join('') || Utils.empty(5, 'Nema recenzija.');
+        Utils.labelCells(root.querySelector('#admin-reviews'));
       });
     }
 
