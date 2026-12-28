@@ -98,6 +98,7 @@ h1, h2, h3, h4, .display-title { font-family: var(--f-display); font-weight: 800
 .form-control, .form-select { background-color: rgba(255, 255, 255, .04); border-color: var(--line); color: var(--ink); border-radius: 10px; padding: .7rem .9rem; }
 .form-control::placeholder { color: var(--ink-3); }
 .form-control:focus, .form-select:focus { background-color: rgba(255, 255, 255, .06); color: var(--ink); border-color: var(--accent); box-shadow: 0 0 0 .2rem color-mix(in srgb, var(--accent) 25%, transparent); }
+.form-select { padding-right: 2.4rem; }
 .form-select option { background: #15151a; color: #f1efe9; }
 .form-control[readonly] { background-color: rgba(255, 255, 255, .02); }
 .form-check-input:checked { background-color: var(--accent); border-color: var(--accent); }
@@ -209,6 +210,8 @@ span.flatpickr-weekday { color: var(--ink-3); }
 .photo-collage img { width: 100%; height: 100%; min-height: 0; object-fit: cover; }
 .photo-page .card-panel { background: color-mix(in srgb, var(--ink) 7%, var(--bg)); }
 .photo-page .booking-card { background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 14%, var(--bg)), color-mix(in srgb, var(--ink) 7%, var(--bg))); }
+#rev-tools .chip:not(.active), #rev-tools .form-select, #rev-more { background-color: color-mix(in srgb, var(--ink) 7%, var(--bg)); }
+.photo-page .rev-form-band { background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 14%, var(--bg)), color-mix(in srgb, var(--ink) 7%, var(--bg))); }
 .photo-page .alert, .photo-page .email-status { background: var(--bg); }
 @media (max-width: 991.98px) { .photo-collage { grid-template-columns: repeat(4, 1fr); } }
 @media (max-width: 575.98px) { .photo-collage { grid-template-columns: repeat(2, 1fr); } }
@@ -263,6 +266,14 @@ span.flatpickr-weekday { color: var(--ink-3); }
 .rev-card:hover { border-color: var(--accent); transform: translateY(-3px); }
 .rev-card .quote { font-family: var(--f-display); font-weight: 800; font-size: 56px; line-height: .6; color: var(--accent); height: 28px; }
 .rev-card .who { margin-top: auto; display: flex; align-items: center; gap: 12px; padding-top: 16px; border-top: 1px solid var(--line); }
+/* short reviews under the first three */
+.rev-row { display: grid; grid-template-columns: 40px 170px 110px 1fr; align-items: center; gap: 16px; padding: 18px 24px; border-top: 1px solid var(--line); }
+.rev-row:first-child { border-top: 0; }
+.rev-row p { overflow-wrap: anywhere; }
+.rev-row .avatar { font-size: 15px; }
+#rev-filter .count { opacity: .65; margin-left: 2px; }
+#rev-filter .chip:disabled { opacity: .4; cursor: default; }
+@media (max-width: 767.98px) { .rev-row { grid-template-columns: 40px 1fr auto; gap: 10px 12px; padding: 16px; } .rev-row p { grid-column: 1 / -1; } }
 .rev-form-band { background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 12%, transparent), var(--panel)); border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
 
 /* ---------- about page ---------- */
@@ -366,7 +377,8 @@ body[data-theme="admin"] { --bg: #160c26; --accent: #c084fc; --glow: rgba(192, 1
 [data-bs-theme="light"] .flatpickr-calendar { background: #ffffff; }
 [data-bs-theme="light"] .flatpickr-day.selected, [data-bs-theme="light"] .flatpickr-day.selected:hover, [data-bs-theme="light"] .flatpickr-day.selected.prevMonthDay, [data-bs-theme="light"] .flatpickr-day.selected.nextMonthDay { background: var(--fill); border-color: var(--fill); }
 [data-bs-theme="light"] .rev-summary, [data-bs-theme="light"] .photo-page .card-panel { background: #ffffff; }
-[data-bs-theme="light"] .photo-page .booking-card { background: linear-gradient(135deg, color-mix(in srgb, var(--fill) 22%, white), white 75%); }
+[data-bs-theme="light"] #rev-tools .chip:not(.active), [data-bs-theme="light"] #rev-tools .form-select, [data-bs-theme="light"] #rev-more { background-color: #ffffff; }
+[data-bs-theme="light"] .photo-page .rev-form-band, [data-bs-theme="light"] .photo-page .booking-card { background: linear-gradient(135deg, color-mix(in srgb, var(--fill) 22%, white), white 75%); }
 [data-bs-theme="light"] .plan { border-top-color: var(--fill); }
 
 /* home header: everything is in the same place as in dark mode, but the photo melts into the light page.

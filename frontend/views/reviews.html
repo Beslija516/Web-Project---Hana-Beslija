@@ -7,6 +7,7 @@
         <h1 class="display-title mt-2 mb-3">Šta kažu klijenti</h1>
         <p class="text-soft mb-4">Recenzije pišu klijenti s računom.</p>
         <button type="button" class="btn btn-accent rounded-pill px-4 py-2" id="rev-scroll">Ostavi recenziju</button>
+        <a class="btn btn-accent rounded-pill px-4 py-2 d-none" id="rev-mine" href="#profile">Pogledaj svoju recenziju</a>
       </div>
 
       <div class="col-lg-5">
@@ -23,12 +24,31 @@
   </div>
 </section>
 
-<section class="container py-5 my-lg-4">
+<div class="photo-page">
+<div class="photo-collage" aria-hidden="true"></div>
+
+<section class="container py-5">
   <h2 class="fs-3 mb-4">Recenzije klijenata</h2>
-  <div class="row g-3" id="rev-list"></div>
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4 d-none" id="rev-tools">
+    <div class="d-flex flex-wrap gap-2" id="rev-filter" role="group" aria-label="Filter po ocjeni"></div>
+    <select class="form-select w-auto" id="rev-sort" aria-label="Redoslijed">
+      <option value="best">Najbolje prvo</option>
+      <option value="worst">Najslabije prvo</option>
+      <option value="new">Najnovije prvo</option>
+    </select>
+  </div>
+  <div class="row g-3" id="rev-top"></div>
+  <div class="card-panel rev-rows mt-3 d-none" id="rev-rows"></div>
+  <div class="text-center mt-4 d-none" id="rev-more-box">
+    <button type="button" class="btn btn-ghost rounded-pill px-4 py-2" id="rev-more"></button>
+  </div>
 </section>
 
-<section class="container pb-5 mb-lg-5" id="rev-form-section">
+<section class="container pb-5 mb-lg-5 d-none" id="rev-guest">
+  <p class="card-panel text-soft px-4 py-3 mb-0">Za slanje recenzije moraš biti prijavljen. <a href="#login">Prijava</a> ili <a href="#register">registracija</a>.</p>
+</section>
+
+<section class="container pb-5 mb-lg-5 d-none" id="rev-form-section">
   <div class="card-panel rev-form-band p-4 p-md-5">
     <div class="row g-4 align-items-start">
       <div class="col-lg-5">
@@ -38,8 +58,7 @@
       </div>
 
       <div class="col-lg-7">
-        <p class="text-soft mb-0 d-none" id="rev-note"></p>
-        <form id="rev-form" class="d-none" novalidate>
+        <form id="rev-form" novalidate>
           <div class="row g-3">
             <div class="col-md-5">
               <label class="form-label" for="v-rating">Ocjena *</label>
@@ -64,3 +83,4 @@
     </div>
   </div>
 </section>
+</div>

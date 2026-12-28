@@ -218,6 +218,7 @@ const ProfileController = {
     loadUser();
     loadBookings();
     loadReview();
+    Utils.photoCollage(root);
 
     return function () {
       alive = false;
