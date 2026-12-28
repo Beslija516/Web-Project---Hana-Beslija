@@ -10,6 +10,7 @@ const ProfileController = {
     document.body.appendChild(modalEl);
     const modal = new bootstrap.Modal(modalEl);
     const bookingForm = modalEl.querySelector('#pf-booking-form');
+    const dateTime = Utils.dateTimeFields(bookingForm);
     let bookings = [];
     let review = null;
     let alive = true;
@@ -140,11 +141,9 @@ const ProfileController = {
         const b = bookings.find(function (x) { return String(x.id) === edit.getAttribute('data-edit'); });
         bookingForm.classList.remove('was-validated');
         Utils.fillForm(bookingForm, {
-          id: b.id, pricing_id: b.pricing_id, event_datetime: Utils.toInputDateTime(b.event_datetime),
-          budget: b.budget, location: b.location, requirements: b.requirements
+          id: b.id, pricing_id: b.pricing_id, budget: b.budget, location: b.location, requirements: b.requirements
         });
-        bookingForm.querySelector('[name=event_datetime]').min = Utils.nowInputValue();
-        bookingForm.querySelector('[name=event_datetime]').max = Utils.maxInputValue();
+        dateTime.set(b.event_datetime);
         modal.show();
       }
       if (cancel) {
@@ -161,6 +160,7 @@ const ProfileController = {
       ev.preventDefault();
       if (!Utils.validate(bookingForm)) return;
       const data = Utils.formData(bookingForm);
+      data.event_datetime = dateTime.get();
       const button = bookingForm.querySelector('[type=submit]');
       Utils.busy(button, true);
       BookingService.update(data.id, data, function () {
@@ -215,6 +215,7 @@ const ProfileController = {
 
     return function () {
       alive = false;
+      dateTime.destroy();
       modal.dispose();
       modalEl.remove();
       document.querySelectorAll('.modal-backdrop').forEach(function (el) { el.remove(); });

@@ -13,8 +13,7 @@ const BookingController = {
     root.querySelector('#booking-staff').classList.toggle('d-none', Auth.role() !== Constants.ROLES.PHOTOGRAPHER);
     form.querySelectorAll('input, select, textarea, button').forEach(function (el) { el.disabled = !canBook; });
 
-    root.querySelector('#b-datetime').min = Utils.nowInputValue();
-    root.querySelector('#b-datetime').max = Utils.maxInputValue();
+    const dateTime = Utils.dateTimeFields(form);
 
     function fillBudget() {
       const price = prices[packageSelect.value];
@@ -39,9 +38,12 @@ const BookingController = {
       if (!canBook || !Utils.validate(form)) return;
       const button = form.querySelector('[type=submit]');
       Utils.busy(button, true);
-      BookingService.create(Utils.formData(form), function (booking) {
+      const data = Utils.formData(form);
+      data.event_datetime = dateTime.get();
+      BookingService.create(data, function (booking) {
         Utils.busy(button, false);
         form.reset();
+        dateTime.set(null);
         form.classList.remove('was-validated');
         result.classList.remove('d-none');
         result.innerHTML = '<ul class="list-unstyled mb-0 d-grid gap-2">' +
@@ -57,6 +59,9 @@ const BookingController = {
       });
     });
 
-    return function () { alive = false; };
+    return function () {
+      alive = false;
+      dateTime.destroy();
+    };
   }
 };

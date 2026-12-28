@@ -19,7 +19,7 @@ Milestone 1 covered the static frontend, folder structure and the draft ERD. Mil
 
 ## Stack
 
-PHP 8.2+ with FlightPHP (REST API) and PDO, MySQL, JWT (firebase/php-jwt) for auth, OpenAPI/Swagger for docs (swagger-php). Frontend is plain HTML, CSS and JS with Bootstrap 5 and jQuery (only for `$.ajax`), built as a single-page app with hash routing. Libraries are installed with Composer.
+PHP 8.2+ with FlightPHP (REST API) and PDO, MySQL, JWT (firebase/php-jwt) for auth, OpenAPI/Swagger for docs (swagger-php). Frontend is plain HTML, CSS and JS with Bootstrap 5, flatpickr (calendar) and jQuery (only for `$.ajax`), built as a single-page app with hash routing. Libraries are installed with Composer.
 
 ## Entities
 

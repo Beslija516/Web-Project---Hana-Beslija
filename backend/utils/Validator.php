@@ -78,6 +78,9 @@ class Validator
         if ($date === false || ($errors !== false && $errors['warning_count'] > 0)) {
             throw new ValidationException("$label nije ispravan datum i vrijeme");
         }
+        if ((int) $date->format('i') % 30 !== 0 || $date->format('s') !== '00') {
+            throw new ValidationException("$label mora biti na pun sat ili na pola sata, npr. 12:30 ili 13:00");
+        }
         if ($date <= new DateTime()) {
             throw new ValidationException("$label mora biti u budućnosti");
         }

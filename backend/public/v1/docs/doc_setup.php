@@ -133,7 +133,7 @@ use OpenApi\Attributes as OA;
 #[OA\Schema(schema: 'BookingInput', required: ['location', 'event_datetime'], properties: [
     new OA\Property(property: 'pricing_id', type: 'integer', nullable: true, example: 2),
     new OA\Property(property: 'location', type: 'string', maxLength: 150, example: 'Ilidža, Sarajevo'),
-    new OA\Property(property: 'event_datetime', type: 'string', example: '2027-02-20T18:00', description: 'Y-m-d\TH:i ili Y-m-d H:i:s, mora biti u budućnosti'),
+    new OA\Property(property: 'event_datetime', type: 'string', example: '2027-02-20T18:00', description: 'Y-m-d\TH:i ili Y-m-d H:i:s, mora biti u budućnosti, na pun sat ili na pola sata'),
     new OA\Property(property: 'budget', type: 'number', format: 'float', nullable: true, example: 250),
     new OA\Property(property: 'requirements', type: 'string', nullable: true, example: 'Rođendan za 30 osoba.'),
 ])]

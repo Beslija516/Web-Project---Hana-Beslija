@@ -161,8 +161,18 @@
           </select>
         </div>
         <div class="col-md-6">
-          <label class="form-label" for="pb-datetime">Datum i vrijeme *</label>
-          <input class="form-control" id="pb-datetime" name="event_datetime" type="datetime-local" required>
+          <div class="row g-2">
+            <div class="col-7">
+              <label class="form-label" for="pb-date">Datum *</label>
+              <input class="form-control" id="pb-date" name="event_date" type="text" inputmode="numeric" autocomplete="off" placeholder="dd.mm.gggg" data-date="1" required>
+            </div>
+            <div class="col-5">
+              <label class="form-label" for="pb-time">Vrijeme *</label>
+              <select class="form-select" id="pb-time" name="event_time" data-time-for="pb-date" required>
+                <option value="">--:--</option>
+              </select>
+            </div>
+          </div>
         </div>
         <div class="col-md-6">
           <label class="form-label" for="pb-budget">Budžet (KM)</label>

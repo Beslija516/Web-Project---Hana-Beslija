@@ -75,9 +75,8 @@ const Utils = {
   fieldError: function (input) {
     const value = input.type === 'password' ? input.value : input.value.trim();
     const state = input.validity;
-    const isDate = input.type === 'datetime-local';
 
-    if (state.badInput) return isDate ? 'Unesi ispravan datum i vrijeme.' : 'Unesi ispravan broj.';
+    if (state.badInput) return 'Unesi ispravan broj.';
     if (input.required && value === '') return input.tagName === 'SELECT' ? 'Izaberi jednu opciju.' : 'Ovo polje je obavezno.';
     if (value === '') return '';
 
@@ -88,8 +87,17 @@ const Utils = {
     if (input.minLength > 0 && value.length < input.minLength) return 'Unesi najmanje ' + input.minLength + ' znakova.';
     if (input.maxLength > 0 && value.length > input.maxLength) return 'Unesi najviše ' + input.maxLength + ' znakova.';
 
-    if (isDate && state.rangeUnderflow) return 'Izaberi datum i vrijeme u budućnosti.';
-    if (isDate && state.rangeOverflow) return 'Izaberi datum najviše 2 godine unaprijed.';
+    if (input.dataset.date) {
+      const day = Utils.parseDate(value);
+      if (!day) return 'Unesi datum kao dan.mjesec.godina, npr. 20.02.2027.';
+      if (day < Utils.today()) return 'Izaberi datum u budućnosti.';
+      if (day > Utils.lastBookingDay()) return 'Izaberi datum najviše 2 godine unaprijed.';
+    }
+    if (input.dataset.timeFor) {
+      const start = Utils.parseDate(document.getElementById(input.dataset.timeFor).value);
+      if (start) start.setHours(Number(value.substring(0, 2)), Number(value.substring(3, 5)));
+      if (start && start <= new Date() && start >= Utils.today()) return 'To vrijeme je danas već prošlo.';
+    }
     if (state.rangeUnderflow) return 'Najmanja vrijednost je ' + input.min + '.';
     if (state.rangeOverflow) return 'Najveća vrijednost je ' + input.max + '.';
     if (state.stepMismatch) return input.step === '0.01' ? 'Unesi najviše dvije decimale.' : 'Unesi cijeli broj.';
@@ -169,18 +177,53 @@ const Utils = {
     return Utils.formatDate(value) + ' u ' + Utils.pad(d.getHours()) + ':' + Utils.pad(d.getMinutes());
   },
 
-  toInputDateTime: function (value) {
-    return value ? String(value).substring(0, 16).replace(' ', 'T') : '';
+  // "20.02.2027" -> Date, or null if there is no such day
+  parseDate: function (text) {
+    const m = /^(\d{1,2})\.\s*(\d{1,2})\.\s*(\d{4})\.?$/.exec(String(text).trim());
+    if (!m) return null;
+    const d = new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
+    return d.getMonth() === Number(m[2]) - 1 && d.getDate() === Number(m[1]) ? d : null;
   },
 
-  nowInputValue: function () {
-    const now = new Date(Date.now() - new Date().getTimezoneOffset() * 60000 + 60000);
-    return now.toISOString().substring(0, 16);
+  today: function () {
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    return d;
   },
 
-  maxInputValue: function () {
-    const now = Utils.nowInputValue();
-    return (Number(now.substring(0, 4)) + 2) + now.substring(4).replace('-02-29', '-02-28');
+  lastBookingDay: function () {
+    const d = Utils.today();
+    d.setFullYear(d.getFullYear() + 2);
+    return d;
+  },
+
+  // Date (day.month.year with a calendar) and time (every half hour, 00:00 to 23:30) in a booking form
+  dateTimeFields: function (form) {
+    const dateInput = form.querySelector('[name=event_date]');
+    const timeInput = form.querySelector('[name=event_time]');
+    let options = '';
+    for (let minutes = 0; minutes < 24 * 60; minutes += 30) {
+      const time = Utils.pad(Math.floor(minutes / 60)) + ':' + Utils.pad(minutes % 60);
+      options += '<option value="' + time + '">' + time + '</option>';
+    }
+    timeInput.insertAdjacentHTML('beforeend', options);
+    const calendar = flatpickr(dateInput, {
+      dateFormat: 'd.m.Y', locale: 'bs', allowInput: true, disableMobile: true, monthSelectorType: 'static',
+      minDate: Utils.today(), maxDate: Utils.lastBookingDay()
+    });
+    return {
+      // "2027-02-20 18:00:00" from the database -> both fields
+      set: function (value) {
+        calendar.setDate(value ? Utils.toDate(value) : null);
+        timeInput.value = value ? String(value).substring(11, 16) : '';
+      },
+      // both fields -> "2027-02-20T18:00" for the backend
+      get: function () {
+        const d = Utils.parseDate(dateInput.value);
+        return d.getFullYear() + '-' + Utils.pad(d.getMonth() + 1) + '-' + Utils.pad(d.getDate()) + 'T' + timeInput.value;
+      },
+      destroy: function () { calendar.destroy(); }
+    };
   },
 
   money: function (value) {
