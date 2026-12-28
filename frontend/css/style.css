@@ -63,6 +63,8 @@ h1, h2, h3, h4, .display-title { font-family: var(--f-display); font-weight: 800
 .text-soft { color: var(--ink-2); }
 .text-dim { color: var(--ink-3); }
 .section { padding-block: clamp(56px, 8vw, 104px); border-top: 1px solid var(--line); }
+/* the page title has the same size on every page */
+.page-head .display-title, .rev-hero .display-title { font-size: clamp(40px, 4.4vw, 62px); }
 .page-head { padding-top: clamp(40px, 6vw, 72px); padding-bottom: clamp(24px, 4vw, 40px); }
 .page-head p { max-width: 38em; }
 
@@ -235,7 +237,6 @@ h1, h2, h3, h4, .display-title { font-family: var(--f-display); font-weight: 800
 .rev-hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--line); }
 .rev-hero > img { position: absolute; top: 0; right: 0; width: 92%; height: 100%; object-fit: cover; object-position: 50% 12%; }
 .rev-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--bg) 30%, transparent 50%); }
-.rev-hero .display-title { font-size: clamp(40px, 4.4vw, 62px); }
 @media (max-width: 991.98px) { .rev-hero > img { width: 100%; } .rev-hero::after { background: color-mix(in srgb, var(--bg) 84%, transparent); } }
 .rev-hero > .container { position: relative; z-index: 1; padding-block: clamp(48px, 7vw, 88px); }
 .rev-summary { background: color-mix(in srgb, var(--bg) 86%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
