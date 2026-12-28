@@ -188,15 +188,15 @@ h1, h2, h3, h4, .display-title { font-family: var(--f-display); font-weight: 800
 .booking-card { background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 12%, transparent), var(--panel)); border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
 
 /* ---------- pricing ---------- */
-/* small photos behind the packages: very light, and they fade out at the top and bottom */
-.pricing-page { position: relative; }
-.pricing-page > section { position: relative; }
-.pricing-collage { position: absolute; inset: 0; overflow: hidden; display: grid; grid-template-columns: repeat(6, 1fr); grid-auto-rows: 1fr; opacity: .2;
+/* small photos behind the prices and the about page: very light, and they fade out at the top and bottom */
+.photo-page { position: relative; }
+.photo-page > section { position: relative; }
+.photo-collage { position: absolute; inset: 0; overflow: hidden; display: grid; grid-template-columns: repeat(6, 1fr); grid-auto-rows: 1fr; opacity: .2;
   -webkit-mask-image: linear-gradient(transparent, #000 30%, #000 80%, transparent); mask-image: linear-gradient(transparent, #000 30%, #000 80%, transparent); }
-.pricing-collage img { width: 100%; height: 100%; min-height: 0; object-fit: cover; }
-.pricing-page .card-panel { background: color-mix(in srgb, var(--ink) 7%, var(--bg)); }
-@media (max-width: 991.98px) { .pricing-collage { grid-template-columns: repeat(4, 1fr); } }
-@media (max-width: 575.98px) { .pricing-collage { grid-template-columns: repeat(2, 1fr); } }
+.photo-collage img { width: 100%; height: 100%; min-height: 0; object-fit: cover; }
+.photo-page .card-panel { background: color-mix(in srgb, var(--ink) 7%, var(--bg)); }
+@media (max-width: 991.98px) { .photo-collage { grid-template-columns: repeat(4, 1fr); } }
+@media (max-width: 575.98px) { .photo-collage { grid-template-columns: repeat(2, 1fr); } }
 .plan { height: 100%; padding: 32px; display: flex; flex-direction: column; gap: 18px; border-top: 4px solid var(--accent); box-shadow: 0 16px 40px rgba(0, 0, 0, .35); transition: border-color .3s, transform .3s; }
 .plan:hover { border-color: var(--accent); transform: translateY(-4px); }
 .plan.hot { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
@@ -252,6 +252,10 @@ h1, h2, h3, h4, .display-title { font-family: var(--f-display); font-weight: 800
 .about-photo { aspect-ratio: 4 / 5; border: 1px dashed var(--ink-3); border-radius: 16px; display: grid; place-items: center; text-align: center; padding: 24px; color: var(--ink-3); }
 .about-facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .about-fact { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; min-height: 190px; padding: 24px; border-radius: 16px; background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 14%, transparent), var(--panel)); border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line)); transition: border-color .3s, transform .3s; }
+.photo-page .about-fact { background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 18%, var(--bg)), color-mix(in srgb, var(--ink) 7%, var(--bg)) 75%); }
+.about-text { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
+@media (min-width: 1200px) { .about-text { font-size: 18px; } }
+.photo-page .about-photo { background: var(--bg); }
 .about-fact:hover { border-color: var(--accent); transform: translateY(-3px); }
 .about-fact i { position: absolute; top: 18px; right: 22px; font-size: 34px; line-height: 1; color: var(--accent); }
 .about-fact strong { font-family: var(--f-display); font-weight: 800; font-size: clamp(30px, 3.6vw, 48px); letter-spacing: -.03em; line-height: 1; }
@@ -342,7 +346,7 @@ body[data-theme="admin"] { --bg: #160c26; --accent: #c084fc; --glow: rgba(192, 1
 [data-bs-theme="light"] .status-bad { background: #ffdada; color: #a92226; }
 [data-bs-theme="light"] .p-star { background: #ffffff; color: var(--ink-2); }
 
-[data-bs-theme="light"] .rev-summary, [data-bs-theme="light"] .pricing-page .card-panel { background: #ffffff; }
+[data-bs-theme="light"] .rev-summary, [data-bs-theme="light"] .photo-page .card-panel { background: #ffffff; }
 [data-bs-theme="light"] .plan { border-top-color: var(--fill); }
 
 /* home header: same as in dark mode (text on the photo), only the bottom of the photo melts into the light page */

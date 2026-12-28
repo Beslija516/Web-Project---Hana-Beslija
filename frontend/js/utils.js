@@ -279,6 +279,22 @@ const Utils = {
     });
   },
 
+  // 24 small photos in the background of a page, in a different order every time
+  photoCollage: function (root) {
+    const box = root.querySelector('.photo-collage');
+    PhotoService.getAll(function (photos) {
+      if (!box.isConnected || photos.length === 0) return;
+      // only photos that have a small version, so the background loads fast
+      const small = photos.filter(function (p) { return /-l\.jpg$/.test(p.path); });
+      const shuffled = (small.length > 0 ? small : photos).slice().sort(function () { return Math.random() - 0.5; });
+      let tiles = '';
+      for (let i = 0; i < 24; i++) {
+        tiles += '<img src="' + Utils.escape(Utils.thumbPath(shuffled[i % shuffled.length].path)) + '" alt="">';
+      }
+      box.innerHTML = tiles;
+    });
+  },
+
   empty: function (colspan, text) {
     return '<tr><td colspan="' + colspan + '" class="text-dim text-center py-4">' + Utils.escape(text) + '</td></tr>';
   }

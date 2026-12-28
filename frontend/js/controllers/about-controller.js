@@ -22,6 +22,7 @@ const AboutController = {
       root.querySelector('#about-bio').innerHTML = '<p class="text-dim">' + Utils.escape(message) + '</p>';
     });
 
+    Utils.photoCollage(root);
     return function () { alive = false; };
   }
 };
