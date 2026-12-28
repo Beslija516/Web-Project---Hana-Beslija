@@ -177,6 +177,10 @@ use OpenApi\Attributes as OA;
     new OA\Property(property: 'status', type: 'string', enum: ['pending', 'accepted', 'rejected'], example: 'accepted'),
 ])]
 
+#[OA\Schema(schema: 'BookingMessageInput', required: ['message'], properties: [
+    new OA\Property(property: 'message', type: 'string', maxLength: 2000, example: 'Možemo li početi pola sata ranije?'),
+])]
+
 #[OA\Schema(schema: 'UserStatusInput', required: ['status'], properties: [
     new OA\Property(property: 'status', type: 'string', enum: ['active', 'banned'], example: 'banned'),
 ])]

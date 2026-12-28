@@ -218,3 +218,20 @@
 
   </div>
 </section>
+
+<div class="modal fade" id="message-modal" tabindex="-1" aria-labelledby="message-title" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <form class="modal-content p-4 panel" id="message-form" novalidate>
+      <h2 class="fs-4 mb-3" id="message-title">Poruka klijentu</h2>
+      <p class="mb-1"><span class="text-dim">Prima:</span> <span id="message-to"></span></p>
+      <p class="mb-3"><span class="text-dim">Termin:</span> <span id="message-booking"></span></p>
+      <label class="form-label" for="message-text">Poruka *</label>
+      <textarea class="form-control" id="message-text" name="message" rows="6" minlength="2" maxlength="2000" required></textarea>
+      <p class="text-dim small mt-2 mb-0">Pozdrav, podaci o terminu i potpis dodaju se sami.</p>
+      <div class="d-flex justify-content-end gap-2 mt-4">
+        <button type="button" class="btn btn-ghost rounded-pill" data-bs-dismiss="modal">Odustani</button>
+        <button type="submit" class="btn btn-accent rounded-pill px-4">Pošalji</button>
+      </div>
+    </form>
+  </div>
+</div>

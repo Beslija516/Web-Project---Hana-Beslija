@@ -5,6 +5,7 @@ require_once __DIR__ . '/../dao/UserDao.php';
 require_once __DIR__ . '/../dao/PricingListDao.php';
 require_once __DIR__ . '/MailtrapService.php';
 require_once __DIR__ . '/LimitService.php';
+require_once __DIR__ . '/../utils/EmailTemplate.php';
 
 class BookingService extends BaseService
 {
@@ -13,6 +14,7 @@ class BookingService extends BaseService
     private const MAX_PER_DAY = 5;
     private const FIRST_HOUR = 8;
     private const BREAK_MINUTES = 30;
+    private const MAX_MESSAGE = 2000;
 
     protected string $notFoundMessage = 'Zahtjev nije pronađen';
 
@@ -74,7 +76,7 @@ class BookingService extends BaseService
 
         $created = $this->dao->insert($clean);
         $booking = $this->getById($created['id']);
-        $booking['email_sent'] = $this->trySendEmail((int) $booking['id']);
+        $booking['email_sent'] = $this->trySendEmail($booking);
         $this->notifyPhotographers($booking);
         return $booking;
     }
@@ -111,45 +113,62 @@ class BookingService extends BaseService
         }
         $this->dao->update($id, ['status' => $status]);
         $booking = $this->getById($id);
-        $booking['email_sent'] = $this->trySendEmail($id);
+        $booking['email_sent'] = $this->trySendEmail($booking);
         return $booking;
     }
 
-    public function sendStatusEmail(int $id): array
+    public function sendMessage(int $id, mixed $message): array
     {
         $booking = $this->getById($id);
+        $message = Validator::text($message, 'Poruka', 2, self::MAX_MESSAGE);
+        return $this->sendToClient($booking, 'Poruka o vašem terminu ' . $this->formatDate($booking), $message);
+    }
+
+    private function sendStatusEmail(array $booking): array
+    {
+        $date = $this->formatDate($booking);
+        [$subject, $message] = match ($booking['status']) {
+            'accepted' => ["Vaš termin je prihvaćen: $date", 'Vaš termin je prihvaćen. Vidimo se!'],
+            'rejected' => ["Vaš zahtjev nije prihvaćen: $date", 'Nažalost, traženi termin nije slobodan. Možete poslati novi zahtjev za drugi datum.'],
+            default    => ["Zahtjev za termin je primljen: $date", 'Vaš zahtjev za termin je primljen.'],
+        };
+        return $this->sendToClient($booking, $subject, $message);
+    }
+
+    private function sendToClient(array $booking, string $subject, string $message): array
+    {
         $user = $this->userDao->getById((int) $booking['user_id']);
         if ($user === null) {
             throw new ValidationException('Klijent ovog zahtjeva više ne postoji');
         }
 
-        $date = new DateTime($booking['event_datetime']);
-        $when = $date->format('d.m.Y.') . ' u ' . $date->format('H:i');
-        [$subject, $message] = match ($booking['status']) {
-            'accepted' => [
-                'Tvoj termin je potvrđen',
-                "Tvoj zahtjev je prihvaćen: $when ({$booking['location']}). Vidimo se!",
-            ],
-            'rejected' => [
-                'Tvoj zahtjev nije prihvaćen',
-                "Nažalost, nisam slobodan $when. Pošalji novi zahtjev za drugi datum.",
-            ],
-            default => [
-                'Tvoj zahtjev za termin je stigao',
-                "Tvoj zahtjev je stigao: $when ({$booking['location']}). Javit ću ti se uskoro.",
-            ],
-        };
-        $text = "Zdravo {$user['name']},\n\n$message\n\nEmir Sijerčić Photography";
+        $details = [
+            'Termin'   => $this->formatDate($booking),
+            'Trajanje' => $booking['duration_hours'] . ' h',
+            'Lokacija' => $booking['location'],
+        ];
+        if ($booking['service_name'] !== null) {
+            $details['Paket'] = $booking['service_name'];
+        }
+        $note = EmailTemplate::contactLine();
+        $text = EmailTemplate::text($user['name'], $message, $details, $note);
+        $html = EmailTemplate::html($user['name'], $message, $details, $note);
 
-        $result = $this->mailtrapService->send($user['email'], $user['name'], $subject, $text, 'Booking');
+        $result = $this->mailtrapService->send($user['email'], $user['name'], $subject, $text, 'Booking', $html);
         $result['booking_status'] = $booking['status'];
         return $result;
     }
 
-    private function trySendEmail(int $id): bool
+    private function formatDate(array $booking): string
+    {
+        $date = new DateTime($booking['event_datetime']);
+        return $date->format('d.m.Y.') . ' u ' . $date->format('H:i');
+    }
+
+    private function trySendEmail(array $booking): bool
     {
         try {
-            $this->sendStatusEmail($id);
+            $this->sendStatusEmail($booking);
             return true;
         } catch (ExternalServiceException $e) {
             return false;

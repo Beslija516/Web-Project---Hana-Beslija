@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/UserService.php';
 require_once __DIR__ . '/MailtrapService.php';
+require_once __DIR__ . '/../utils/EmailTemplate.php';
 require_once __DIR__ . '/LimitService.php';
 require_once __DIR__ . '/../dao/UserDao.php';
 require_once __DIR__ . '/../dao/LoginAttemptDao.php';
@@ -138,10 +139,12 @@ class AuthService
                 'expires_at' => date('Y-m-d H:i:s', time() + self::RESET_TOKEN_MINUTES * 60),
             ]);
             $link = Config::APP_URL() . '#reset-password/' . $token;
-            $text = "Zdravo {$user['name']},\n\nNovu lozinku možeš postaviti na ovom linku (vrijedi " . self::RESET_TOKEN_MINUTES
-                . " minuta):\n$link\n\nAko nisi tražio/la novu lozinku, ignoriši ovaj email.\n\nEmir Sijerčić Photography";
+            $message = 'Novu lozinku možete postaviti na ovom linku. Link vrijedi ' . self::RESET_TOKEN_MINUTES . ' minuta.';
+            $note = 'Ako niste tražili novu lozinku, zanemarite ovaj mail.';
+            $text = EmailTemplate::text($user['name'], "$message\n$link", [], $note);
+            $html = EmailTemplate::html($user['name'], $message, [], $note, $link, 'Postavi novu lozinku');
             try {
-                $this->mailtrapService->send($user['email'], $user['name'], 'Nova lozinka', $text, 'Password reset');
+                $this->mailtrapService->send($user['email'], $user['name'], 'Nova lozinka', $text, 'Password reset', $html);
             } catch (ExternalServiceException $e) {
             }
             Logger::info("PASSWORD RESET REQUESTED user={$user['id']}");

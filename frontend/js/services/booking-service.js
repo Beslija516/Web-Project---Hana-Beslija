@@ -18,7 +18,7 @@ const BookingService = {
   changeStatus: function (id, status, onSuccess, onError) {
     RestClient.patch('bookings/' + id + '/status', { status: status }, onSuccess, onError);
   },
-  sendEmail: function (id, onSuccess, onError) {
-    RestClient.post('bookings/' + id + '/email', null, onSuccess, onError);
+  sendEmail: function (id, message, onSuccess, onError) {
+    RestClient.post('bookings/' + id + '/email', { message: message }, onSuccess, onError);
   }
 };

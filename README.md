@@ -14,7 +14,7 @@ Milestone 1 covered the static frontend, folder structure and the draft ERD. Mil
 
 - **Visitors:** browse galleries by theme, read about Emir, see the price list (Cjenovnik), read reviews.
 - **Clients:** register, log in, pick a package, date and time and send a booking request, edit or cancel it while it is pending, follow its status in the profile, leave one rating with a comment, edit their profile and profile picture, change or reset the password, delete the account.
-- **Photographer (Emir):** gets an email for every new request, dashboard with all booking requests (accept, reject, resend the email), upload, edit and delete photos and pick up to 4 for the home page slideshow, manage themes, prices and announcements, edit the "O Emiru" page, ban or unban clients.
+- **Photographer (Emir):** gets an email for every new request, dashboard with all booking requests (accept, reject, write a message to the client), upload, edit and delete photos and pick up to 4 for the home page slideshow, manage themes, prices and announcements, edit the "O meni" page, ban or unban clients.
 - **Admin:** everything the photographer can do, plus all users (add a client or photographer, change role, ban, delete), deleting any booking, an overview of all reviews (deleting inappropriate ones), and the info and error logs.
 
 ## Stack
@@ -133,7 +133,7 @@ The UI follows the role: the "Kontrolna ploča" link is only shown to the photog
 
 ## External API
 
-Mailtrap, for emails: a confirmation to the client when they send a booking request, an alert to Emir about every new request, a notice to the client when Emir accepts or rejects it, and the "nova lozinka" link (at most one every 2 minutes per account). In the UI the result shows on the booking form (whether the confirmation went out) and in the dashboard (after accept/reject, and a button to send the email again).
+Mailtrap, for emails: a confirmation to the client when they send a booking request, an alert to Emir about every new request, a notice to the client when Emir accepts or rejects it, and the "nova lozinka" link (at most one every 2 minutes per account). In the UI the result shows on the booking form (whether the confirmation went out) and in the dashboard (after accept/reject, and a button to write a message to the client, which is sent as an email with the booking details and Emir's signature added by the server).
 
 I picked email over a calendar API because Google Calendar needs OAuth and that is a lot of setup for a feature the app can do itself. If Mailtrap is down the app keeps working: the request has a timeout, the failure is written to the error log and the user gets a friendly message; bookings are still saved with `email_sent: false`. The API key is in `backend/config/config.php`, which is not committed. The Mailtrap URL is fixed in the config, the user never sends a URL to the server (no SSRF).
 
@@ -190,7 +190,7 @@ backend/
   services/     BaseService, one service per entity, AuthService, LimitService, MailtrapService, LogService
   routes/       one route file per entity
   middleware/   AuthMiddleware, RoleMiddleware, RequestLogMiddleware, ErrorMiddleware, SecurityHeadersMiddleware
-  utils/        exceptions, Validator, Roles, Logger, ImageUpload
+  utils/        exceptions, Validator, Roles, Logger, ImageUpload, EmailTemplate
   logs/         info.log and error.log (not committed)
   public/v1/docs/  Swagger UI, swagger.php, doc_setup.php, paths/
   index.php     front controller

@@ -6,6 +6,10 @@ const DashboardController = {
     let photoTheme = '';
     let alive = true;
     const isAdmin = Auth.role() === Constants.ROLES.ADMIN;
+    const messageEl = root.querySelector('#message-modal');
+    document.body.appendChild(messageEl);
+    const messageModal = new bootstrap.Modal(messageEl);
+    const messageForm = messageEl.querySelector('#message-form');
 
     function editableForm(form, service, addLabel, reload) {
       const saveButton = form.querySelector('[data-save]');
@@ -98,7 +102,7 @@ const DashboardController = {
             '<td class="text-end text-nowrap">' +
             (b.status !== 'accepted' ? '<button class="btn btn-sm btn-accent rounded-pill" data-status-id="' + e(b.id) + '" data-to="accepted">Prihvati</button> ' : '') +
             (b.status !== 'rejected' ? '<button class="btn btn-sm btn-danger-soft rounded-pill" data-status-id="' + e(b.id) + '" data-to="rejected">Odbij</button> ' : '') +
-            '<button class="btn btn-sm btn-ghost rounded-pill" data-email="' + e(b.id) + '" title="Ponovo pošalji email"><i class="bi bi-envelope"></i></button>' +
+            '<button class="btn btn-sm btn-ghost rounded-pill" data-email="' + e(b.id) + '" title="Pošalji poruku" aria-label="Pošalji poruku"><i class="bi bi-envelope"></i></button>' +
             (isAdmin ? ' <button class="btn btn-sm btn-danger-soft rounded-pill" data-delete-booking="' + e(b.id) + '" title="Obriši"><i class="bi bi-trash"></i></button>' : '') +
             '</td></tr>';
         }).join('') || Utils.empty(8, 'Nema zahtjeva.');
@@ -138,15 +142,29 @@ const DashboardController = {
         });
       }
       if (emailButton) {
-        Utils.busy(emailButton, true);
-        BookingService.sendEmail(emailButton.getAttribute('data-email'), function (res) {
-          Utils.busy(emailButton, false);
-          Utils.toast('Email je poslan na ' + res.to + '.');
-        }, function (message) {
-          Utils.busy(emailButton, false);
-          Utils.toast(message);
-        });
+        const booking = find(lists.bookings, emailButton.getAttribute('data-email'));
+        messageForm.reset();
+        messageForm.classList.remove('was-validated');
+        messageForm.dataset.id = booking.id;
+        messageForm.querySelector('#message-to').textContent = booking.client_name + ' (' + booking.client_email + ')';
+        messageForm.querySelector('#message-booking').textContent = Utils.formatDateTime(booking.event_datetime) + ', ' + booking.location;
+        messageModal.show();
       }
+    });
+
+    messageForm.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      if (!Utils.validate(messageForm)) return;
+      const sendButton = messageForm.querySelector('[type=submit]');
+      Utils.busy(sendButton, true);
+      BookingService.sendEmail(messageForm.dataset.id, Utils.formData(messageForm).message, function (res) {
+        Utils.busy(sendButton, false);
+        messageModal.hide();
+        Utils.toast('Email je poslan na ' + res.to + '.');
+      }, function (message) {
+        Utils.busy(sendButton, false);
+        Utils.toast(message);
+      });
     });
 
     function renderPhotos() {
@@ -465,6 +483,12 @@ const DashboardController = {
     loadAbout();
     loadUsers();
 
-    return function () { alive = false; };
+    return function () {
+      alive = false;
+      messageModal.dispose();
+      messageEl.remove();
+      document.querySelectorAll('.modal-backdrop').forEach(function (el) { el.remove(); });
+      document.body.classList.remove('modal-open');
+    };
   }
 };

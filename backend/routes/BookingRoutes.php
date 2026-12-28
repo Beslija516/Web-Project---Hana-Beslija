@@ -26,7 +26,8 @@ Flight::group('', function () {
     })->addMiddleware(new RoleMiddleware(Roles::STAFF));
 
     Flight::route('POST /bookings/@id:[0-9]+/email', function ($id) {
-        Flight::json(Flight::bookingService()->sendStatusEmail((int) $id));
+        $message = Flight::request()->data->message;
+        Flight::json(Flight::bookingService()->sendMessage((int) $id, $message));
     })->addMiddleware(new RoleMiddleware(Roles::STAFF));
 
     Flight::route('DELETE /bookings/@id:[0-9]+', function ($id) {

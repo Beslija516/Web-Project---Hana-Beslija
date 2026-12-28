@@ -7,7 +7,7 @@ class MailtrapService
 {
     private const UNAVAILABLE = 'Email trenutno nije moguće poslati. Pokušaj ponovo kasnije.';
 
-    public function send(string $toEmail, string $toName, string $subject, string $text, string $category = 'Booking'): array
+    public function send(string $toEmail, string $toName, string $subject, string $text, string $category = 'Booking', string $html = ''): array
     {
         $isSandbox = str_contains(Config::MAILTRAP_URL(), 'sandbox');
         if (Config::MAILTRAP_API_KEY() === '' || ($isSandbox && Config::MAILTRAP_INBOX_ID() === '')) {
@@ -15,13 +15,17 @@ class MailtrapService
             throw new ExternalServiceException(self::UNAVAILABLE);
         }
 
-        $payload = json_encode([
+        $email = [
             'from'     => ['email' => Config::MAILTRAP_FROM(), 'name' => Config::MAILTRAP_FROM_NAME()],
             'to'       => [['email' => $toEmail, 'name' => $toName]],
             'subject'  => $subject,
             'text'     => $text,
             'category' => $category,
-        ]);
+        ];
+        if ($html !== '') {
+            $email['html'] = $html;
+        }
+        $payload = json_encode($email);
 
         $curl = curl_init(Config::MAILTRAP_URL() . ($isSandbox ? Config::MAILTRAP_INBOX_ID() : ''));
         curl_setopt_array($curl, [
