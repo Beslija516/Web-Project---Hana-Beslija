@@ -1,6 +1,6 @@
 const RegisterController = {
   init: function (root) {
-    Utils.fillCollage(root);
+    Utils.photoCollage(root);
     const form = root.querySelector('#register-form');
     const error = root.querySelector('#register-error');
     Utils.strongPassword(root.querySelector('#r-pass'));

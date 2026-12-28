@@ -327,30 +327,38 @@ const Utils = {
     }).join('') || '<p class="text-dim">Cjenovnik još nije unesen.</p>';
   },
 
-  fillCollage: function (root) {
-    const images = root.querySelectorAll('.auth-collage img');
-    if (images.length === 0) return;
-    PhotoService.getAll(function (photos) {
-      const shuffled = photos.slice().sort(function () { return Math.random() - 0.5; });
-      images.forEach(function (img, i) {
-        if (shuffled[i] && img.isConnected) img.src = Utils.thumbPath(shuffled[i].path);
-      });
-    });
-  },
-
-  // 24 small photos in the background of a page, in a different order every time
+  // Small photos in the background of a page. Every page has the same photos in the same order,
+  // the order changes once an hour. The photos have a fixed size, a longer page only gets more rows.
   photoCollage: function (root) {
     const box = root.querySelector('.photo-collage');
     PhotoService.getAll(function (photos) {
       if (!box.isConnected || photos.length === 0) return;
       // only photos that have a small version, so the background loads fast
       const small = photos.filter(function (p) { return /-l\.jpg$/.test(p.path); });
-      const shuffled = (small.length > 0 ? small : photos).slice().sort(function () { return Math.random() - 0.5; });
-      let tiles = '';
-      for (let i = 0; i < 24; i++) {
-        tiles += '<img src="' + Utils.escape(Utils.thumbPath(shuffled[i % shuffled.length].path)) + '" alt="">';
+      const list = (small.length > 0 ? small : photos).slice();
+      let seed = Math.floor(Date.now() / 3600000) % 233280;
+      for (let i = list.length - 1; i > 0; i--) {
+        seed = (seed * 9301 + 49297) % 233280;
+        const j = Math.floor(seed / 233280 * (i + 1));
+        [list[i], list[j]] = [list[j], list[i]];
       }
-      box.innerHTML = tiles;
+
+      function fill() {
+        if (!box.isConnected) {
+          observer.disconnect();
+          return;
+        }
+        const columns = getComputedStyle(box).gridTemplateColumns.split(' ').length;
+        const rows = Math.ceil(box.clientHeight / (box.clientWidth / columns * 0.9));
+        while (box.children.length < columns * rows) {
+          const img = document.createElement('img');
+          img.alt = '';
+          img.src = Utils.thumbPath(list[box.children.length % list.length].path);
+          box.appendChild(img);
+        }
+      }
+      const observer = new ResizeObserver(fill);
+      observer.observe(box);
     });
   },
 

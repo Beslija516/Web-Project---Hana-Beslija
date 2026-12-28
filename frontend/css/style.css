@@ -202,12 +202,12 @@ span.flatpickr-weekday { color: var(--ink-3); }
 .flatpickr-day.flatpickr-disabled, .flatpickr-day.flatpickr-disabled:hover { color: color-mix(in srgb, var(--ink) 28%, transparent); }
 
 /* ---------- pricing ---------- */
-/* small photos behind the prices and the about page: very light, and they fade out at the top and bottom */
+/* small photos in the background: the same size, order and opacity on every page, fading out at the top and bottom */
 .photo-page { position: relative; }
 .photo-page > section { position: relative; }
-.photo-collage { position: absolute; inset: 0; overflow: hidden; display: grid; grid-template-columns: repeat(6, 1fr); grid-auto-rows: 1fr; opacity: .2;
-  -webkit-mask-image: linear-gradient(transparent, #000 30%, #000 80%, transparent); mask-image: linear-gradient(transparent, #000 30%, #000 80%, transparent); }
-.photo-collage img { width: 100%; height: 100%; min-height: 0; object-fit: cover; }
+.photo-collage { position: absolute; inset: 0; overflow: hidden; display: grid; grid-template-columns: repeat(6, 1fr); align-content: start; opacity: .2;
+  -webkit-mask-image: linear-gradient(transparent, #000 260px, #000 calc(100% - 160px), transparent); mask-image: linear-gradient(transparent, #000 260px, #000 calc(100% - 160px), transparent); }
+.photo-collage img { display: block; width: 100%; aspect-ratio: 10 / 9; object-fit: cover; }
 .photo-page .card-panel { background: color-mix(in srgb, var(--ink) 7%, var(--bg)); }
 .photo-page .booking-card { background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 14%, var(--bg)), color-mix(in srgb, var(--ink) 7%, var(--bg))); }
 #rev-tools .chip:not(.active), #rev-tools .form-select, #rev-more { background-color: color-mix(in srgb, var(--ink) 7%, var(--bg)); }
@@ -241,16 +241,7 @@ span.flatpickr-weekday { color: var(--ink-3); }
 .avatar-lg { width: 112px; height: 112px; font-size: 44px; }
 
 /* ---------- login, register, reset password ---------- */
-/* a calm collage of Emir's photos behind the form: 6 photos, darkened, so the form stays readable */
 .auth-wrap { position: relative; overflow: hidden; min-height: calc(100vh - 70px); display: flex; align-items: center; padding-block: 48px; }
-.auth-collage { position: absolute; inset: 0; display: grid; grid-template-columns: 1.3fr 1fr 1.3fr; grid-template-rows: 1fr 1fr; gap: 10px; padding: 10px; }
-.auth-collage img { width: 100%; height: 100%; min-height: 0; object-fit: cover; border-radius: 12px; filter: saturate(.85) brightness(.8); }
-.auth-collage::after { content: ""; position: absolute; inset: 0; background: radial-gradient(70% 75% at 50% 50%, color-mix(in srgb, var(--bg) 90%, transparent) 0%, color-mix(in srgb, var(--bg) 62%, transparent) 100%); }
-.auth-card { background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
-@media (max-width: 767.98px) {
-  .auth-collage { grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, 1fr); }
-}
-
 
 /* ---------- reviews page ---------- */
 .rev-hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--line); }
@@ -387,7 +378,4 @@ body[data-theme="admin"] { --bg: #160c26; --accent: #c084fc; --glow: rgba(192, 1
 [data-bs-theme="light"] .hero-dock button { color: var(--ink); }
 [data-bs-theme="light"] .hero-rating { background: #ffffff; }
 @media (max-width: 575.98px) { [data-bs-theme="light"] .hero-scrim { background: linear-gradient(0deg, var(--bg) 0%, color-mix(in srgb, var(--bg) 86%, transparent) 55%, color-mix(in srgb, var(--bg) 40%, transparent) 100%); } }
-[data-bs-theme="light"] .auth-collage img { filter: none; }
-[data-bs-theme="light"] .auth-collage::after { background: color-mix(in srgb, var(--bg) 35%, transparent); }
-[data-bs-theme="light"] .auth-card { background: #ffffff; }
 [data-bs-theme="light"] .auth-wrap a.mono { background: #ffffff; padding: 6px 14px; border-radius: 999px; }

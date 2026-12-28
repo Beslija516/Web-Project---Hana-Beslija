@@ -1,6 +1,6 @@
 const LoginController = {
   init: function (root) {
-    Utils.fillCollage(root);
+    Utils.photoCollage(root);
     const form = root.querySelector('#login-form');
     const error = root.querySelector('#login-error');
 

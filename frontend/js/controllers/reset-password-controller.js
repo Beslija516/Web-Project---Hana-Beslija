@@ -1,6 +1,6 @@
 const ResetPasswordController = {
   init: function (root, param) {
-    Utils.fillCollage(root);
+    Utils.photoCollage(root);
     const token = /^[a-f0-9]{64}$/.test(param || '') ? param : null;
     const requestForm = root.querySelector('#reset-request');
     const newForm = root.querySelector('#reset-new');
