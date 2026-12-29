@@ -116,3 +116,31 @@ the next cases came from the check of the whole project before submitting:
 5. generally the biggest problem i had this milestone was removing all the unnessesary things claude added in the process. there are still lots of weird texts, redundant buttons and weird style choices on some parts of the app which i have to go over again.
 
 **How it was tested:** every route was called with correct data, wrong data, no token and the wrong role (200, 201, 400, 401, 403, 404, 500), and i clicked through the app as admin, photographer and client. i checked every single button, request, even forgotten password through the API. Swagger was generated and checked after the last changes to About php.
+
+## Milestone 5: frontend MVC, validations, deployment
+
+**AI tools used:** Claude (agent with a terminal, my GitHub branch and a browser)
+
+**What i used it for:** splitting the frontend into js/services (the only files that send requests) and js/controllers, following week 11 of campus-events. making the frontend and backend validations match, a security check, and then limits on registrations and booking requests. light and dark mode, redesign of the pages, tables shown as cards on phones, booking duration with a rule for busy times, real emails through Mailtrap, and help with choosing the hosting and deploying the site.
+
+**Main prompts:**
+
+- compare the frontend and backend validation rules, don't change anything
+- find all the ways someone could break the app once it goes live, don't change anything before my green light
+- do the MVC like it was done in campus-events
+- add light and dark mode, keep dark mode the same, read the browser preference and remember the choice
+- the email button sends an empty email, emir needs a window where he can write a message to the client
+
+**Where the AI was wrong:**
+
+1. texts showed up under the gallery photos. they were meant to be hidden, only for Google, but the gallery displays descriptions. i saw them on the page. they were removed and a rule was added to AGENTS.md.
+
+2. on phones there was a line behind the text on the home page. the photo that slowly zooms in slid out of its frame, and the AI had tested with animations turned off. i found it in the phone view and the header was redone.
+
+3. light mode looked washed out and had a different layout than dark mode. i noticed it when switching between them. it was redone several times, now only the colors change.
+
+4. the email button on the dashboard only sent the same status email again. i tested it and got two emails that looked empty. now a window opens where Emir writes his own message, and the server adds the booking details and signature.
+
+5. the AI added a "Česta pitanja" section i didn't ask for, and comments in the code even though AGENTS.md forbids them. both were removed.
+
+**How it was tested:** the whole site was clicked through before and after the MVC change, with 269 identical requests. with 60 registrations at once only 5 went through. double clicking a form sends one request instead of two. the pages were checked on several phone sizes in both modes, and after the deployment i opened the live site to check that it reads from the hosted database.
