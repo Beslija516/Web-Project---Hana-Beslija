@@ -221,7 +221,8 @@ The frontend calls the API on the same server (`.../backend/`), so both must be 
 ## Links
 
 - Swagger docs (local): `http://localhost/<project-folder>/backend/public/v1/docs/`
-- Live site: TBD (Milestone 5)
+- Live site: https://fotografsarajevo.ba
+- Swagger docs (live): https://fotografsarajevo.ba/backend/public/v1/docs/
 
 ## AI use
 
