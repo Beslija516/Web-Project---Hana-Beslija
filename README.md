@@ -216,7 +216,7 @@ The frontend calls the API on the same server (`.../backend/`), so both must be 
 
 ## Testing
 
-- **500:** stop MySQL in XAMPP and open `GET /themes`. The answer is `{"error":"Greška na serveru. Pokušajte ponovo."}` with status 500, and `error.log` gets the `PDOException` with file and line.
+- **500:** stop MySQL in XAMPP and open `GET /themes`. The answer is `{"error":"Greška na serveru. Pokušaj ponovo."}` with status 500, and `error.log` gets the `PDOException` with file and line.
 
 ## Links
 
