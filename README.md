@@ -12,7 +12,7 @@ Milestone 1 covered the static frontend, folder structure and the draft ERD. Mil
 
 ## What the site does
 
-- **Visitors:** browse galleries by theme, read about Emir, see the price list (Cjenovnik), read reviews.
+- **Visitors:** browse galleries by theme, read about Emir, see the price list (Cjenovnik), read reviews and announcements (a new one has a red dot on the home page until it is opened, saved in the browser).
 - **Clients:** register, log in, pick a package, date and time and send a booking request, edit or cancel it while it is pending, follow its status in the profile, leave one rating with a comment, edit their profile and profile picture, change or reset the password, delete the account.
 - **Photographer (Emir):** gets an email for every new request, dashboard with all booking requests (accept, reject, write a message to the client), upload, edit and delete photos and pick up to 4 for the home page slideshow, manage themes, prices and announcements, edit the "O meni" page, ban or unban clients.
 - **Admin:** everything the photographer can do, plus all users (add a client or photographer, change role, ban, delete), deleting any booking, an overview of all reviews (deleting inappropriate ones), and the info and error logs.
@@ -32,7 +32,7 @@ PHP 8.2+ with FlightPHP (REST API) and PDO, MySQL, JWT (firebase/php-jwt) for au
 | Bookings        | A client's request for a session, linked to a user and a package   |
 | Reviews         | Rating and comment from a user                                     |
 | Announcements   | Public notices posted by the photographer                          |
-| About           | Bio, years of experience and photo on the "O Emiru" page (one row) |
+| About           | Bio, years of experience and photo on the "O meni" page (one row) |
 | Login_Attempts  | Failed logins, used to block password guessing (M4)                |
 | Password_Resets | Hashed one-time tokens for "Zaboravljena lozinka" (M4)             |
 
@@ -44,7 +44,7 @@ The ERD is in `docs/ScreenShots/Emir_photography_finalni.jpg` (Lucid document "E
 
 ## Database
 
-MySQL database `emir_photography`, schema and starting data in `database/emir_photography.sql` (three accounts, one per role, themes, photos, prices, the "O Emiru" page, and a few bookings, reviews and an announcement). Every table has an `id` primary key.
+MySQL database `emir_photography`, schema and starting data in `database/emir_photography.sql` (three accounts, one per role, themes, photos, prices, the "O meni" page, and a few bookings, reviews and an announcement). Every table has an `id` primary key.
 
 | Foreign key               | Points to         | When the parent row is deleted                |
 | ------------------------- | ----------------- | --------------------------------------------- |
@@ -221,7 +221,8 @@ The frontend calls the API on the same server (`.../backend/`), so both must be 
 ## Links
 
 - Swagger docs (local): `http://localhost/<project-folder>/backend/public/v1/docs/`
-- Live site: TBD (Milestone 5)
+- Live site: https://fotografsarajevo.ba
+- Swagger docs (live): https://fotografsarajevo.ba/backend/public/v1/docs/
 
 ## AI use
 
