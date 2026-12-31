@@ -16,6 +16,15 @@ class LoginAttemptDao extends BaseDao
         )['total'];
     }
 
+    // Registrations and bookings use the same table: email = action, ip_address = who did it
+    public function countAction(string $action, string $who, string $since): int
+    {
+        return (int) $this->queryUnique(
+            'SELECT COUNT(*) AS total FROM login_attempts WHERE email = :action AND ip_address = :who AND attempted_at >= :since',
+            ['action' => $action, 'who' => $who, 'since' => $since]
+        )['total'];
+    }
+
     public function deleteByEmail(string $email): void
     {
         $this->execute('DELETE FROM login_attempts WHERE email = :email', ['email' => $email]);

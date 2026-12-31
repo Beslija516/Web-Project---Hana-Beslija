@@ -1,11 +1,11 @@
-const AdminPage = {
+const AdminController = {
   init: function (root) {
     const e = Utils.escape;
     const me = Auth.getUser();
     let alive = true;
 
     function loadUsers() {
-      RestClient.get('users', function (users) {
+      UserService.getAll(function (users) {
         if (!alive) return;
         root.querySelector('#stat-users').textContent = users.length;
         root.querySelector('#admin-users').innerHTML = users.map(function (u) {
@@ -17,7 +17,7 @@ const AdminPage = {
               ['client', 'photographer'].map(function (r) {
                 return '<option value="' + r + '"' + (u.role === r ? ' selected' : '') + '>' + Utils.ROLE_NAMES[r] + '</option>';
               }).join('') + '</select>';
-          return '<tr><td>' + e(u.name) + (Number(u.id) === Number(me.id) ? ' <span class="text-dim">(vi)</span>' : '') + '</td>' +
+          return '<tr><td>' + e(u.name) + (Number(u.id) === Number(me.id) ? ' <span class="text-dim">(ti)</span>' : '') + '</td>' +
             '<td>' + e(u.email) + '</td><td>' + role + '</td>' +
             '<td>' + e(Utils.formatDate(u.created_at)) + '</td><td>' + Utils.statusBadge(u.status) + '</td>' +
             '<td class="text-end text-nowrap">' + (isAdmin ? '' :
@@ -25,11 +25,12 @@ const AdminPage = {
               '<button class="btn btn-sm btn-danger-soft rounded-pill" data-delete-user="' + e(u.id) + '" data-name="' + e(u.name) + '"><i class="bi bi-trash"></i></button>') +
             '</td></tr>';
         }).join('') || Utils.empty(6, 'Nema korisnika.');
+        Utils.labelCells(root.querySelector('#admin-users'));
       });
     }
 
     function loadReviews() {
-      RestClient.get('reviews', function (reviews) {
+      ReviewService.getAll(function (reviews) {
         if (!alive) return;
         root.querySelector('#stat-reviews').textContent = reviews.length;
         root.querySelector('#admin-reviews').innerHTML = reviews.map(function (r) {
@@ -41,12 +42,13 @@ const AdminPage = {
             '<button class="btn btn-sm btn-danger-soft rounded-pill" data-delete-review="' + e(r.id) + '"><i class="bi bi-trash"></i></button>' +
             '</td></tr>';
         }).join('') || Utils.empty(5, 'Nema recenzija.');
+        Utils.labelCells(root.querySelector('#admin-reviews'));
       });
     }
 
     function loadLogs() {
       const file = root.querySelector('#log-file').value;
-      RestClient.get('log-entries?file=' + encodeURIComponent(file), function (entries) {
+      LogService.getLatest(file, function (entries) {
         if (!alive) return;
         root.querySelector('#admin-logs').innerHTML = entries.map(function (entry) {
           const m = entry.message.match(/^(GET|POST|PUT|PATCH|DELETE|OPTIONS|HEAD) (\S+) (\d{3}) user=(\S+) role=(\S+) ?(.*)$/);
@@ -61,7 +63,7 @@ const AdminPage = {
     root.querySelector('#admin-users').addEventListener('change', function (ev) {
       const select = ev.target.closest('[data-role-id]');
       if (!select) return;
-      RestClient.patch('users/' + select.getAttribute('data-role-id') + '/role', { role: select.value }, function (u) {
+      UserService.changeRole(select.getAttribute('data-role-id'), select.value, function (u) {
         Utils.toast(u.name + ' je sada: ' + Utils.ROLE_NAMES[u.role]);
         loadUsers();
       }, function (message) {
@@ -74,14 +76,14 @@ const AdminPage = {
       const ban = ev.target.closest('[data-ban]');
       const del = ev.target.closest('[data-delete-user]');
       if (ban) {
-        RestClient.patch('users/' + ban.getAttribute('data-ban') + '/status', { status: ban.getAttribute('data-to') }, function (u) {
+        UserService.changeStatus(ban.getAttribute('data-ban'), ban.getAttribute('data-to'), function (u) {
           Utils.toast(u.name + ': ' + Utils.STATUS[u.status][0]);
           loadUsers();
         });
       }
       if (del) {
         Utils.confirm('Trajno obrisati korisnika ' + del.getAttribute('data-name') + '? Brišu se i njegovi zahtjevi i recenzija.', function () {
-          RestClient.delete('users/' + del.getAttribute('data-delete-user'), function (res) {
+          UserService.remove(del.getAttribute('data-delete-user'), function (res) {
             Utils.toast(res.message);
             loadUsers();
             loadReviews();
@@ -94,7 +96,7 @@ const AdminPage = {
       const del = ev.target.closest('[data-delete-review]');
       if (del) {
         Utils.confirm('Obrisati ovu recenziju?', function () {
-          RestClient.delete('reviews/' + del.getAttribute('data-delete-review'), function (res) {
+          ReviewService.remove(del.getAttribute('data-delete-review'), function (res) {
             Utils.toast(res.message);
             loadReviews();
           });
@@ -107,11 +109,17 @@ const AdminPage = {
     userForm.addEventListener('submit', function (ev) {
       ev.preventDefault();
       if (!Utils.validate(userForm)) return;
-      RestClient.post('users', Utils.formData(userForm), function (u) {
+      const button = userForm.querySelector('[type=submit]');
+      Utils.busy(button, true);
+      UserService.create(Utils.formData(userForm), function (u) {
+        Utils.busy(button, false);
         Utils.toast('Korisnik ' + u.name + ' je dodan.');
         userForm.reset();
         userForm.classList.remove('was-validated');
         loadUsers();
+      }, function (message) {
+        Utils.busy(button, false);
+        Utils.toast(message);
       });
     });
 

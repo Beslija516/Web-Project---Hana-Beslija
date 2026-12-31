@@ -11,7 +11,7 @@ class BookingDao extends BaseDao
 
     public function __construct()
     {
-        parent::__construct('bookings', ['user_id', 'pricing_id', 'location', 'event_datetime', 'budget', 'requirements', 'status']);
+        parent::__construct('bookings', ['user_id', 'pricing_id', 'location', 'event_datetime', 'duration_hours', 'budget', 'requirements', 'status']);
     }
 
     public function getAllWithDetails(): array
@@ -34,11 +34,20 @@ class BookingDao extends BaseDao
         return $this->query(self::DETAILS_SQL . ' WHERE b.user_id = :user_id ORDER BY b.event_datetime', ['user_id' => $userId]);
     }
 
-    public function getAcceptedOnDay(string $dayStart, string $dayEnd): array
+    public function countPendingByUserId(int $userId, string $now): int
+    {
+        return (int) $this->queryUnique(
+            "SELECT COUNT(*) AS total FROM bookings WHERE user_id = :user_id AND status = 'pending' AND event_datetime > :now",
+            ['user_id' => $userId, 'now' => $now]
+        )['total'];
+    }
+
+    public function getAcceptedBetween(string $from, string $to, int $breakMinutes): array
     {
         return $this->query(
-            "SELECT * FROM bookings WHERE status = 'accepted' AND event_datetime >= :day_start AND event_datetime < :day_end",
-            ['day_start' => $dayStart, 'day_end' => $dayEnd]
+            "SELECT * FROM bookings WHERE status = 'accepted' AND event_datetime < :to_time
+             AND DATE_ADD(event_datetime, INTERVAL duration_hours * 60 + :break_minutes MINUTE) > :from_time",
+            ['from_time' => $from, 'to_time' => $to, 'break_minutes' => $breakMinutes]
         );
     }
 }

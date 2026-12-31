@@ -9,7 +9,7 @@ class RoleMiddleware
     {
         $user = Flight::get('user');
         if (!in_array($user['role'] ?? null, $this->allowedRoles, true)) {
-            throw new ForbiddenException('Nemate dozvolu za ovu radnju.');
+            throw new ForbiddenException('Nemaš dozvolu za ovu radnju.');
         }
     }
 }

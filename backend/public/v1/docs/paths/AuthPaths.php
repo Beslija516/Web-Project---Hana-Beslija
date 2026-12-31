@@ -12,7 +12,8 @@ class AuthPaths
         requestBody: new OA\RequestBody(required: true, content: new OA\JsonContent(ref: '#/components/schemas/RegisterInput')),
         responses: [
             new OA\Response(response: 201, description: 'Registrovan', content: new OA\JsonContent(ref: '#/components/schemas/AuthResponse')),
-            new OA\Response(response: 400, ref: '#/components/responses/BadRequest')
+            new OA\Response(response: 400, ref: '#/components/responses/BadRequest'),
+            new OA\Response(response: 429, description: 'Previše registracija s iste adrese (5 na sat)', content: new OA\JsonContent(ref: '#/components/schemas/Error'))
         ]
     )]
     public function postAuthRegister() {}

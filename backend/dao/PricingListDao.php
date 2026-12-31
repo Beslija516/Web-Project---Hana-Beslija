@@ -5,7 +5,7 @@ class PricingListDao extends BaseDao
 {
     public function __construct()
     {
-        parent::__construct('pricing_list', ['service_name', 'price', 'description', 'included_features']);
+        parent::__construct('pricing_list', ['service_name', 'price', 'duration_hours', 'description', 'included_features']);
     }
 
     public function getAllByPrice(): array

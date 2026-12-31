@@ -8,18 +8,18 @@ A website for Emir Sijerčić, a photographer from Sarajevo (photo.ba / slikanje
 
 Emir is a friend of mine, for which I've been wanting to make a web application for close to two years now. It will hopefully stay online for long after this course is finished.
 
-Milestone 1 covered the static frontend, folder structure and the draft ERD. Milestone 2 added the MySQL database (`database/emir_photography.sql`) and the DAO layer (`backend/dao`). Milestone 3 added the services with business rules (`backend/services`), the FlightPHP routes (`backend/routes`), the OpenAPI documentation with Swagger UI (`backend/public/v1/docs`) and the Mailtrap email integration. Milestone 4 adds login with JWT, role-based access, middleware, logging, security hardening and a frontend that is fully connected to the API with AJAX (no static data left).
+Milestone 1 covered the static frontend, folder structure and the draft ERD. Milestone 2 added the MySQL database (`database/emir_photography.sql`) and the DAO layer (`backend/dao`). Milestone 3 added the services with business rules (`backend/services`), the FlightPHP routes (`backend/routes`), the OpenAPI documentation with Swagger UI (`backend/public/v1/docs`) and the Mailtrap email integration. Milestone 4 adds login with JWT, role-based access, middleware, logging, security hardening and a frontend that is fully connected to the API with AJAX (no static data left). Milestone 5 adds the frontend MVC structure (only the files in `frontend/js/services` talk to the backend, the controllers in `frontend/js/controllers` handle the pages and the views have no AJAX calls), validation of every form in the browser and again on the server, forms that are blocked while sending, limits on registrations and booking requests, light and dark mode, and the deployment of the site.
 
 ## What the site does
 
-- **Visitors:** browse galleries by theme, read about Emir, see the price list (Cjenovnik), read reviews.
+- **Visitors:** browse galleries by theme, read about Emir, see the price list (Cjenovnik), read reviews and announcements (a new one has a red dot on the home page until it is opened, saved in the browser).
 - **Clients:** register, log in, pick a package, date and time and send a booking request, edit or cancel it while it is pending, follow its status in the profile, leave one rating with a comment, edit their profile and profile picture, change or reset the password, delete the account.
-- **Photographer (Emir):** gets an email for every new request, dashboard with all booking requests (accept, reject, resend the email), upload, edit and delete photos and pick up to 4 for the home page slideshow, manage themes, prices and announcements, edit the "O Emiru" page, ban or unban clients.
+- **Photographer (Emir):** gets an email for every new request, dashboard with all booking requests (accept, reject, write a message to the client), upload, edit and delete photos and pick up to 4 for the home page slideshow, manage themes, prices and announcements, edit the "O meni" page, ban or unban clients.
 - **Admin:** everything the photographer can do, plus all users (add a client or photographer, change role, ban, delete), deleting any booking, an overview of all reviews (deleting inappropriate ones), and the info and error logs.
 
 ## Stack
 
-PHP 8.2+ with FlightPHP (REST API) and PDO, MySQL, JWT (firebase/php-jwt) for auth, OpenAPI/Swagger for docs (swagger-php). Frontend is plain HTML, CSS and JS with Bootstrap 5 and jQuery (only for `$.ajax`), built as a single-page app with hash routing. Libraries are installed with Composer.
+PHP 8.2+ with FlightPHP (REST API) and PDO, MySQL, JWT (firebase/php-jwt) for auth, OpenAPI/Swagger for docs (swagger-php). Frontend is plain HTML, CSS and JS with Bootstrap 5, flatpickr (calendar) and jQuery (only for `$.ajax`), built as a single-page app with hash routing. Libraries are installed with Composer.
 
 ## Entities
 
@@ -32,7 +32,7 @@ PHP 8.2+ with FlightPHP (REST API) and PDO, MySQL, JWT (firebase/php-jwt) for au
 | Bookings        | A client's request for a session, linked to a user and a package   |
 | Reviews         | Rating and comment from a user                                     |
 | Announcements   | Public notices posted by the photographer                          |
-| About           | Bio, years of experience and photo on the "O Emiru" page (one row) |
+| About           | Bio, years of experience and photo on the "O meni" page (one row) |
 | Login_Attempts  | Failed logins, used to block password guessing (M4)                |
 | Password_Resets | Hashed one-time tokens for "Zaboravljena lozinka" (M4)             |
 
@@ -40,11 +40,11 @@ Relationships: a theme has many photos; a user has many bookings, announcements 
 
 A booking is always sent by a logged-in user, so the client's name, email and phone come from the `users` table and are not repeated in `bookings`.
 
-The ERD is in `docs/ScreenShots/ERD-EmirPhotography.png` (Lucid document "Emir Photography ERD (Milestone 4, final)": https://lucid.app/lucidchart/bb5b7a6d-c34d-4ac9-ab25-17e9e3782c56/edit).
+The ERD is in `docs/ScreenShots/Emir_photography_finalni.jpg` (Lucid document "Emir Photography ERD (Milestone 4, final)": https://lucid.app/lucidchart/bb5b7a6d-c34d-4ac9-ab25-17e9e3782c56/edit).
 
 ## Database
 
-MySQL database `emir_photography`, schema and starting data in `database/emir_photography.sql` (the two accounts, themes, photos, prices and the "O Emiru" page; no test bookings, reviews or announcements). Every table has an `id` primary key.
+MySQL database `emir_photography`, schema and starting data in `database/emir_photography.sql` (three accounts, one per role, themes, photos, prices, the "O meni" page, and a few bookings, reviews and an announcement). Every table has an `id` primary key.
 
 | Foreign key               | Points to         | When the parent row is deleted                |
 | ------------------------- | ----------------- | --------------------------------------------- |
@@ -91,11 +91,11 @@ Business rules in the services:
 | Entity        | Rules                                                                                                                                                                                                                                       |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Users         | valid and unique email, password 8–72 characters with at least one letter and one number, hashed with `password_hash`; new accounts are always `client`; the admin can't be banned, deleted or changed; the password hash is never returned |
-| Auth          | 5 failed logins for the same email in 15 minutes → 429; an unknown email gets its own message so the user knows to register; reset links are random 64-character tokens, stored only as SHA-256 hashes, valid 60 minutes, one use           |
+| Auth          | 5 failed logins for the same email in 15 minutes → 429; 5 new accounts per hour from the same IP address → 429; an unknown email gets its own message so the user knows to register; reset links are random 64-character tokens, stored only as SHA-256 hashes, valid 60 minutes, one use           |
 | Themes        | slug made from the name (č→c, đ→dj...), unique; color in `#RRGGBB`; a theme with photos can't be deleted                                                                                                                                    |
 | Photos        | the theme must exist; JPG, PNG or WEBP only, max 8 MB; at most 4 photos in the home page slideshow; the file is deleted together with the row                                                                                               |
-| Pricing_List  | name required, price greater than 0                                                                                                                                                                                                         |
-| Bookings      | date in the future; the package must exist; Emir can't be booked twice on the same day; only pending requests can be edited or cancelled by the client; the client gets an email on a new request and when it is accepted or rejected       |
+| Pricing_List  | name required, price greater than 0, duration 1 to 12 hours                                                                                                                                                                                                         |
+| Bookings      | date in the future; the package must exist; bookings start every half hour from 08:00 to 23:30; a booking lasts as long as its package, or as many hours (1 to 12) as the client picks; it can't overlap with an accepted booking and there must be 30 minutes between them; only pending requests can be edited or cancelled by the client; a client can have 3 pending requests at once and send 5 in 24 hours (cancelled ones count too), more → 429; the client gets an email on a new request and when it is accepted or rejected       |
 | Reviews       | rating 1 to 5, comment 10 to 500 characters; one review per client; reviews are public right away, the admin sees all of them in the Admin Panel and can delete inappropriate ones                                                          |
 | Announcements | title and text required, author taken from the token                                                                                                                                                                                        |
 | About         | years of experience is a whole number from 0 to 100, bio up to 5000 characters                                                                                                                                                              |
@@ -119,21 +119,21 @@ Base URL locally: `http://localhost/<project-folder>/backend`
 
 Every endpoint, with its parameters, request body and all possible responses, is documented in Swagger. Log in with `POST /auth/login`, copy the token and click **Authorize**.
 
-Status codes: `200` OK, `201` created, `400` invalid data or a broken business rule, `401` not logged in / bad or expired token, `403` wrong role, not your record, or banned, `404` not found, `429` too many failed logins, `500` server error (general message, details only in the log), `503` Mailtrap not available.
+Status codes: `200` OK, `201` created, `400` invalid data or a broken business rule, `401` not logged in / bad or expired token, `403` wrong role, not your record, or banned, `404` not found, `429` too many failed logins, registrations or booking requests, `500` server error (general message, details only in the log), `503` Mailtrap not available.
 
 ## Roles and test accounts
 
 | Role         | Test account                                                      |
 | ------------ | ----------------------------------------------------------------- |
-| Admin        | admin@photo.ba / admin123                                         |
-| Photographer | emir@photo.ba / emir1234                                          |
-| Client       | register on the Registracija page (every new account is a client) |
+| Admin        | beslijahana@gmail.com / hana1234                                  |
+| Photographer | emirsijercic88@gmail.com / emir1234                               |
+| Client       | ilanbeslija@stu.ibu.edu.ba / ilan1234, or register a new account  |
 
 The UI follows the role: the "Kontrolna ploča" link is only shown to the photographer and the admin, "Admin Panel" only to the admin, and the router sends users away from pages their role can't open. The backend checks everything again, so hiding a button is never the only protection.
 
 ## External API
 
-Mailtrap, for emails: a confirmation to the client when they send a booking request, an alert to Emir about every new request, a notice to the client when Emir accepts or rejects it, and the "nova lozinka" link (at most one every 2 minutes per account). In the UI the result shows on the booking form (whether the confirmation went out) and in the dashboard (after accept/reject, and a button to send the email again).
+Mailtrap, for emails: a confirmation to the client when they send a booking request, an alert to Emir about every new request, a notice to the client when Emir accepts or rejects it, and the "nova lozinka" link (at most one every 2 minutes per account). In the UI the result shows on the booking form (whether the confirmation went out) and in the dashboard (after accept/reject, and a button to write a message to the client, which is sent as an email with the booking details and Emir's signature added by the server).
 
 I picked email over a calendar API because Google Calendar needs OAuth and that is a lot of setup for a feature the app can do itself. If Mailtrap is down the app keeps working: the request has a timeout, the failure is written to the error log and the user gets a friendly message; bookings are still saved with `email_sent: false`. The API key is in `backend/config/config.php`, which is not committed. The Mailtrap URL is fixed in the config, the user never sends a URL to the server (no SSRF).
 
@@ -171,7 +171,9 @@ frontend/
   js/auth.js          token in localStorage, user from the token payload, logout, show/hide by role
   js/rest-client.js   the ONLY place that calls $.ajax: JSON, Bearer token, 401 → login, 403 → message
   js/utils.js         escaping, toasts, confirm dialog, forms, dates, badges
-  js/pages/*-page.js  one script per view: loads data, renders it, handles the forms
+  js/color-mode.js    light / dark mode: browser preference first, then the saved choice (localStorage)
+  js/services/*-service.js        one file per entity, the only files that call RestClient; they know the urls, not the page
+  js/controllers/*-controller.js  one file per view: asks the services for data, renders it, handles the forms
                       (home, about, galleries, pricing, booking, reviews,
                        login, register, reset-password, profile, dashboard, admin)
   js/router.js        hash router with guards (login required, roles, guest-only pages)
@@ -185,17 +187,17 @@ Forms are validated in the browser first (required, email, lengths, ranges, pass
 backend/
   config/       config.php (not committed), config.example.php
   dao/          BaseDao and one DAO per table
-  services/     BaseService, one service per entity, AuthService, MailtrapService, LogService
+  services/     BaseService, one service per entity, AuthService, LimitService, MailtrapService, LogService
   routes/       one route file per entity
   middleware/   AuthMiddleware, RoleMiddleware, RequestLogMiddleware, ErrorMiddleware, SecurityHeadersMiddleware
-  utils/        exceptions, Validator, Roles, Logger, ImageUpload
+  utils/        exceptions, Validator, Roles, Logger, ImageUpload, EmailTemplate
   logs/         info.log and error.log (not committed)
   public/v1/docs/  Swagger UI, swagger.php, doc_setup.php, paths/
   index.php     front controller
   .htaccess     sends every request to index.php, blocks the internal folders
 frontend/  assets (img, uploads), css, js, views, index.html
 database/  emir_photography.sql
-docs/      ScreenShots/ERD-EmirPhotography.png, AI_LOG.md
+docs/      ScreenShots/Emir_photography_finalni.jpg, AI_LOG.md
 AGENTS.md
 ```
 
@@ -206,7 +208,7 @@ You need XAMPP (Apache with mod_rewrite and mod_headers, PHP 8.2 or newer, MySQL
 1. Put the project folder in `C:\xampp\htdocs` and start Apache and MySQL in the XAMPP control panel.
 2. Make sure these extensions are on in `C:\xampp\php\php.ini` (no `;` at the start): `extension=zip`, `extension=curl`, `extension=fileinfo`. Restart Apache after changing it.
 3. In phpMyAdmin, open the **Import** tab and import `database/emir_photography.sql`. The file drops and recreates the `emir_photography` database, so you always start from a clean database.
-4. Copy `backend/config/config.example.php` to `backend/config/config.php` and fill in your values: database user and password (XAMPP default: `root`, empty password), a long random `JWT_SECRET` (at least 32 characters, e.g. the output of `php -r "echo bin2hex(random_bytes(32));"`), `APP_URL` (the address of the frontend, used in the reset password email), and for emails the inbox id and API token from your free Mailtrap account.
+4. Copy `backend/config/config.example.php` to `backend/config/config.php` and fill in your values: database user and password (XAMPP default: `root`, empty password), a long random `JWT_SECRET` (at least 32 characters, e.g. the output of `php -r "echo bin2hex(random_bytes(32));"`), `APP_URL` (the address of the frontend, used in the reset password email), and for emails the inbox id and API token from your free Mailtrap account. For real emails on a live server set `MAILTRAP_URL` to `https://send.api.mailtrap.io/api/send`; the inbox id is not needed then, but the sender's domain must be verified in Mailtrap.
 5. In a terminal in the `backend` folder run `composer install`.
 6. Open `http://localhost/<project-folder>/frontend/` and log in with one of the test accounts.
 
@@ -214,12 +216,13 @@ The frontend calls the API on the same server (`.../backend/`), so both must be 
 
 ## Testing
 
-- **500:** stop MySQL in XAMPP and open `GET /themes`. The answer is `{"error":"Greška na serveru. Pokušajte ponovo."}` with status 500, and `error.log` gets the `PDOException` with file and line.
+- **500:** stop MySQL in XAMPP and open `GET /themes`. The answer is `{"error":"Greška na serveru. Pokušaj ponovo."}` with status 500, and `error.log` gets the `PDOException` with file and line.
 
 ## Links
 
 - Swagger docs (local): `http://localhost/<project-folder>/backend/public/v1/docs/`
-- Live site: TBD (Milestone 5)
+- Live site: https://fotografsarajevo.ba
+- Swagger docs (live): https://fotografsarajevo.ba/backend/public/v1/docs/
 
 ## AI use
 

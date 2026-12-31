@@ -16,6 +16,15 @@ const Utils = {
     return Utils.imagePath(path).replace(/-l\.jpg$/, '-s.jpg');
   },
 
+  photoAlt: function (photo) {
+    return photo.description || photo.title;
+  },
+
+  setHead: function (title, description) {
+    document.title = title;
+    if (description) document.querySelector('meta[name="description"]').setAttribute('content', description);
+  },
+
   toast: function (message) {
     const box = document.getElementById('toasts');
     const el = document.createElement('div');
@@ -63,7 +72,50 @@ const Utils = {
     });
   },
 
+  fieldError: function (input) {
+    const value = input.type === 'password' ? input.value : input.value.trim();
+    const state = input.validity;
+
+    if (state.badInput) return 'Unesi ispravan broj.';
+    if (input.required && value === '') return input.tagName === 'SELECT' ? 'Izaberi jednu opciju.' : 'Ovo polje je obavezno.';
+    if (value === '') return '';
+
+    if (input.type === 'email' && (state.typeMismatch || !/@[^\s@]+\.[^\s@.]{2,}$/.test(value))) return 'Unesi ispravan email, npr. ime@primjer.com.';
+    if (input.type === 'tel' && (state.patternMismatch || value.replace(/\D/g, '').length < 6)) return 'Unesi ispravan broj telefona, najmanje 6 cifara.';
+    if (input.dataset.strong && !(/[A-Za-z]/.test(value) && /\d/.test(value) && value.length >= 8)) return 'Lozinka mora imati najmanje 8 znakova, barem jedno slovo i jedan broj.';
+    if (input.dataset.sameAs && value !== document.getElementById(input.dataset.sameAs).value) return 'Lozinke se ne poklapaju.';
+    if (input.minLength > 0 && value.length < input.minLength) return 'Unesi najmanje ' + input.minLength + ' znakova.';
+    if (input.maxLength > 0 && value.length > input.maxLength) return 'Unesi najviše ' + input.maxLength + ' znakova.';
+
+    if (input.dataset.date) {
+      const day = Utils.parseDate(value);
+      if (!day) return 'Unesi datum kao dan.mjesec.godina, npr. 20.02.2027.';
+      if (day < Utils.today()) return 'Izaberi datum u budućnosti.';
+      if (day > Utils.lastBookingDay()) return 'Izaberi datum najviše 2 godine unaprijed.';
+    }
+    if (input.dataset.timeFor) {
+      const start = Utils.parseDate(document.getElementById(input.dataset.timeFor).value);
+      if (start) start.setHours(Number(value.substring(0, 2)), Number(value.substring(3, 5)));
+      if (start && start <= new Date() && start >= Utils.today()) return 'To vrijeme je danas već prošlo.';
+    }
+    if (state.rangeUnderflow) return 'Najmanja vrijednost je ' + input.min + '.';
+    if (state.rangeOverflow) return 'Najveća vrijednost je ' + input.max + '.';
+    if (state.stepMismatch) return input.step === '0.01' ? 'Unesi najviše dvije decimale.' : 'Unesi cijeli broj.';
+    return '';
+  },
+
+  checkFields: function (form) {
+    Array.prototype.forEach.call(form.elements, function (input) {
+      if (input.willValidate && input.tagName !== 'BUTTON') input.setCustomValidity(Utils.fieldError(input));
+    });
+  },
+
   validate: function (form) {
+    if (!form.dataset.watched) {
+      form.dataset.watched = '1';
+      form.addEventListener('input', function () { Utils.checkFields(form); });
+    }
+    Utils.checkFields(form);
     form.classList.add('was-validated');
     if (!form.checkValidity()) {
       form.reportValidity();
@@ -98,18 +150,11 @@ const Utils = {
   },
 
   linkPasswordFields: function (first, second) {
-    function check() {
-      second.setCustomValidity(first.value === second.value ? '' : 'Lozinke se ne poklapaju.');
-    }
-    first.addEventListener('input', check);
-    second.addEventListener('input', check);
+    second.dataset.sameAs = first.id;
   },
 
   strongPassword: function (input) {
-    input.addEventListener('input', function () {
-      const ok = /[A-Za-z]/.test(input.value) && /\d/.test(input.value) && input.value.length >= 8;
-      input.setCustomValidity(ok ? '' : 'Lozinka mora imati najmanje 8 znakova, barem jedno slovo i jedan broj.');
-    });
+    input.dataset.strong = '1';
   },
 
   toDate: function (value) {
@@ -132,13 +177,64 @@ const Utils = {
     return Utils.formatDate(value) + ' u ' + Utils.pad(d.getHours()) + ':' + Utils.pad(d.getMinutes());
   },
 
-  toInputDateTime: function (value) {
-    return value ? String(value).substring(0, 16).replace(' ', 'T') : '';
+  parseDate: function (text) {
+    const m = /^(\d{1,2})\.\s*(\d{1,2})\.\s*(\d{4})\.?$/.exec(String(text).trim());
+    if (!m) return null;
+    const d = new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
+    return d.getMonth() === Number(m[2]) - 1 && d.getDate() === Number(m[1]) ? d : null;
   },
 
-  nowInputValue: function () {
-    const now = new Date(Date.now() - new Date().getTimezoneOffset() * 60000 + 60000);
-    return now.toISOString().substring(0, 16);
+  today: function () {
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    return d;
+  },
+
+  lastBookingDay: function () {
+    const d = Utils.today();
+    d.setFullYear(d.getFullYear() + 2);
+    return d;
+  },
+
+  dateTimeFields: function (form) {
+    const dateInput = form.querySelector('[name=event_date]');
+    const timeInput = form.querySelector('[name=event_time]');
+    let options = '';
+    for (let minutes = 8 * 60; minutes < 24 * 60; minutes += 30) {
+      const time = Utils.pad(Math.floor(minutes / 60)) + ':' + Utils.pad(minutes % 60);
+      options += '<option value="' + time + '">' + time + '</option>';
+    }
+    timeInput.insertAdjacentHTML('beforeend', options);
+    const calendar = flatpickr(dateInput, {
+      dateFormat: 'd.m.Y', locale: 'bs', allowInput: true, disableMobile: true, monthSelectorType: 'static',
+      minDate: Utils.today(), maxDate: Utils.lastBookingDay()
+    });
+    return {
+      set: function (value) {
+        calendar.setDate(value ? Utils.toDate(value) : null);
+        timeInput.value = value ? String(value).substring(11, 16) : '';
+      },
+      get: function () {
+        const d = Utils.parseDate(dateInput.value);
+        return d.getFullYear() + '-' + Utils.pad(d.getMonth() + 1) + '-' + Utils.pad(d.getDate()) + 'T' + timeInput.value;
+      },
+      destroy: function () { calendar.destroy(); }
+    };
+  },
+
+  hours: function (n) {
+    return n + (Number(n) === 1 ? ' sat' : Number(n) < 5 ? ' sata' : ' sati');
+  },
+
+  fillDuration: function (form, packages, canEdit) {
+    const select = form.querySelector('[name=duration_hours]');
+    if (select.options.length === 1) {
+      for (let n = 1; n <= 12; n++) select.add(new Option(Utils.hours(n), n));
+    }
+    const id = form.querySelector('[name=pricing_id]').value;
+    const chosen = packages.find(function (p) { return String(p.id) === id; });
+    if (chosen) select.value = chosen.duration_hours;
+    select.disabled = !canEdit || !!chosen;
   },
 
   money: function (value) {
@@ -189,13 +285,21 @@ const Utils = {
 
   KNOWN_THEMES: ['koncerti', 'sport', 'portreti', 'dogadjaji', 'studio', 'emir', 'admin'],
 
+  THEME_ICONS: { koncerti: 'bi-music-note-beamed', sport: 'bi-football', portreti: 'bi-person-bounding-box', dogadjaji: 'bi-calendar-event' },
+
+  themeIcon: function (slug) {
+    return '<i class="bi ' + (Utils.THEME_ICONS[slug] || 'bi-camera') + '" aria-hidden="true"></i>';
+  },
+
   applyTheme: function (slug, color) {
     const known = Utils.KNOWN_THEMES.indexOf(slug) !== -1;
     document.body.dataset.theme = known ? slug : 'studio';
     if (!known && /^#[0-9a-fA-F]{6}$/.test(color || '')) {
       document.body.style.setProperty('--accent', color);
+      document.body.style.setProperty('--picked', color);
     } else {
       document.body.style.removeProperty('--accent');
+      document.body.style.removeProperty('--picked');
     }
   },
 
@@ -208,23 +312,53 @@ const Utils = {
     const e = Utils.escape;
     return items.map(function (p) {
       const features = (p.included_features || '').split(',').filter(function (f) { return f.trim() !== ''; });
-      return '<div class="col-sm-6 col-lg-3"><div class="card-panel plan">' +
+      return '<div class="col-md-6 col-lg-4"><div class="card-panel plan">' +
         '<span class="kicker">' + e(p.service_name) + '</span>' +
         '<div class="price">' + e(Utils.number(p.price)) + '<small>KM</small></div>' +
         (p.description ? '<p class="text-soft mb-0">' + e(p.description) + '</p>' : '') +
         '<ul>' + features.map(function (f) { return '<li>' + e(f.trim()) + '</li>'; }).join('') + '</ul>' +
-        '<a class="btn btn-ghost rounded-pill mt-auto" href="#booking/' + e(p.id) + '">Naruči ovaj paket</a>' +
+        '<a class="btn btn-accent rounded-pill py-2 mt-auto" href="#booking/' + e(p.id) + '">Naruči ovaj paket</a>' +
         '</div></div>';
     }).join('') || '<p class="text-dim">Cjenovnik još nije unesen.</p>';
   },
 
-  fillCollage: function (root) {
-    const images = root.querySelectorAll('.auth-collage img');
-    if (images.length === 0) return;
-    RestClient.get('photos', function (photos) {
-      const shuffled = photos.slice().sort(function () { return Math.random() - 0.5; });
-      images.forEach(function (img, i) {
-        if (shuffled[i] && img.isConnected) img.src = Utils.thumbPath(shuffled[i].path);
+  photoCollage: function (root) {
+    const box = root.querySelector('.photo-collage');
+    PhotoService.getAll(function (photos) {
+      if (!box.isConnected || photos.length === 0) return;
+      const small = photos.filter(function (p) { return /-l\.jpg$/.test(p.path); });
+      const list = (small.length > 0 ? small : photos).slice();
+      let seed = Math.floor(Date.now() / 3600000) % 233280;
+      for (let i = list.length - 1; i > 0; i--) {
+        seed = (seed * 9301 + 49297) % 233280;
+        const j = Math.floor(seed / 233280 * (i + 1));
+        [list[i], list[j]] = [list[j], list[i]];
+      }
+
+      function fill() {
+        if (!box.isConnected) {
+          observer.disconnect();
+          return;
+        }
+        const columns = getComputedStyle(box).gridTemplateColumns.split(' ').length;
+        const rows = Math.ceil(box.clientHeight / (box.clientWidth / columns * 0.9));
+        while (box.children.length < columns * rows) {
+          const img = document.createElement('img');
+          img.alt = '';
+          img.src = Utils.thumbPath(list[box.children.length % list.length].path);
+          box.appendChild(img);
+        }
+      }
+      const observer = new ResizeObserver(fill);
+      observer.observe(box);
+    });
+  },
+
+  labelCells: function (tbody) {
+    const names = Array.from(tbody.closest('table').querySelectorAll('th')).map(function (th) { return th.textContent; });
+    tbody.querySelectorAll('tr').forEach(function (row) {
+      Array.from(row.children).forEach(function (cell, i) {
+        if (cell.colSpan === 1 && names[i]) cell.setAttribute('data-label', names[i]);
       });
     });
   },

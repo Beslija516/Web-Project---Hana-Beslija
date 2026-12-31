@@ -48,7 +48,7 @@ INSERT INTO `about` (
   )
 VALUES (
     1,
-    'Student International University of Sarajevo, 2. godina Visual Arts and Design studija. Od opreme imam....',
+    'Ja sam Emir Sijerčić, fotograf iz Sarajeva i student druge godine studija Visual Arts and Design na International University of Sarajevo. Fotografijom se bavim tri godine, a najčešće snimam koncerte, utakmice, događaje i portrete.\n\nRadim s Canonom 6D. Objektiv Canon 70-200mm f/2.8 koristim kad je akcija daleko, na terenu ili na bini, a 85mm f/1.8 za portrete i slabije svjetlo. Za široke kadrove koristim Sigmu 18-35mm f/1.8. Fotografije obrađujem u programima Adobe Lightroom i Photoshop.\n\nUglavnom radim sam. Ako događaj traži i video, dovodim još do dva saradnika, a za snimke iz zraka sarađujem s kolegom koji radi video i dron. Napiši u zahtjevu šta ti treba, pa ćemo se dogovoriti.',
     3,
     'assets/uploads/5f7330622c0e1d61a1da1b6d7453fd46.png',
     '2026-12-11 23:27:07'
@@ -97,6 +97,7 @@ CREATE TABLE `bookings` (
   `pricing_id` int(11) DEFAULT NULL,
   `location` varchar(150) NOT NULL,
   `event_datetime` datetime NOT NULL,
+  `duration_hours` tinyint(3) UNSIGNED NOT NULL DEFAULT 1,
   `budget` decimal(8, 2) DEFAULT NULL,
   `requirements` text DEFAULT NULL,
   `status` varchar(20) NOT NULL DEFAULT 'pending',
@@ -112,6 +113,7 @@ INSERT INTO `bookings` (
     `pricing_id`,
     `location`,
     `event_datetime`,
+    `duration_hours`,
     `budget`,
     `requirements`,
     `status`,
@@ -123,6 +125,7 @@ VALUES (
     NULL,
     'Ilidža, Sarajevo',
     '2026-12-18 18:00:00',
+    1,
     333.00,
     'Porodično okupljanje, oko 2 sata slikanja u zatvorenom.',
     'pending',
@@ -131,9 +134,10 @@ VALUES (
   (
     2,
     1,
-    1,
+    NULL,
     'Sarajevo',
     '2026-12-25 13:52:00',
+    1,
     90.00,
     NULL,
     'accepted',
@@ -145,6 +149,7 @@ VALUES (
     NULL,
     'Sarajevo',
     '2026-12-15 17:00:00',
+    1,
     20.00,
     'Jednu sliku za story',
     'pending',
@@ -205,7 +210,7 @@ VALUES (
     1,
     'assets/img/koncerti-1-l.jpg',
     'Koncert 1',
-    'Nastup uživo',
+    'Pjevač se naginje preko bine uz mikrofon dok iza njega svira basista',
     0,
     '2026-10-29 14:28:04'
   ),
@@ -214,7 +219,7 @@ VALUES (
     1,
     'assets/img/koncerti-2-l.jpg',
     'Koncert 2',
-    'Nastup uživo',
+    'Pjevač sa sunčanim naočalama pjeva u zelenom svjetlu',
     0,
     '2026-10-29 14:28:04'
   ),
@@ -223,7 +228,7 @@ VALUES (
     1,
     'assets/img/koncerti-3-l.jpg',
     'Koncert 3',
-    'Nastup uživo',
+    'Pjevač uz stalak s mikrofonom u plavom svjetlu i dimu',
     0,
     '2026-10-29 14:28:04'
   ),
@@ -232,7 +237,7 @@ VALUES (
     1,
     'assets/img/koncerti-4-l.jpg',
     'Koncert 4',
-    'Nastup uživo',
+    'Crno-bijela fotografija pjevača pod snopovima reflektora',
     0,
     '2026-10-29 14:28:04'
   ),
@@ -241,7 +246,7 @@ VALUES (
     1,
     'assets/img/koncerti-5-l.jpg',
     'Koncert 5',
-    'Nastup uživo',
+    'Silueta izvođača na bini u dimu, crno-bijela fotografija',
     0,
     '2026-10-29 14:28:04'
   ),
@@ -250,7 +255,7 @@ VALUES (
     1,
     'assets/img/koncerti-6-l.jpg',
     'Koncert 6',
-    'Nastup uživo',
+    'Pjevač s mikrofonom ispod plavih i ljubičastih reflektora',
     1,
     '2026-10-29 14:28:04'
   ),
@@ -259,7 +264,7 @@ VALUES (
     2,
     'assets/img/sport-1-l.jpg',
     'Sport 1',
-    'Sportski događaj',
+    'Golmanka ispucava loptu na utakmici ženskog fudbala',
     0,
     '2026-10-29 14:28:04'
   ),
@@ -268,7 +273,7 @@ VALUES (
     2,
     'assets/img/sport-2-l.jpg',
     'Sport 2',
-    'Sportski događaj',
+    'Dvije fudbalerke u borbi za loptu na terenu',
     0,
     '2026-10-29 14:28:04'
   ),
@@ -277,7 +282,7 @@ VALUES (
     2,
     'assets/img/sport-3-l.jpg',
     'Sport 3',
-    'Sportski događaj',
+    'Fudbaler dodaje loptu ispred gola na utakmici',
     0,
     '2026-10-29 14:28:04'
   ),
@@ -286,7 +291,7 @@ VALUES (
     2,
     'assets/img/sport-4-l.jpg',
     'Sport 4',
-    'Sportski događaj',
+    'Fudbalerka šutira loptu, snimljeno kroz mrežu gola',
     1,
     '2026-10-29 14:28:04'
   ),
@@ -295,7 +300,7 @@ VALUES (
     3,
     'assets/img/portreti-1-l.jpg',
     'Portret 1',
-    'Portret',
+    'Portret nasmijanog mladića koji sjedi na kamenom zidu u gradu',
     0,
     '2026-10-29 14:28:04'
   ),
@@ -304,7 +309,7 @@ VALUES (
     3,
     'assets/img/portreti-2-l.jpg',
     'Portret 2',
-    'Portret',
+    'Portret s plavom kapom, planine u pozadini',
     0,
     '2026-10-29 14:28:04'
   ),
@@ -313,7 +318,7 @@ VALUES (
     3,
     'assets/img/portreti-3-l.jpg',
     'Portret 3',
-    'Portret',
+    'Portret snimljen odozgo na popločanoj ulici',
     0,
     '2026-10-29 14:28:04'
   ),
@@ -322,7 +327,7 @@ VALUES (
     3,
     'assets/img/portreti-4-l.jpg',
     'Portret 4',
-    'Portret',
+    'Portret mladića sa sunčanim naočalama između zgrada',
     0,
     '2026-10-29 14:28:04'
   ),
@@ -331,7 +336,7 @@ VALUES (
     3,
     'assets/img/portreti-5-l.jpg',
     'Portret 5',
-    'Portret',
+    'Portret mladića na kamenom zidu u gradu pri zalasku sunca',
     0,
     '2026-10-29 14:28:04'
   ),
@@ -340,7 +345,7 @@ VALUES (
     3,
     'assets/img/portreti-6-l.jpg',
     'Portret 6',
-    'Portret',
+    'Portret muškarca u crnoj košulji ispod oblačnog neba',
     1,
     '2026-10-29 14:28:04'
   ),
@@ -349,7 +354,7 @@ VALUES (
     4,
     'assets/img/dogadjaji-1-l.jpg',
     'Događaj 1',
-    'Proslava',
+    'Govornik s mikrofonom na poslovnom događaju u sali',
     0,
     '2026-10-29 14:28:04'
   ),
@@ -358,7 +363,7 @@ VALUES (
     4,
     'assets/img/dogadjaji-2-l.jpg',
     'Događaj 2',
-    'Proslava',
+    'Bijeli automobil na događaju na otvorenom',
     0,
     '2026-10-29 14:28:04'
   ),
@@ -367,7 +372,7 @@ VALUES (
     4,
     'assets/img/dogadjaji-3-l.jpg',
     'Događaj 3',
-    'Proslava',
+    'Govornik na bini, snimljeno iz publike',
     0,
     '2026-10-29 14:28:04'
   ),
@@ -376,7 +381,7 @@ VALUES (
     4,
     'assets/img/dogadjaji-4-l.jpg',
     'Događaj 4',
-    'Proslava',
+    'Govornik u sakou tokom predavanja u sali',
     1,
     '2026-10-29 14:28:04'
   );
@@ -389,6 +394,7 @@ CREATE TABLE `pricing_list` (
   `id` int(11) NOT NULL,
   `service_name` varchar(100) NOT NULL,
   `price` decimal(8, 2) NOT NULL,
+  `duration_hours` tinyint(3) UNSIGNED NOT NULL DEFAULT 1,
   `description` text DEFAULT NULL,
   `included_features` text DEFAULT NULL
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
@@ -400,36 +406,33 @@ INSERT INTO `pricing_list` (
     `id`,
     `service_name`,
     `price`,
+    `duration_hours`,
     `description`,
     `included_features`
   )
 VALUES (
     1,
-    'Portret paket',
-    90.00,
-    'Portretno fotografisanje na lokaciji po izboru.',
-    '1 sat snimanja, 20 obrađenih fotografija'
+    'Utakmica',
+    100.00,
+    2,
+    'Fotografisanje utakmica i sportskih događaja.',
+    '2 sata na terenu, 30-50 obrađenih fotografija, isporuka u roku od 3 dana'
   ),
   (
     2,
-    'Rođendan',
-    250.00,
-    'Fotografisanje rođendana i proslava.',
-    '3 sata snimanja, 80 obrađenih fotografija'
+    'Koncert / događaj (2h)',
+    100.00,
+    2,
+    'Fotografisanje koncerata, klubova i događaja.',
+    '2 sata na lokaciji, 30-50 obrađenih fotografija, isporuka u roku od 3 dana'
   ),
   (
     3,
-    'Koncert',
-    300.00,
-    'Fotografisanje koncerta ili nastupa.',
-    'cijeli nastup, 100 obrađenih fotografija'
-  ),
-  (
-    4,
-    'Vjenčanje',
-    900.00,
-    'Fotografisanje vjenčanja od pripreme do zabave.',
-    'cijeli dan, 400 obrađenih fotografija, online galerija'
+    'Koncert / događaj (3h)',
+    150.00,
+    3,
+    'Fotografisanje dužih koncerata, klubova i događaja.',
+    '3 sata na lokaciji, 50-70 obrađenih fotografija, isporuka u roku od 3 dana'
   );
 -- --------------------------------------------------------
 --
@@ -498,28 +501,28 @@ VALUES (
     1,
     'Koncerti',
     'koncerti',
-    'Koncerti i nastupi uživo u Sarajevu i regiji.',
+    'Fotografisanje koncerata, klubova i nastupa uživo u Sarajevu i regiji. Izvođači, publika i svjetlo s bine u fotografijama za bendove, klubove i organizatore.',
     '#a78bfa'
   ),
   (
     2,
     'Sport',
     'sport',
-    'Sportski događaji, utakmice i treninzi.',
+    'Fotografisanje utakmica, treninga i sportskih događaja u Sarajevu. Fotografije za klubove, igrače i organizatore turnira.',
     '#7ddb5a'
   ),
   (
     3,
     'Portreti',
     'portreti',
-    'Portreti pojedinaca, parova i porodica.',
+    'Portretno fotografisanje na otvorenom u Sarajevu, u gradu ili u prirodi. Portreti pojedinaca, parova i porodica.',
     '#ffb454'
   ),
   (
     4,
     'Događaji',
     'dogadjaji',
-    'Rođendani, proslave i poslovni događaji.',
+    'Fotografisanje događaja u Sarajevu: konferencije, predavanja, promocije, rođendani i druge proslave.',
     '#44d3d0'
   );
 -- --------------------------------------------------------

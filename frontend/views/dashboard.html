@@ -12,7 +12,7 @@
     <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-themes" type="button" role="tab">Teme</button></li>
     <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-pricing" type="button" role="tab">Cjenovnik</button></li>
     <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-news" type="button" role="tab">Najave</button></li>
-    <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-about" type="button" role="tab">O Emiru</button></li>
+    <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-about" type="button" role="tab">O meni</button></li>
     <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-users" type="button" role="tab">Klijenti</button></li>
   </ul>
 
@@ -26,7 +26,7 @@
         <button class="chip" type="button" data-status="rejected">Odbijeni</button>
       </div>
       <div class="card-panel p-2 table-wrap">
-        <table class="table align-middle mb-0">
+        <table class="table table-cards align-middle mb-0">
           <thead><tr><th>Klijent</th><th>Kontakt</th><th>Datum i vrijeme</th><th>Paket</th><th>Lokacija i želje</th><th>Budžet</th><th>Status</th><th></th></tr></thead>
           <tbody id="dash-bookings"></tbody>
         </table>
@@ -57,11 +57,7 @@
               <option value="">Izaberi temu</option>
             </select>
           </div>
-          <div class="col-md-6">
-            <label class="form-label" for="ph-desc">Opis</label>
-            <input class="form-control" type="text" id="ph-desc" name="description" maxlength="1000">
-          </div>
-          <div class="col-md-2">
+          <div class="col-md-8">
             <div class="form-check mb-2">
               <input class="form-check-input" type="checkbox" id="ph-featured" name="is_featured">
               <label class="form-check-label" for="ph-featured">Slideshow</label>
@@ -110,7 +106,7 @@
         </div>
       </form>
       <div class="card-panel p-2 table-wrap">
-        <table class="table align-middle mb-0">
+        <table class="table table-cards align-middle mb-0">
           <thead><tr><th>Naziv</th><th>Opis</th><th>Boja</th><th>Fotografija</th><th></th></tr></thead>
           <tbody id="dash-themes"></tbody>
         </table>
@@ -129,11 +125,15 @@
             <label class="form-label" for="pr-price">Cijena (KM) *</label>
             <input class="form-control" type="number" id="pr-price" name="price" required min="0.01" max="999999.99" step="0.01">
           </div>
-          <div class="col-md-3">
+          <div class="col-md-2">
+            <label class="form-label" for="pr-hours">Trajanje (sati) *</label>
+            <input class="form-control" type="number" id="pr-hours" name="duration_hours" required min="1" max="12" step="1">
+          </div>
+          <div class="col-md-5">
             <label class="form-label" for="pr-desc">Opis</label>
             <input class="form-control" type="text" id="pr-desc" name="description" maxlength="1000">
           </div>
-          <div class="col-md-4">
+          <div class="col-md-8">
             <label class="form-label" for="pr-features">Uključeno (odvojeno zarezom)</label>
             <input class="form-control" type="text" id="pr-features" name="included_features" maxlength="1000">
           </div>
@@ -146,8 +146,8 @@
         </div>
       </form>
       <div class="card-panel p-2 table-wrap">
-        <table class="table align-middle mb-0">
-          <thead><tr><th>Usluga</th><th>Cijena</th><th>Opis</th><th>Uključeno</th><th></th></tr></thead>
+        <table class="table table-cards align-middle mb-0">
+          <thead><tr><th>Usluga</th><th>Cijena</th><th>Trajanje</th><th>Opis</th><th>Uključeno</th><th></th></tr></thead>
           <tbody id="dash-pricing"></tbody>
         </table>
       </div>
@@ -180,7 +180,7 @@
         </div>
       </form>
       <div class="card-panel p-2 table-wrap">
-        <table class="table align-middle mb-0">
+        <table class="table table-cards align-middle mb-0">
           <thead><tr><th>Naslov</th><th>Tekst</th><th>Status</th><th>Datum</th><th></th></tr></thead>
           <tbody id="dash-news"></tbody>
         </table>
@@ -209,7 +209,7 @@
 
     <div class="tab-pane fade" id="tab-users" role="tabpanel">
       <div class="card-panel p-2 table-wrap">
-        <table class="table align-middle mb-0">
+        <table class="table table-cards align-middle mb-0">
           <thead><tr><th>Ime</th><th>Email</th><th>Telefon</th><th>Registrovan</th><th>Status</th><th></th></tr></thead>
           <tbody id="dash-users"></tbody>
         </table>
@@ -218,3 +218,20 @@
 
   </div>
 </section>
+
+<div class="modal fade" id="message-modal" tabindex="-1" aria-labelledby="message-title" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <form class="modal-content p-4 panel" id="message-form" novalidate>
+      <h2 class="fs-4 mb-3" id="message-title">Poruka klijentu</h2>
+      <p class="mb-1"><span class="text-dim">Prima:</span> <span id="message-to"></span></p>
+      <p class="mb-3"><span class="text-dim">Termin:</span> <span id="message-booking"></span></p>
+      <label class="form-label" for="message-text">Poruka *</label>
+      <textarea class="form-control" id="message-text" name="message" rows="6" minlength="2" maxlength="2000" required></textarea>
+      <p class="text-dim small mt-2 mb-0">Pozdrav, podaci o terminu i potpis dodaju se sami.</p>
+      <div class="d-flex justify-content-end gap-2 mt-4">
+        <button type="button" class="btn btn-ghost rounded-pill" data-bs-dismiss="modal">Odustani</button>
+        <button type="submit" class="btn btn-accent rounded-pill px-4">Pošalji</button>
+      </div>
+    </form>
+  </div>
+</div>

@@ -14,7 +14,7 @@ class ErrorMiddleware
             }
         } else {
             $status = 500;
-            $message = 'Greška na serveru. Pokušajte ponovo.';
+            $message = 'Greška na serveru. Pokušaj ponovo.';
             $this->log($status, sprintf('%s: %s (%s:%d)', get_class($e), $e->getMessage(), basename($e->getFile()), $e->getLine()));
         }
 

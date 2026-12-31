@@ -2,7 +2,7 @@
 
 Flight::route('POST /auth/register', function () {
     $data = Flight::request()->data->getData();
-    Flight::json(Flight::authService()->register($data), 201);
+    Flight::json(Flight::authService()->register($data, Flight::request()->ip), 201);
 });
 
 Flight::route('POST /auth/login', function () {

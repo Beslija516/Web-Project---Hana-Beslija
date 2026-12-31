@@ -54,7 +54,7 @@ class ReviewService extends BaseService
     {
         $userId = (int) $currentUser['id'];
         if ($this->reviewDao->getByUserId($userId) !== null) {
-            throw new ValidationException('Već ste ostavili recenziju');
+            throw new ValidationException('Već imaš recenziju');
         }
 
         $clean = $this->validate($data);

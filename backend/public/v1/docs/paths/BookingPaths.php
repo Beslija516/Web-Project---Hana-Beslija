@@ -45,7 +45,8 @@ class BookingPaths
             new OA\Response(response: 201, description: 'Kreirano', content: new OA\JsonContent(ref: '#/components/schemas/Booking')),
             new OA\Response(response: 400, ref: '#/components/responses/BadRequest'),
             new OA\Response(response: 401, ref: '#/components/responses/Unauthorized'),
-            new OA\Response(response: 403, ref: '#/components/responses/Forbidden')
+            new OA\Response(response: 403, ref: '#/components/responses/Forbidden'),
+            new OA\Response(response: 429, description: 'Previše zahtjeva (3 na čekanju ili 5 u 24 sata)', content: new OA\JsonContent(ref: '#/components/schemas/Error'))
         ]
     )]
     public function postBookings() {}
@@ -89,12 +90,14 @@ class BookingPaths
     #[OA\Post(
         path: '/bookings/{id}/email',
         tags: ['bookings'],
-        summary: 'Ponovo pošalji email o statusu (fotograf i admin)',
+        summary: 'Pošalji klijentu poruku na email, podaci o terminu se dodaju sami (fotograf i admin)',
         parameters: [
             new OA\Parameter(name: 'id', in: 'path', required: true, example: 1, schema: new OA\Schema(type: 'integer'))
         ],
+        requestBody: new OA\RequestBody(required: true, content: new OA\JsonContent(ref: '#/components/schemas/BookingMessageInput')),
         responses: [
             new OA\Response(response: 200, description: 'Poslano', content: new OA\JsonContent(ref: '#/components/schemas/EmailResult')),
+            new OA\Response(response: 400, ref: '#/components/responses/BadRequest'),
             new OA\Response(response: 401, ref: '#/components/responses/Unauthorized'),
             new OA\Response(response: 403, ref: '#/components/responses/Forbidden'),
             new OA\Response(response: 404, ref: '#/components/responses/NotFound'),

@@ -4,18 +4,30 @@
   const STAFF = Constants.STAFF;
 
   const routes = {
-    home:             { view: 'home',           title: 'Početna',           theme: 'koncerti', page: HomePage },
-    about:            { view: 'about',          title: 'O Emiru',           theme: 'portreti', page: AboutPage },
-    galleries:        { view: 'galleries',      title: 'Galerije',          theme: 'koncerti', page: GalleriesPage },
-    pricing:          { view: 'pricing',        title: 'Cjenovnik',         theme: 'dogadjaji', page: PricingPage },
-    booking:          { view: 'booking',        title: 'Naruči se',         theme: 'sport',    page: BookingPage },
-    reviews:          { view: 'reviews',        title: 'Recenzije',         theme: 'portreti', page: ReviewsPage },
-    login:            { view: 'login',          title: 'Prijava',           theme: 'studio',   page: LoginPage, guest: true },
-    register:         { view: 'register',       title: 'Registracija',      theme: 'studio',   page: RegisterPage, guest: true },
-    'reset-password': { view: 'reset-password', title: 'Nova lozinka',      theme: 'studio',   page: ResetPasswordPage, guest: true },
-    profile:          { view: 'profile',        title: 'Moj profil',        theme: 'portreti', page: ProfilePage, roles: ['admin', 'photographer', 'client'] },
-    dashboard:        { view: 'dashboard',      title: 'Kontrolna ploča',   theme: 'emir',     page: DashboardPage, roles: STAFF },
-    admin:            { view: 'admin',          title: 'Admin panel',       theme: 'admin',    page: AdminPage, roles: ['admin'] },
+    home:             { view: 'home',           title: 'Početna',           theme: 'koncerti', controller: HomeController,
+                        metaTitle: 'Fotograf Sarajevo: koncerti, sport i događaji | Emir Sijerčić',
+                        metaDescription: 'Emir Sijerčić, fotograf iz Sarajeva. Fotografisanje koncerata, klubova, utakmica, događaja i portreta. Obrađene fotografije u roku od 3 dana. Pogledaj galerije i pošalji zahtjev za termin.' },
+    about:            { view: 'about',          title: 'O meni',           theme: 'portreti', controller: AboutController,
+                        metaTitle: 'O Emiru: fotograf iz Sarajeva | Emir Sijerčić',
+                        metaDescription: 'Upoznaj Emira Sijerčića, fotografa iz Sarajeva: iskustvo, oprema i način rada na koncertima, utakmicama i događajima.' },
+    galleries:        { view: 'galleries',      title: 'Galerije',          theme: 'koncerti', controller: GalleriesController,
+                        metaTitle: 'Galerije: koncerti, sport, portreti i događaji | Emir Sijerčić',
+                        metaDescription: 'Fotografije koncerata, utakmica, portreta i događaja koje je snimio Emir Sijerčić, fotograf iz Sarajeva.' },
+    pricing:          { view: 'pricing',        title: 'Cjenovnik',         theme: 'dogadjaji', controller: PricingController,
+                        metaTitle: 'Cijene fotografisanja u Sarajevu | Emir Sijerčić',
+                        metaDescription: 'Paketi i cijene za fotografisanje utakmica, koncerata, klubova i događaja u Sarajevu, s brojem sati i obrađenih fotografija.' },
+    booking:          { view: 'booking',        title: 'Naruči se',         theme: 'sport',    controller: BookingController,
+                        metaTitle: 'Naruči fotografa u Sarajevu | Emir Sijerčić',
+                        metaDescription: 'Pošalji zahtjev za termin: izaberi paket, datum i lokaciju. Potvrda stiže na email.' },
+    reviews:          { view: 'reviews',        title: 'Recenzije',         theme: 'portreti', controller: ReviewsController,
+                        metaTitle: 'Recenzije klijenata | Emir Sijerčić',
+                        metaDescription: 'Ocjene i komentari klijenata koje je fotografisao Emir Sijerčić.' },
+    login:            { view: 'login',          title: 'Prijava',           theme: 'studio',   controller: LoginController, guest: true },
+    register:         { view: 'register',       title: 'Registracija',      theme: 'studio',   controller: RegisterController, guest: true },
+    'reset-password': { view: 'reset-password', title: 'Nova lozinka',      theme: 'studio',   controller: ResetPasswordController, guest: true },
+    profile:          { view: 'profile',        title: 'Moj profil',        theme: 'portreti', controller: ProfileController, roles: ['admin', 'photographer', 'client'] },
+    dashboard:        { view: 'dashboard',      title: 'Kontrolna ploča',   theme: 'emir',     controller: DashboardController, roles: STAFF },
+    admin:            { view: 'admin',          title: 'Admin panel',       theme: 'admin',    controller: AdminController, roles: ['admin'] },
     notfound:         { view: '404',            title: 'Stranica ne postoji', theme: 'studio' }
   };
 
@@ -60,12 +72,12 @@
     }
     if (route.roles && !Auth.isLoggedIn()) {
       sessionStorage.setItem('return_to', name);
-      Utils.toast('Prijavite se da biste otvorili ovu stranicu.');
+      Utils.toast('Prijavi se da otvoriš ovu stranicu.');
       location.hash = '#login';
       return false;
     }
     if (route.roles && !Auth.hasRole(route.roles)) {
-      Utils.toast('Nemate dozvolu za ovu stranicu.');
+      Utils.toast('Nemaš dozvolu za ovu stranicu.');
       location.hash = '#home';
       return false;
     }
@@ -92,14 +104,14 @@
 
     app.innerHTML = html;
     Auth.applyRole();
-    document.title = route.title + ' | Emir Sijerčić';
+    Utils.setHead(route.metaTitle || route.title + ' | Emir Sijerčić', route.metaDescription);
     Utils.applyTheme(route.theme);
     markActiveLink(known ? parsed.name : '');
     window.scrollTo({ top: 0, behavior: 'instant' });
     app.focus({ preventScroll: true });
 
-    if (route.page && typeof route.page.init === 'function') {
-      cleanup = route.page.init(app, parsed.param) || null;
+    if (route.controller && typeof route.controller.init === 'function') {
+      cleanup = route.controller.init(app, parsed.param) || null;
     }
 
     const nav = document.getElementById('mainNav');

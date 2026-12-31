@@ -7,7 +7,7 @@ class AboutPaths
     #[OA\Get(
         path: '/about',
         tags: ['about'],
-        summary: 'Stranica O Emiru (biografija, godine iskustva, fotografija)',
+        summary: 'Stranica O meni (biografija, godine iskustva, fotografija)',
         security: [],
         responses: [
             new OA\Response(response: 200, description: 'Pronađeno', content: new OA\JsonContent(ref: '#/components/schemas/About')),
@@ -33,7 +33,7 @@ class AboutPaths
     #[OA\Post(
         path: '/about/photo',
         tags: ['about'],
-        summary: 'Nova fotografija za stranicu O Emiru (fotograf i admin)',
+        summary: 'Nova fotografija za stranicu O meni (fotograf i admin)',
         requestBody: new OA\RequestBody(required: true, content: new OA\MediaType(mediaType: 'multipart/form-data', schema: new OA\Schema(required: ['photo'], properties: [
             new OA\Property(property: 'photo', type: 'string', format: 'binary', description: 'JPG, PNG ili WEBP, najviše 8 MB')
         ]))),

@@ -1,4 +1,4 @@
-const ProfilePage = {
+const ProfileController = {
   init: function (root) {
     const e = Utils.escape;
     const me = Auth.getUser();
@@ -10,7 +10,9 @@ const ProfilePage = {
     document.body.appendChild(modalEl);
     const modal = new bootstrap.Modal(modalEl);
     const bookingForm = modalEl.querySelector('#pf-booking-form');
+    const dateTime = Utils.dateTimeFields(bookingForm);
     let bookings = [];
+    let packages = [];
     let review = null;
     let alive = true;
 
@@ -26,19 +28,19 @@ const ProfilePage = {
     }
 
     function loadUser() {
-      RestClient.get('auth/me', function (user) {
+      AuthService.me(function (user) {
         if (alive) renderUser(user);
       });
     }
 
     function loadBookings() {
       if (!Auth.hasRole([Constants.ROLES.CLIENT, Constants.ROLES.ADMIN])) return;
-      RestClient.get('bookings', function (list) {
+      BookingService.getAll(function (list) {
         if (!alive) return;
         bookings = list.filter(function (b) { return Number(b.user_id) === Number(me.id); });
         root.querySelector('#pf-bookings').innerHTML = bookings.map(function (b) {
           const pending = b.status === 'pending';
-          return '<tr><td>' + e(Utils.formatDateTime(b.event_datetime)) + '</td>' +
+          return '<tr><td>' + e(Utils.formatDateTime(b.event_datetime)) + '<br><span class="text-dim small">' + Utils.hours(b.duration_hours) + '</span></td>' +
             '<td>' + e(b.service_name || '—') + '</td>' +
             '<td>' + e(b.location) + '</td>' +
             '<td>' + e(Utils.money(b.budget)) + '</td>' +
@@ -48,12 +50,13 @@ const ProfilePage = {
                 '<button class="btn btn-sm btn-danger-soft rounded-pill" data-cancel="' + e(b.id) + '">Otkaži</button>'
               : '') + '</td></tr>';
         }).join('') || Utils.empty(6, 'Još nemaš zahtjeva.');
+        Utils.labelCells(root.querySelector('#pf-bookings'));
       });
     }
 
     function loadReview() {
       if (!Auth.hasRole([Constants.ROLES.CLIENT, Constants.ROLES.ADMIN])) return;
-      RestClient.get('reviews/mine', function (mine) {
+      ReviewService.getMine(function (mine) {
         if (!alive) return;
         review = mine;
         reviewBox.classList.toggle('d-none', !mine);
@@ -67,12 +70,16 @@ const ProfilePage = {
       });
     }
 
-    RestClient.get('pricing-list', function (items) {
+    PricingService.getAll(function (items) {
       if (!alive) return;
+      packages = items;
       modalEl.querySelector('#pb-package').insertAdjacentHTML('beforeend', items.map(function (p) {
         return '<option value="' + e(p.id) + '">' + e(p.service_name) + ' (' + e(Utils.money(p.price)) + ')</option>';
       }).join(''));
     });
+
+    bookingForm.querySelector('#pb-package').addEventListener('change', function () { Utils.fillDuration(bookingForm, packages, true); });
+    Utils.fillDuration(bookingForm, packages, true);
 
     root.querySelector('#pf-logout').addEventListener('click', Auth.logout);
 
@@ -82,7 +89,7 @@ const ProfilePage = {
       if (!Utils.validate(editForm) || !Utils.checkImage(fileInput)) return;
       const button = editForm.querySelector('[type=submit]');
       Utils.busy(button, true);
-      RestClient.put('users/' + me.id, Utils.formData(editForm), function (user) {
+      UserService.update(me.id, Utils.formData(editForm), function (user) {
         if (!fileInput.files[0]) {
           Utils.busy(button, false);
           renderUser(user);
@@ -91,7 +98,7 @@ const ProfilePage = {
         }
         const data = new FormData();
         data.append('avatar', fileInput.files[0]);
-        RestClient.upload('users/' + me.id + '/avatar', data, function (updated) {
+        UserService.uploadAvatar(me.id, data, function (updated) {
           Utils.busy(button, false);
           fileInput.value = '';
           renderUser(updated);
@@ -114,7 +121,7 @@ const ProfilePage = {
       if (!Utils.validate(passForm)) return;
       const button = passForm.querySelector('[type=submit]');
       Utils.busy(button, true);
-      RestClient.put('auth/password', Utils.formData(passForm), function () {
+      AuthService.changePassword(Utils.formData(passForm), function () {
         Utils.busy(button, false);
         passForm.reset();
         passForm.classList.remove('was-validated');
@@ -126,9 +133,9 @@ const ProfilePage = {
     });
 
     root.querySelector('#pf-delete-yes').addEventListener('click', function () {
-      RestClient.delete('users/' + me.id, function () {
+      UserService.remove(me.id, function () {
         Auth.clear();
-        Utils.toast('Vaš profil je obrisan.');
+        Utils.toast('Tvoj profil je obrisan.');
         location.hash = '#home';
       });
     });
@@ -140,15 +147,15 @@ const ProfilePage = {
         const b = bookings.find(function (x) { return String(x.id) === edit.getAttribute('data-edit'); });
         bookingForm.classList.remove('was-validated');
         Utils.fillForm(bookingForm, {
-          id: b.id, pricing_id: b.pricing_id, event_datetime: Utils.toInputDateTime(b.event_datetime),
-          budget: b.budget, location: b.location, requirements: b.requirements
+          id: b.id, pricing_id: b.pricing_id, duration_hours: b.duration_hours, budget: b.budget, location: b.location, requirements: b.requirements
         });
-        bookingForm.querySelector('[name=event_datetime]').min = Utils.nowInputValue();
+        dateTime.set(b.event_datetime);
+        Utils.fillDuration(bookingForm, packages, true);
         modal.show();
       }
       if (cancel) {
         Utils.confirm('Otkazati ovaj zahtjev?', function () {
-          RestClient.delete('bookings/' + cancel.getAttribute('data-cancel'), function () {
+          BookingService.remove(cancel.getAttribute('data-cancel'), function () {
             Utils.toast('Zahtjev je otkazan.');
             loadBookings();
           });
@@ -160,11 +167,16 @@ const ProfilePage = {
       ev.preventDefault();
       if (!Utils.validate(bookingForm)) return;
       const data = Utils.formData(bookingForm);
-      RestClient.put('bookings/' + data.id, data, function () {
+      data.event_datetime = dateTime.get();
+      const button = bookingForm.querySelector('[type=submit]');
+      Utils.busy(button, true);
+      BookingService.update(data.id, data, function () {
+        Utils.busy(button, false);
         modal.hide();
         Utils.toast('Zahtjev je izmijenjen.');
         loadBookings();
       }, function (message) {
+        Utils.busy(button, false);
         Utils.toast(message);
       });
     });
@@ -176,8 +188,8 @@ const ProfilePage = {
     });
 
     root.querySelector('#pf-review-delete').addEventListener('click', function () {
-      Utils.confirm('Obrisati vašu recenziju?', function () {
-        RestClient.delete('reviews/' + review.id, function () {
+      Utils.confirm('Obrisati tvoju recenziju?', function () {
+        ReviewService.remove(review.id, function () {
           Utils.toast('Recenzija je obrisana.');
           loadReview();
         });
@@ -188,21 +200,30 @@ const ProfilePage = {
       ev.preventDefault();
       if (!Utils.validate(reviewForm)) return;
       const data = Utils.formData(reviewForm);
+      const button = reviewForm.querySelector('[type=submit]');
       const done = function () {
+        Utils.busy(button, false);
         Utils.toast('Recenzija je poslana na provjeru.');
         reviewForm.classList.remove('was-validated');
         loadReview();
       };
-      if (data.id) RestClient.put('reviews/' + data.id, data, done);
-      else RestClient.post('reviews', data, done);
+      const failed = function (message) {
+        Utils.busy(button, false);
+        Utils.toast(message);
+      };
+      Utils.busy(button, true);
+      if (data.id) ReviewService.update(data.id, data, done, failed);
+      else ReviewService.create(data, done, failed);
     });
 
     loadUser();
     loadBookings();
     loadReview();
+    Utils.photoCollage(root);
 
     return function () {
       alive = false;
+      dateTime.destroy();
       modal.dispose();
       modalEl.remove();
       document.querySelectorAll('.modal-backdrop').forEach(function (el) { el.remove(); });

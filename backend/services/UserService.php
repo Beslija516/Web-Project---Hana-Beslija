@@ -139,7 +139,7 @@ class UserService extends BaseService
     private function checkSelfOrAdmin(int $id, array $currentUser): void
     {
         if ($currentUser['role'] !== Roles::ADMIN && (int) $currentUser['id'] !== $id) {
-            throw new ForbiddenException('Možete mijenjati samo svoj profil');
+            throw new ForbiddenException('Možeš mijenjati samo svoj profil');
         }
     }
 
@@ -149,7 +149,7 @@ class UserService extends BaseService
         $isAdmin = $currentUser['role'] === Roles::ADMIN;
         $photographerViewsClient = $currentUser['role'] === Roles::PHOTOGRAPHER && $user['role'] === Roles::CLIENT;
         if (!$isSelf && !$isAdmin && !$photographerViewsClient) {
-            throw new ForbiddenException('Nemate dozvolu da vidite ovog korisnika');
+            throw new ForbiddenException('Nemaš dozvolu da vidiš ovog korisnika');
         }
     }
 

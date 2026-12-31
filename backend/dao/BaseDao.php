@@ -29,6 +29,7 @@ class BaseDao
                     PDO::ATTR_EMULATE_PREPARES   => false,
                 ]
             );
+            self::$connection->exec("SET time_zone = '" . date('P') . "'");
         }
         return self::$connection;
     }

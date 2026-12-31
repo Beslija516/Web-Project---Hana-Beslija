@@ -1,6 +1,8 @@
 <?php
 require_once __DIR__ . '/UserService.php';
 require_once __DIR__ . '/MailtrapService.php';
+require_once __DIR__ . '/../utils/EmailTemplate.php';
+require_once __DIR__ . '/LimitService.php';
 require_once __DIR__ . '/../dao/UserDao.php';
 require_once __DIR__ . '/../dao/LoginAttemptDao.php';
 require_once __DIR__ . '/../dao/PasswordResetDao.php';
@@ -16,12 +18,15 @@ class AuthService
     private const LOCK_MINUTES = 15;
     private const RESET_TOKEN_MINUTES = 60;
     private const RESET_WAIT_MINUTES = 2;
+    private const MAX_REGISTRATIONS = 5;
+    private const REGISTRATION_MINUTES = 60;
 
     private UserService $userService;
     private UserDao $userDao;
     private LoginAttemptDao $loginAttemptDao;
     private PasswordResetDao $passwordResetDao;
     private MailtrapService $mailtrapService;
+    private LimitService $limitService;
 
     public function __construct()
     {
@@ -30,14 +35,22 @@ class AuthService
         $this->loginAttemptDao = new LoginAttemptDao();
         $this->passwordResetDao = new PasswordResetDao();
         $this->mailtrapService = new MailtrapService();
+        $this->limitService = new LimitService();
     }
 
-    public function register(array $data): array
+    public function register(array $data, string $ip): array
     {
         if (($data['password_repeat'] ?? null) !== ($data['password'] ?? null)) {
             throw new ValidationException('Lozinke se ne poklapaju');
         }
-        $user = $this->userService->create($data);
+        $attemptId = $this->limitService->start('registration', $ip, self::MAX_REGISTRATIONS, self::REGISTRATION_MINUTES,
+            'Previše registracija s ove adrese. Pokušaj ponovo za sat vremena.');
+        try {
+            $user = $this->userService->create($data);
+        } catch (Throwable $e) {
+            $this->limitService->cancel($attemptId);
+            throw $e;
+        }
         $token = $this->createToken($user);
 
         Logger::info("REGISTER user={$user['id']} email={$user['email']}");
@@ -55,13 +68,13 @@ class AuthService
         $since = date('Y-m-d H:i:s', time() - self::LOCK_MINUTES * 60);
         if ($this->loginAttemptDao->countSince($email, $since) >= self::MAX_FAILED_LOGINS) {
             Logger::error("LOGIN LOCKED email=$email ip=$ip");
-            throw new TooManyRequestsException('Previše neuspješnih pokušaja. Pokušajte ponovo za ' . self::LOCK_MINUTES . ' minuta.');
+            throw new TooManyRequestsException('Previše neuspješnih pokušaja. Pokušaj ponovo za ' . self::LOCK_MINUTES . ' minuta.');
         }
 
         $user = $this->userDao->getByEmail($email);
         if ($user === null) {
             $this->recordFailedLogin($email, $ip);
-            throw new UnauthorizedException('Profil s ovom email adresom ne postoji. Registrujte se.');
+            throw new UnauthorizedException('Profil s ovom email adresom ne postoji. Registruj se.');
         }
         if (!password_verify($password, $user['password_hash'])) {
             $this->recordFailedLogin($email, $ip);
@@ -69,7 +82,7 @@ class AuthService
         }
         if ($user['status'] === 'banned') {
             Logger::error("LOGIN BLOCKED user={$user['id']}");
-            throw new ForbiddenException('Vaš račun je blokiran.');
+            throw new ForbiddenException('Tvoj račun je blokiran.');
         }
 
         $this->loginAttemptDao->deleteByEmail($email);
@@ -87,7 +100,7 @@ class AuthService
             throw new UnauthorizedException('Račun više ne postoji.');
         }
         if ($user['status'] === 'banned') {
-            throw new ForbiddenException('Vaš račun je blokiran.');
+            throw new ForbiddenException('Tvoj račun je blokiran.');
         }
         return [
             'id'    => (int) $user['id'],
@@ -126,16 +139,18 @@ class AuthService
                 'expires_at' => date('Y-m-d H:i:s', time() + self::RESET_TOKEN_MINUTES * 60),
             ]);
             $link = Config::APP_URL() . '#reset-password/' . $token;
-            $text = "Zdravo {$user['name']},\n\nNovu lozinku možete postaviti na ovom linku (vrijedi " . self::RESET_TOKEN_MINUTES
-                . " minuta):\n$link\n\nAko niste tražili novu lozinku, ignorišite ovaj email.\n\nEmir Sijerčić Photography";
+            $message = 'Novu lozinku možete postaviti na ovom linku. Link vrijedi ' . self::RESET_TOKEN_MINUTES . ' minuta.';
+            $note = 'Ako niste tražili novu lozinku, zanemarite ovaj mail.';
+            $text = EmailTemplate::text($user['name'], "$message\n$link", [], $note);
+            $html = EmailTemplate::html($user['name'], $message, [], $note, $link, 'Postavi novu lozinku');
             try {
-                $this->mailtrapService->send($user['email'], $user['name'], 'Nova lozinka', $text, 'Password reset');
+                $this->mailtrapService->send($user['email'], $user['name'], 'Nova lozinka', $text, 'Password reset', $html);
             } catch (ExternalServiceException $e) {
             }
             Logger::info("PASSWORD RESET REQUESTED user={$user['id']}");
         }
 
-        return ['message' => 'Ako račun s ovim emailom postoji, poslali smo link za novu lozinku.'];
+        return ['message' => 'Ako račun s ovim emailom postoji, link za novu lozinku je poslan.'];
     }
 
     public function resetPassword(array $data): array
@@ -149,7 +164,7 @@ class AuthService
         $this->userService->setPassword((int) $reset['user_id'], $data);
         $this->passwordResetDao->update((int) $reset['id'], ['used_at' => date('Y-m-d H:i:s')]);
         Logger::info("PASSWORD RESET user={$reset['user_id']}");
-        return ['message' => 'Lozinka je promijenjena. Sada se možete prijaviti.'];
+        return ['message' => 'Lozinka je promijenjena. Sada se možeš prijaviti.'];
     }
 
     private function recordFailedLogin(string $email, string $ip): void

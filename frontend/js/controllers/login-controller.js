@@ -1,25 +1,21 @@
-const LoginPage = {
+const LoginController = {
   init: function (root) {
-    Utils.fillCollage(root);
+    Utils.photoCollage(root);
     const form = root.querySelector('#login-form');
     const error = root.querySelector('#login-error');
 
     form.addEventListener('submit', function (ev) {
       ev.preventDefault();
       error.classList.add('d-none');
-      if (!form.checkValidity()) {
-        form.classList.add('was-validated');
-        form.reportValidity();
-        return;
-      }
+      if (!Utils.validate(form)) return;
       form.classList.remove('was-validated');
       const button = form.querySelector('[type=submit]');
       Utils.busy(button, true);
-      RestClient.post('auth/login', Utils.formData(form), function (response) {
+      AuthService.login(Utils.formData(form), function (response) {
         Utils.busy(button, false);
         Auth.saveToken(response.token);
         Auth.applyRole();
-        Utils.toast('Dobrodošli, ' + response.user.name + '!');
+        Utils.toast('Zdravo, ' + response.user.name + '!');
         const back = sessionStorage.getItem('return_to');
         sessionStorage.removeItem('return_to');
         if (back && Router.canReturnTo(back)) {

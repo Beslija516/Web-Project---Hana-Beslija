@@ -1,3 +1,6 @@
+<div class="photo-page">
+<div class="photo-collage" aria-hidden="true"></div>
+
 <section class="container page-head pb-3">
   <h1 class="display-title fs-1 mb-0">Moj profil</h1>
 </section>
@@ -82,7 +85,7 @@
 
         <div class="collapse" id="pf-delete">
           <div class="border-top pt-3 mt-4">
-            <p class="mb-3">Da li ste sigurni? Profil, vaši zahtjevi i vaša recenzija bit će trajno obrisani.</p>
+            <p class="mb-3">Jesi li siguran/na? Profil, tvoji zahtjevi i tvoja recenzija bit će trajno obrisani.</p>
             <div class="d-flex gap-2">
               <button class="btn btn-danger-soft rounded-pill" type="button" id="pf-delete-yes">Da, obriši</button>
               <button class="btn btn-ghost rounded-pill" type="button" data-bs-toggle="collapse" data-bs-target="#pf-delete">Odustani</button>
@@ -99,7 +102,7 @@
           <a class="btn btn-sm btn-accent rounded-pill" href="#booking">Novi zahtjev</a>
         </div>
         <div class="table-wrap">
-          <table class="table align-middle mb-0">
+          <table class="table table-cards align-middle mb-0">
             <thead><tr><th>Datum i vrijeme</th><th>Paket</th><th>Lokacija</th><th>Budžet</th><th>Status</th><th></th></tr></thead>
             <tbody id="pf-bookings"></tbody>
           </table>
@@ -147,6 +150,7 @@
 
   </div>
 </section>
+</div>
 
 <div class="modal fade" id="pf-booking-modal" tabindex="-1" aria-labelledby="pf-booking-title" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered modal-lg">
@@ -161,16 +165,32 @@
           </select>
         </div>
         <div class="col-md-6">
-          <label class="form-label" for="pb-datetime">Datum i vrijeme *</label>
-          <input class="form-control" id="pb-datetime" name="event_datetime" type="datetime-local" required>
+          <div class="row g-2">
+            <div class="col-7">
+              <label class="form-label" for="pb-date">Datum *</label>
+              <input class="form-control" id="pb-date" name="event_date" type="text" inputmode="numeric" autocomplete="off" placeholder="dd.mm.gggg" data-date="1" required>
+            </div>
+            <div class="col-5">
+              <label class="form-label" for="pb-time">Vrijeme *</label>
+              <select class="form-select" id="pb-time" name="event_time" data-time-for="pb-date" required>
+                <option value="">--:--</option>
+              </select>
+            </div>
+          </div>
         </div>
         <div class="col-md-6">
           <label class="form-label" for="pb-budget">Budžet (KM)</label>
           <input class="form-control" id="pb-budget" name="budget" type="number" min="0" max="999999" step="1">
         </div>
-        <div class="col-12">
+        <div class="col-md-8">
           <label class="form-label" for="pb-location">Lokacija *</label>
           <input class="form-control" id="pb-location" name="location" type="text" required minlength="2" maxlength="150">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label" for="pb-hours">Trajanje *</label>
+          <select class="form-select" id="pb-hours" name="duration_hours" required>
+            <option value="">Koliko sati?</option>
+          </select>
         </div>
         <div class="col-12">
           <label class="form-label" for="pb-notes">Opis i želje</label>
